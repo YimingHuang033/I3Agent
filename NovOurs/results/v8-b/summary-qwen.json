@@ -1,0 +1,140 @@
+{
+ "complete": 2987,
+ "not_complete": 13,
+ "by_method": {
+  "direct": {
+   "COH": 77.2,
+   "EA": 74.1,
+   "IC_explicit": 70.8,
+   "IC_implicit": 16.1,
+   "IR_explicit": 78.2,
+   "IR_implicit": 17.5,
+   "NAT": 71.7,
+   "PA": 68.1,
+   "RR": 4.3
+  },
+  "native": {
+   "COH": 76.6,
+   "EA": 72.8,
+   "IC_explicit": 75.5,
+   "IC_implicit": 13.0,
+   "IR_explicit": 82.5,
+   "IR_implicit": 13.5,
+   "NAT": 70.1,
+   "PA": 65.9,
+   "RR": 5.7
+  },
+  "p1": {
+   "COH": 73.9,
+   "EA": 71.7,
+   "IC_explicit": 71.3,
+   "IC_implicit": 26.7,
+   "IR_explicit": 77.3,
+   "IR_implicit": 31.6,
+   "NAT": 68.1,
+   "PA": 65.7,
+   "RR": 6.3
+  },
+  "p2": {
+   "COH": 78.1,
+   "EA": 75.7,
+   "IC_explicit": 70.5,
+   "IC_implicit": 23.1,
+   "IR_explicit": 76.8,
+   "IR_implicit": 25.5,
+   "NAT": 71.3,
+   "PA": 68.2,
+   "RR": 3.7
+  },
+  "p3": {
+   "COH": 75.1,
+   "EA": 71.4,
+   "IC_explicit": 69.7,
+   "IC_implicit": 28.5,
+   "IR_explicit": 77.1,
+   "IR_implicit": 32.1,
+   "NAT": 68.2,
+   "PA": 67.8,
+   "RR": 4.0
+  },
+  "revoir": {
+   "COH": 78.5,
+   "EA": 75.4,
+   "IC_explicit": 72.6,
+   "IC_implicit": 27.6,
+   "IR_explicit": 79.9,
+   "IR_implicit": 31.0,
+   "NAT": 71.4,
+   "PA": 65.5,
+   "RR": 3.3
+  },
+  "stateforge": {
+   "COH": 75.9,
+   "EA": 72.0,
+   "IC_explicit": 71.5,
+   "IC_implicit": 24.2,
+   "IR_explicit": 75.8,
+   "IR_implicit": 28.4,
+   "NAT": 68.2,
+   "PA": 66.9,
+   "RR": 3.4
+  },
+  "stateforge_revoir": {
+   "COH": 77.4,
+   "EA": 73.8,
+   "IC_explicit": 70.2,
+   "IC_implicit": 26.5,
+   "IR_explicit": 75.3,
+   "IR_implicit": 29.9,
+   "NAT": 70.2,
+   "PA": 66.7,
+   "RR": 6.0
+  },
+  "stitch_official": {
+   "COH": 74.7,
+   "EA": 72.0,
+   "IC_explicit": 64.1,
+   "IC_implicit": 17.1,
+   "IR_explicit": 68.9,
+   "IR_implicit": 19.4,
+   "NAT": 70.2,
+   "PA": 67.3,
+   "RR": 5.8
+  },
+  "voi": {
+   "COH": 78.6,
+   "EA": 75.2,
+   "IC_explicit": 72.2,
+   "IC_implicit": 25.0,
+   "IR_explicit": 77.8,
+   "IR_implicit": 28.5,
+   "NAT": 71.7,
+   "PA": 66.6,
+   "RR": 2.7
+  }
+ },
+ "by_setting": {
+  "single_session": {
+   "COH": 81.9,
+   "EA": 87.9,
+   "IC_explicit": 43.3,
+   "IC_implicit": 12.3,
+   "IR_explicit": 44.0,
+   "IR_implicit": 13.4,
+   "NAT": 73.6,
+   "PA": 64.6,
+   "RR": 3.3
+  },
+  "long_horizon": {
+   "COH": 75.3,
+   "EA": 69.8,
+   "IC_explicit": 77.8,
+   "IC_implicit": 25.4,
+   "IR_explicit": 85.3,
+   "IR_implicit": 28.8,
+   "NAT": 69.2,
+   "PA": 67.4,
+   "RR": 4.8
+  }
+ }
+}
