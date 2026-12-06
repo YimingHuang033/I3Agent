@@ -1,0 +1,12 @@
+experiment: main
+benchmark: vita
+user: U010122
+cases_file: config/cases/vita_main.yaml
+repeat_count: 1
+settings:
+  memory_type: rewrite
+  evaluation_type: trajectory
+  max_steps: 50
+  max_concurrency: 1
+budget:
+  wall_timeout_seconds: 21600

@@ -1,0 +1,211 @@
+"""Audited OpenAI-compatible model gateway.
+
+Workers and the controller can point at one local URL. The gateway routes by
+model name, forwards to the configured upstream, and records usage. It never
+stores plaintext credentials and never reads benchmark-private state.
+
+Only non-streaming chat completions and embeddings are implemented. Streaming
+is rejected explicitly rather than silently downgraded.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Callable
+
+from .core import Journal
+
+
+class Gateway:
+    def __init__(
+        self,
+        routes: dict[str, tuple[dict[str, Any], str]],
+        journal: Journal | None = None,
+        *,
+        embed: Callable[[list[str]], list[list[float]]] | None = None,
+        host: str = "127.0.0.1",
+        port: int = 0,
+    ):
+        self.routes = dict(routes)
+        self.journal = journal
+        self.embed = embed
+        self._server = ThreadingHTTPServer((host, port), self._handler_class())
+        self._server.daemon_threads = True
+        self.host = host
+        self.port = self._server.server_address[1]
+        self._thread: threading.Thread | None = None
+
+    @property
+    def url(self) -> str:
+        return f"http://{self.host}:{self.port}/v1"
+
+    def start(self) -> "Gateway":
+        self._thread = threading.Thread(target=self._server.serve_forever, name="i3agent-gateway", daemon=True)
+        self._thread.start()
+        return self
+
+    def stop(self) -> None:
+        self._server.shutdown()
+        self._server.server_close()
+        if self._thread is not None:
+            self._thread.join(timeout=5)
+
+    def __enter__(self) -> "Gateway":
+        return self.start()
+
+    def __exit__(self, *_exc: Any) -> None:
+        self.stop()
+
+    def route(self, model: str) -> tuple[dict[str, Any], str]:
+        if model in self.routes:
+            return self.routes[model]
+        # Native configs sometimes prefix provider names (e.g. "openai/...").
+        candidates = [key for key in self.routes if model.endswith(key) or key.endswith(model)]
+        if len(candidates) == 1:
+            return self.routes[candidates[0]]
+        raise KeyError(f"no gateway route for model {model!r}")
+
+    def _handler_class(self) -> type[BaseHTTPRequestHandler]:
+        gateway = self
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, _format: str, *_args: Any) -> None:  # noqa: A003
+                return
+
+            def _send(self, status: int, payload: dict[str, Any]) -> None:
+                body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self) -> None:  # noqa: N802
+                if self.path.rstrip("/") in {"/health", "/v1/health"}:
+                    self._send(200, {"status": "ok", "routes": sorted(gateway.routes)})
+                else:
+                    self._send(404, {"error": "not found"})
+
+            def do_POST(self) -> None:  # noqa: N802
+                length = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(length)
+                try:
+                    payload = json.loads(raw.decode("utf-8"))
+                except json.JSONDecodeError:
+                    self._send(400, {"error": "invalid JSON body"})
+                    return
+                if self.path.rstrip("/").endswith("/chat/completions"):
+                    self._chat(payload)
+                elif self.path.rstrip("/").endswith("/embeddings"):
+                    self._embeddings(payload)
+                else:
+                    self._send(404, {"error": "not found"})
+
+            def _chat(self, payload: dict[str, Any]) -> None:
+                if payload.get("stream"):
+                    self._send(400, {"error": "streaming is not supported by the audited gateway"})
+                    return
+                model = str(payload.get("model") or "")
+                try:
+                    config, role = gateway.route(model)
+                except KeyError as error:
+                    self._send(404, {"error": str(error)})
+                    return
+                upstream_payload = dict(payload)
+                upstream_payload["model"] = config["model"]
+                started = time.monotonic()
+                status, data = gateway._forward(config, "/chat/completions", upstream_payload)
+                if gateway.journal is not None:
+                    gateway.journal.add(
+                        "gateway_call",
+                        role=role,
+                        model=model,
+                        upstream_model=config["model"],
+                        status=status,
+                        elapsed=time.monotonic() - started,
+                        usage=(data or {}).get("usage") if isinstance(data, dict) else None,
+                        error=None if status < 400 else (data or {}).get("error"),
+                    )
+                self._send(status, data if isinstance(data, dict) else {"error": "invalid upstream response"})
+
+            def _embeddings(self, payload: dict[str, Any]) -> None:
+                model = str(payload.get("model") or "")
+                inputs = payload.get("input")
+                if isinstance(inputs, str):
+                    inputs = [inputs]
+                if not isinstance(inputs, list) or not all(isinstance(x, str) for x in inputs):
+                    self._send(400, {"error": "embedding input must be a string or list of strings"})
+                    return
+                try:
+                    config, role = gateway.route(model)
+                except KeyError:
+                    config, role = ({}, "retrieval")
+                started = time.monotonic()
+                if gateway.embed is not None:
+                    vectors = gateway.embed(inputs)
+                    status = 200
+                    data = {
+                        "object": "list",
+                        "model": model,
+                        "data": [
+                            {"object": "embedding", "index": index, "embedding": vector}
+                            for index, vector in enumerate(vectors)
+                        ],
+                        "usage": {"prompt_tokens": sum(len(x) for x in inputs), "total_tokens": 0},
+                    }
+                else:
+                    upstream_payload = dict(payload)
+                    upstream_payload["model"] = config.get("model", model)
+                    status, data = gateway._forward(config, "/embeddings", upstream_payload)
+                if gateway.journal is not None:
+                    gateway.journal.add(
+                        "gateway_embedding",
+                        role=role,
+                        model=model,
+                        status=status,
+                        elapsed=time.monotonic() - started,
+                        count=len(inputs),
+                    )
+                self._send(status, data if isinstance(data, dict) else {"error": "invalid upstream response"})
+
+        return Handler
+
+    def _forward(
+        self,
+        config: dict[str, Any],
+        path: str,
+        payload: dict[str, Any],
+    ) -> tuple[int, dict[str, Any]]:
+        base_url = str(config.get("base_url") or "").rstrip("/")
+        if not base_url:
+            return 500, {"error": "gateway route has no base_url"}
+        key_env = config.get("key_env")
+        api_key = config.get("api_key") or ("EMPTY" if not key_env else None)
+        if key_env:
+            import os
+
+            api_key = os.environ.get(str(key_env))
+            if not api_key:
+                return 500, {"error": f"missing credential environment variable {key_env}"}
+        request = urllib.request.Request(
+            base_url + path,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=config.get("timeout", 180)) as response:
+                return response.status, json.load(response)
+        except urllib.error.HTTPError as error:
+            try:
+                return error.code, json.loads(error.read().decode("utf-8", "replace"))
+            except Exception:
+                return error.code, {"error": f"upstream HTTP {error.code}"}
+        except Exception as error:
+            return 500, {"error": f"{type(error).__name__}: {error}"}

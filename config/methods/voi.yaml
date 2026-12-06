@@ -1,0 +1,10 @@
+method_id: voi
+implementation: paper section 4 task-generalized variant
+prompt_version: i3agent-voi-0.1
+hypotheses: 2
+actions: 2
+questions: 1
+max_questions: 2
+question_cost: 0.1
+action_cost: 0.0
+correction_cost: 0.05

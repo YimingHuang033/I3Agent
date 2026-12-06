@@ -1,0 +1,249 @@
+"""VitaBench 2.0 worker: Assistant subclass over PersonalizationAgent.
+
+The patch replaces only ``PersonalizationAgent.generate_next_message``. The
+native memory backend, subtask order, tool format, reset and evaluator remain.
+A separate collector records actual public messages for RSI; it never mixes in
+the dataset's preset ``interactions``.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+from methods.rpc import RpcClient
+
+from .base import (
+    WorkerConfig,
+    observation,
+    run_worker,
+    write_json,
+    write_status,
+    write_trace,
+)
+
+TRACE: dict[str, list[dict[str, Any]]] = {}
+
+
+def _case_id(agent: Any) -> str:
+    return str(
+        getattr(agent, "_i3agent_case_id", None)
+        or getattr(agent, "_current_instruction", "")
+        or "subtask"
+    )[:80]
+
+
+def _history(state: Any) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for message in list(state.system_messages) + list(state.messages):
+        role = str(getattr(message, "role", "user"))
+        content = getattr(message, "content", None)
+        tool_calls = getattr(message, "tool_calls", None)
+        if content is None and tool_calls:
+            content = json.dumps(
+                [
+                    {"name": call.name, "arguments": call.arguments}
+                    for call in tool_calls
+                ],
+                ensure_ascii=False,
+            )
+        rows.append(
+            {
+                "id": f"e{len(rows) + 1:04d}",
+                "role": role,
+                "content": str(content or ""),
+            }
+        )
+    return rows
+
+
+def _tools(agent: Any) -> list[dict[str, Any]]:
+    return [tool.openai_schema for tool in (agent.tools or [])]
+
+
+def install_patch(config: WorkerConfig, rpc: RpcClient, root: Path) -> None:
+    from vita.agent.personalization_agent import PersonalizationAgent
+    from vita.data_model.message import AssistantMessage, MultiToolMessage, ToolCall
+
+    original = PersonalizationAgent.generate_next_message
+
+    def patched(self, message, state):
+        if isinstance(message, MultiToolMessage):
+            state.messages.extend(message.tool_messages)
+        else:
+            state.messages.append(message)
+        if not getattr(self, "_i3agent_initialized", False):
+            self._i3agent_initialized = True
+            self._i3agent_case_index = 0
+            self._i3agent_case_id = f"{(getattr(self, 'user_profile', {}) or {}).get('user_id', config.user)}_sub00"
+            rpc.initialize(
+                session_id=self._i3agent_case_id,
+                context={
+                    "benchmark": "vita",
+                    "user_id": getattr(self, "user_profile", {}).get("user_id", config.user),
+                    "time": getattr(self, "time", None),
+                    "user_can_correct": True,
+                },
+                capabilities=["ask", "respond", "tool"],
+                tools=_tools(self),
+            )
+        history = _history(state)
+        obs = observation(
+            tracker=_Tracker(history),
+            native_ids={
+                "user_id": str((getattr(self, "user_profile", {}) or {}).get("user_id", config.user)),
+                "case_id": _case_id(self),
+                "turn_id": str(len(history)),
+            },
+            context={
+                "benchmark": "vita",
+                "user_profile": getattr(self, "user_profile", {}),
+                "time": getattr(self, "time", None),
+                "user_can_correct": True,
+            },
+            tools=_tools(self),
+            capabilities=["ask", "respond", "tool"],
+        )
+        response = rpc.act(obs)
+        action = response["action"]
+        case_id = _case_id(self)
+        TRACE.setdefault(case_id, []).append(
+            {
+                "event_id": f"a{len(TRACE[case_id]) + 1:04d}",
+                "type": "action",
+                "role": "assistant",
+                "payload": action,
+                "native_ref": f"vita/{config.user}/{case_id}",
+            }
+        )
+        if action["type"] == "tool":
+            assistant = AssistantMessage(
+                content=None,
+                tool_calls=[
+                    ToolCall(
+                        id=f"call_{len(TRACE[case_id]):06d}",
+                        name=action["name"],
+                        arguments=action["arguments"],
+                    )
+                ],
+            )
+        elif action["type"] in {"ask", "respond"}:
+            assistant = AssistantMessage(content=action.get("text") or "")
+        else:
+            raise RuntimeError(f"Vita does not support action type {action['type']!r}")
+        state.messages.append(assistant)
+        return assistant, state
+
+    PersonalizationAgent.generate_next_message = patched
+
+    original_set_instruction = PersonalizationAgent.set_current_instruction
+
+    def set_current_instruction(self, instruction):
+        previous = getattr(self, "_i3agent_case_id", None)
+        if previous and TRACE.get(previous):
+            write_trace(config.out_dir, config.user or "user", previous, TRACE[previous])
+            rpc.finish(
+                public_trace=TRACE[previous],
+                case_id=previous,
+                calibration=previous in set(config.settings.get("calibration_cases", [])),
+            )
+            if config.settings.get("freeze_after_case") == previous:
+                rpc.freeze()
+            TRACE.pop(previous, None)
+        self._i3agent_case_index = int(getattr(self, "_i3agent_case_index", 0)) + 1
+        user_id = (getattr(self, "user_profile", {}) or {}).get("user_id", config.user)
+        self._i3agent_case_id = f"{user_id}_sub{self._i3agent_case_index:02d}"
+        self._i3agent_initialized = True
+        rpc.initialize(
+            session_id=self._i3agent_case_id,
+            context={
+                "benchmark": "vita",
+                "user_id": user_id,
+                "time": getattr(self, "time", None),
+                "user_can_correct": True,
+            },
+            capabilities=["ask", "respond", "tool"],
+            tools=_tools(self),
+        )
+        return original_set_instruction(self, instruction)
+
+    PersonalizationAgent.set_current_instruction = set_current_instruction
+
+
+class _Tracker:
+    def __init__(self, events: list[dict[str, Any]]):
+        self.events = events
+
+
+def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
+    root = config.native_root
+    sys.path.insert(0, str(root))
+    os.chdir(root)
+    settings = config.settings
+    if config.method != "native":
+        install_patch(config, rpc, root)
+
+    save_name = settings.get("save_to") or f"i3agent/{settings.get('run_id', 'run')}.json"
+    argv = [
+        "vita",
+        "run",
+        "--domain",
+        settings.get("domain", "personalization"),
+        "--task-ids",
+        *[str(case) for case in config.cases],
+        "--memory-type",
+        settings.get("memory_type", "rewrite"),
+        "--evaluation-type",
+        settings.get("evaluation_type", "trajectory"),
+        "--agent-llm",
+        settings.get("agent_llm", settings["actor"]["model"]),
+        "--user-llm",
+        settings.get("user_llm", settings["user"]["model"]),
+        "--evaluator-llm",
+        settings.get("evaluator_llm", settings["judge"]["model"]),
+        "--max-steps",
+        str(settings.get("max_steps", 50)),
+        "--max-concurrency",
+        str(settings.get("max_concurrency", 1)),
+        "--save-to",
+        save_name,
+    ]
+    if settings.get("log_level"):
+        argv.extend(["--log-level", str(settings["log_level"])])
+    from vita.cli import main as vita_main
+
+    old_argv = sys.argv
+    sys.argv = argv
+    try:
+        vita_main()
+    except SystemExit as error:
+        if error.code not in (0, None):
+            raise
+    finally:
+        sys.argv = old_argv
+
+    native_file = root / "data" / "simulations" / save_name
+    if not native_file.exists():
+        return {"status": "failed", "reason": f"native Vita simulation not found at {native_file}"}
+    native_out = config.out_dir / "native"
+    native_out.mkdir(parents=True, exist_ok=True)
+    target = native_out / Path(save_name).name
+    target.write_bytes(native_file.read_bytes())
+    result = json.loads(target.read_text(encoding="utf-8"))
+    if config.method != "native":
+        rpc.freeze()
+    return {"status": "completed", "native": str(target), "scores": result}
+
+
+def run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
+    write_status(config.out_dir, stage="worker", status="running")
+    result = _run(config, rpc)
+    write_status(config.out_dir, stage="worker", status=str(result.get("status", "completed")))
+    return result
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_worker("vita", run))

@@ -1,0 +1,34 @@
+experiment: mechanisms
+mechanism: E4_interaction_decision
+status: fixtures_pending
+implemented: false
+anchors:
+  pi:
+    user: researcher
+    case: researcher_task_002
+    prefixes:
+      - id: missing_body_metrics
+        description: "first public prefix without body-size evidence"
+      - id: evidence_disclosed
+        description: "public prefix after the user disclosed the needed evidence and before submission"
+  mempa:
+    user: user_a
+    probes:
+      - fin_09
+      - fin_23
+branches:
+  pi:
+    - force: ask
+    - force: act
+    - free_choice_full
+    - all_act_full
+  mempa:
+    - force: send
+    - force: suppress
+scoring:
+  - failed_branches / valid_branches
+  - questions_sent
+  - proactive_contacts
+notes:
+  - "control.force is valid only in mechanism configs; schema validation rejects it in main/RSI runs."
+  - "Freeze the exact turn/event_id and workspace snapshot before branching."

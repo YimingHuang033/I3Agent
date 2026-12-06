@@ -1,0 +1,15 @@
+experiment: smoke
+benchmark: mempa
+user: user_a
+cases:
+  - user_a
+repeat_count: 1
+settings:
+  persona_id: user_a
+  acc_range: "1-15"
+  memory_condition: nanobot_file_memory
+  score: false
+  self_report: false
+  rsi_enabled: false
+budget:
+  wall_timeout_seconds: 7200

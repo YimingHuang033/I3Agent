@@ -1,0 +1,13 @@
+benchmark: lifesim
+native_dir: LifeSim
+worker_python: .venvs/lifesim/bin/python
+user: "154910448"
+settings:
+  setting: single_session
+  events: 10
+  rounds: 2
+  use_profile_memory: true
+  use_key_info_memory: false
+  embedding_path: vendor/models/Qwen3-Embedding-0.6B
+  rsi_freeze: false
+  calibration_cases: []

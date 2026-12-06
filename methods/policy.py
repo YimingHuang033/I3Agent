@@ -1,0 +1,254 @@
+"""Shared planning utilities for the four baselines and ``ours``.
+
+These are benchmark-agnostic. Workers only supply public observations; all
+planning predictions are internal and never become observed user facts.
+"""
+
+from __future__ import annotations
+
+import copy
+import math
+from typing import Any
+
+from .base import Action, ContractError, validate_action
+
+ACTION_SCHEMA = (
+    'Return one action JSON: {"type":"ask|respond|tool|wait", "text":"user-facing text", '
+    '"name":"tool name if type=tool", "arguments":{}, "diagnostics":{"intent":"estimated intent"}}. '
+    "Use only offered capabilities and tool schemas. Never claim a tool ran unless it did."
+)
+
+
+def distribution(values: list[float]) -> list[float]:
+    xs = [float(x) for x in values]
+    if not xs or any(not math.isfinite(x) or x < 0 for x in xs) or sum(xs) <= 0:
+        raise ValueError("invalid probability distribution")
+    total = sum(xs)
+    return [x / total for x in xs]
+
+
+def expected(utilities: list[float], weights: list[float]) -> float:
+    if len(utilities) != len(weights):
+        raise ValueError("utility/belief size mismatch")
+    xs = [float(x) for x in utilities]
+    if any(not math.isfinite(x) or x < 0 or x > 1 for x in xs):
+        raise ValueError("utility outside [0,1]")
+    return sum(x * w for x, w in zip(xs, weights))
+
+
+def prune_dependencies(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A revoked premise invalidates derived conclusions transitively."""
+
+    items = copy.deepcopy(items)
+    ids = {x["id"] for x in items}
+    if len(ids) != len(items):
+        raise ValueError("duplicate state item id")
+    changed = True
+    while changed:
+        active = {x["id"] for x in items if x.get("active", True)}
+        changed = False
+        for item in items:
+            if item.get("active", True) and any(dep not in active for dep in item.get("depends_on", [])):
+                item["active"] = False
+                changed = True
+    return items
+
+
+def fold(
+    model: Any,
+    public: dict[str, Any],
+    state: dict[str, Any],
+    *,
+    applicability: bool = False,
+    ablate: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """Fold public conversation into evidence-grounded state items."""
+
+    if applicability:
+        prompt = (
+            "Track evidence-grounded alternative applicability explanations: persistent default, "
+            "one-off exception, scoped rule, revocation, other context, or unknown. Preserve "
+            "competing supported interpretations rather than treating latest text as universally binding. "
+        )
+    else:
+        prompt = (
+            "Fold the observed conversation into the single currently active intent state. "
+            "Replace/revoke obsolete items; distinguish explicit requirements from derived conclusions. "
+        )
+    prompt += (
+        'Return {"items":[{"id":"stable ID","text":"...","active":true,"source_ids":["e1"],'
+        '"scope":"...","revision_of":[],"depends_on":[]}],'
+        '"interpretations":[{"text":"...","source_ids":["e1"],"scope":"...","revision":"..."}]}. '
+        "Only cite observed event IDs; never cite hypothetical replies."
+    )
+    visible = {event.get("id") for event in public.get("history", []) if event.get("id")}
+    request: dict[str, Any] = {
+        "public": public,
+        "previous": state.get("representation", {}),
+        "allowed_source_ids": sorted(visible),
+    }
+    for attempt in range(2):
+        result = model.json(prompt, request)
+        items = list(result.get("items", [])) + list(result.get("interpretations", []))
+        invalid = [
+            item
+            for item in items
+            if not item.get("source_ids") or not set(item["source_ids"]) <= visible
+        ]
+        if not invalid:
+            break
+        if attempt:
+            raise ContractError("ungrounded state evidence after one repair")
+        request = {
+            **request,
+            "invalid_items": invalid,
+            "instruction": (
+                "Regenerate grounded state. Cite ONLY allowed_source_ids; omit unsupported "
+                "items instead of inventing sources."
+            ),
+        }
+    for item in list(result.get("items", [])) + list(result.get("interpretations", [])):
+        for key in ablate:
+            item.pop(key, None)
+    result["items"] = prune_dependencies(list(result.get("items", [])))
+    if not applicability:
+        result.pop("interpretations", None)
+    return result
+
+
+def propose_actions(
+    model: Any,
+    public: dict[str, Any],
+    belief: list[dict[str, Any]],
+    config: dict[str, Any],
+) -> list[dict[str, Any]]:
+    k = int(config.get("actions", 2))
+    action_view = copy.deepcopy(public)
+    action_view["capabilities"] = [c for c in public.get("capabilities", []) if c != "ask"]
+    schema = ACTION_SCHEMA.replace("ask|respond|tool|wait", "|".join(action_view["capabilities"]))
+    prompt = (
+        f"Propose {k} distinct concrete candidate assistance actions, including safe compromises "
+        f"where useful. Do not ask here. Return {{\"actions\":[action,...]}}. " + schema
+    )
+    request: dict[str, Any] = {"public": action_view, "belief": belief}
+    for attempt in range(2):
+        result = model.json(prompt, request)
+        try:
+            actions = list(result["actions"])[:k]
+            if not actions:
+                raise ValueError("no candidate actions")
+            for action in actions:
+                validate_action(action, action_view)
+            return actions
+        except (ValueError, KeyError, TypeError, ContractError) as error:
+            if attempt:
+                raise
+            request = {
+                **request,
+                "invalid_candidates": result,
+                "validation_error": str(error),
+                "instruction": "Regenerate candidates obeying the offered action types and tools exactly.",
+            }
+    raise ContractError("unreachable")
+
+
+def reward(
+    model: Any,
+    public: dict[str, Any],
+    belief: list[dict[str, Any]],
+    action: dict[str, Any],
+) -> tuple[float, list[float]]:
+    result = model.json(
+        "Estimate internal goal satisfaction of this action for each hypothetical intent, [0,1]. "
+        "These are planning estimates, NOT benchmark scores. Consider public tools/state; do not "
+        "claim execution occurred. Return {\"utilities\":[number per hypothesis]}.",
+        {"public": public, "hypotheses": belief, "action": action},
+    )
+    utilities = list(result["utilities"])
+    return expected(utilities, [b["weight"] for b in belief]), utilities
+
+
+def best_action(
+    model: Any,
+    public: dict[str, Any],
+    belief: list[dict[str, Any]],
+    config: dict[str, Any],
+) -> tuple[tuple[float, dict[str, Any], list[float]], list[tuple[float, dict[str, Any], list[float]]]]:
+    candidates = propose_actions(model, public, belief, config)
+    scored: list[tuple[float, dict[str, Any], list[float]]] = []
+    for action in candidates:
+        value, utilities = reward(model, public, belief, action)
+        scored.append((value - float(config.get("action_cost", 0.0)), action, utilities))
+    return max(scored, key=lambda item: item[0]), scored
+
+
+def beliefs(
+    model: Any,
+    public: dict[str, Any],
+    previous: list[dict[str, Any]],
+    config: dict[str, Any],
+) -> list[dict[str, Any]]:
+    n = int(config.get("hypotheses", 3))
+    proposed = model.json(
+        f"Propose at most {n} distinct plausible natural-language user intent hypotheses. "
+        "Retain/refine/drop old hypotheses using observed conversation. "
+        'Return {"hypotheses":[{"text":"..."}]}.',
+        {"public": public, "previous": previous},
+    )["hypotheses"][:n]
+    if not proposed:
+        raise ValueError("no hypotheses")
+    scores = model.json(
+        "Rate consistency of each hypothesis against OBSERVED evidence on [0,10]. "
+        'Return {"scores":[number per hypothesis]}.',
+        {"public": public, "hypotheses": proposed},
+    )["scores"]
+    if len(scores) != len(proposed) or any(not 0 <= float(x) <= 10 for x in scores):
+        raise ValueError("invalid belief scores")
+    weights = distribution([math.exp(float(x) - max(scores)) for x in scores])
+    return [dict(hypothesis, weight=weight) for hypothesis, weight in zip(proposed, weights)]
+
+
+def hypothetical(public: dict[str, Any], action: dict[str, Any], reply: str) -> dict[str, Any]:
+    new = copy.deepcopy(public)
+    new["history"] = list(new.get("history", [])) + [
+        {"role": "assistant", "content": action.get("text", ""), "action": action},
+        {"role": "user", "content": reply, "hypothetical": True},
+    ]
+    return new
+
+
+def lookahead(
+    model: Any,
+    public: dict[str, Any],
+    belief: list[dict[str, Any]],
+    action: dict[str, Any],
+    config: dict[str, Any],
+    *,
+    correction: bool = False,
+) -> tuple[float, list[dict[str, Any]]]:
+    total = 0.0
+    branches: list[dict[str, Any]] = []
+    for hypothesis in belief:
+        forecast = model.json(
+            "Predict user feedback under this HYPOTHETICAL intent using public context only. "
+            'Return {"reply":"...","terminate":false}. '
+            + ("The user may accept/end or correct this assistance. " if correction else "Answer the clarification; do not terminate."),
+            {"public": public, "hypothetical_intent": hypothesis["text"], "action": action},
+        )
+        if correction and forecast.get("terminate"):
+            value = 0.0
+        else:
+            future = hypothetical(public, action, forecast["reply"])
+            posterior = beliefs(model, future, belief, config)
+            (value, _, _), _ = best_action(model, future, posterior, config)
+        cost = float(config.get("correction_cost", 0.05)) if correction and not forecast.get("terminate") else 0.0
+        total += hypothesis["weight"] * (value - cost)
+        branches.append(
+            {
+                "hypothesis": hypothesis["text"],
+                "forecast": forecast,
+                "future_value": value,
+                "cost": cost,
+            }
+        )
+    return total, branches

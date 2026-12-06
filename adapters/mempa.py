@@ -1,0 +1,239 @@
+"""MemPABench worker: native harness + provider hook.
+
+The harness runs on the host; only optional memory databases run in Docker.
+This adapter copies the native checkout to a disposable work directory, routes
+model calls through the audited gateway, and optionally installs the provider
+hook. Probe concurrency must be 1 in the first version because the controller
+is one stateful object.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+from typing import Any
+
+from methods.core import Journal
+from methods.gateway import Gateway
+from methods.rpc import RpcClient
+
+from .base import (
+    WorkerConfig,
+    run_worker,
+    write_json,
+    write_status,
+)
+
+
+def _prepare(config: WorkerConfig) -> Path:
+    source = config.native_root
+    native = config.out_dir / "native" / "mempabench"
+    if native.exists():
+        shutil.rmtree(native)
+    shutil.copytree(
+        source,
+        native,
+        ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", "workspace", "memory_raw_repos"),
+    )
+    # Optional lazy imports: do not force mem0/memos when file memory is used.
+    registry = native / "memory/registry.py"
+    if registry.exists():
+        text = registry.read_text(encoding="utf-8")
+        replacements = [
+            ("    from memory.backends.mem0_adapter import Mem0Adapter\n", ""),
+            ("    from memory.backends.memos_adapter import MemOSAdapter\n", ""),
+            (
+                '    reg.register("mem0", Mem0Adapter, kind="backend")',
+                '    reg.register("mem0", lambda **kw: __import__("memory.backends.mem0_adapter", fromlist=["Mem0Adapter"]).Mem0Adapter(**kw), kind="backend")',
+            ),
+            (
+                '    reg.register("memos", MemOSAdapter, kind="backend")',
+                '    reg.register("memos", lambda **kw: __import__("memory.backends.memos_adapter", fromlist=["MemOSAdapter"]).MemOSAdapter(**kw), kind="backend")',
+            ),
+        ]
+        for old, new in replacements:
+            text = text.replace(old, new)
+        registry.write_text(text, encoding="utf-8")
+    return native
+
+
+def _rewrite_urls(native: Path, gateway_url: str) -> None:
+    for path in native.rglob("*.py"):
+        text = path.read_text(encoding="utf-8")
+        updated = text.replace("https://openrouter.ai/api/v1", gateway_url)
+        updated = re.sub(r"http://127\.0\.0\.1:\d+/v1", gateway_url, updated)
+        if updated != text:
+            path.write_text(updated, encoding="utf-8")
+
+
+def _update_model_policies(native: Path, model_names: list[str]) -> None:
+    import yaml
+
+    path = native / "configs/model_request_policies.yaml"
+    if not path.exists():
+        return
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    models = [item for item in data.get("models", []) if item.get("model") not in set(model_names)]
+    for name in model_names:
+        models.append(
+            {
+                "provider_name": "openrouter",
+                "model": name,
+                "temperature": "send",
+                "completion_tokens_parameter": "max_tokens",
+                "reasoning_effort": "omit",
+                "supports_tools": True,
+                "supports_forced_tool_choice": True,
+                "validated_roles": ["pa", "consolidation"],
+            }
+        )
+    data["models"] = models
+    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+
+
+def _gateway_routes(settings: dict[str, Any]) -> dict[str, tuple[dict[str, Any], str]]:
+    routes: dict[str, tuple[dict[str, Any], str]] = {}
+    for role in ("actor", "user", "judge"):
+        config = settings[role]
+        routes[str(config["model"])] = (config, role)
+    live = settings.get("live_judge") or settings["judge"]
+    routes[str(live["model"])] = (live, "live_judge")
+    return routes
+
+
+def _run_native(config: WorkerConfig, rpc: RpcClient, native: Path, gateway: Gateway) -> dict[str, Any]:
+    from mempabench.cli import main as mempa_main
+
+    settings = config.settings
+    argv = [
+        "mempabench",
+        "run",
+        "--run-id",
+        settings.get("run_id", "i3agent"),
+        "--persona-id",
+        settings.get("persona_id", config.user or "user_a"),
+        "--acc-range",
+        settings.get("acc_range", "1-108"),
+        "--memory-condition",
+        settings.get("memory_condition", "nanobot_file_memory"),
+        "--pa-model",
+        settings["actor"]["model"],
+        "--consolidation-model",
+        settings["actor"]["model"],
+        "--simulator-model",
+        settings["user"]["model"],
+        "--probe-concurrency",
+        "1",
+    ]
+    if settings.get("score"):
+        # A full timeline is required by the native scorer.
+        pass
+    old_argv = sys.argv
+    sys.argv = argv
+    try:
+        mempa_main()
+    except SystemExit as error:
+        if error.code not in (0, None):
+            raise
+    finally:
+        sys.argv = old_argv
+
+    plans = list((config.out_dir / "native" / "runs").rglob("run_plan.yaml"))
+    if len(plans) != 1:
+        return {"status": "failed", "reason": f"expected exactly one native run_plan.yaml, found {len(plans)}"}
+    run_dir = plans[0].parent
+    result: dict[str, Any] = {"status": "completed", "run_dir": str(run_dir)}
+    if settings.get("score"):
+        score_argv = ["mempabench", "score", "--run-dir", str(run_dir)]
+        sys.argv = score_argv
+        try:
+            mempa_main()
+        except SystemExit as error:
+            if error.code not in (0, None):
+                raise
+        finally:
+            sys.argv = old_argv
+        metrics = list((run_dir / "metrics").glob("llm__*.json"))
+        result["metrics"] = {str(path.name): json.loads(path.read_text(encoding="utf-8")) for path in metrics}
+    if settings.get("self_report"):
+        report_argv = ["mempabench", "self-report", "--run-dir", str(run_dir)]
+        sys.argv = report_argv
+        try:
+            mempa_main()
+        except SystemExit as error:
+            if error.code not in (0, None):
+                raise
+        finally:
+            sys.argv = old_argv
+    return result
+
+
+def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
+    native = _prepare(config)
+    gateway = Gateway(_gateway_routes(config.settings), Journal(config.out_dir / "usage.jsonl"))
+    gateway.start()
+    try:
+        _rewrite_urls(native, gateway.url)
+        _update_model_policies(
+            native,
+            [
+                str(config.settings["actor"]["model"]),
+                str(config.settings["user"]["model"]),
+                str(config.settings["judge"]["model"]),
+                str((config.settings.get("live_judge") or config.settings["judge"])["model"]),
+            ],
+        )
+        os.chdir(native)
+        sys.path.insert(0, str(native))
+        env = dict(os.environ)
+        env.update(
+            {
+                "OPENROUTER_API_KEY": "LOCAL_GATEWAY",
+                "MEMPA_WORKSPACE_ROOT": str(config.out_dir / "native"),
+                "MEMPA_RUNS_ROOT": str(config.out_dir / "native" / "runs"),
+                "MEMPA_JUDGE": "live",
+                "MEMPA_JUDGE_URL": gateway.url,
+                "MEMPA_JUDGE_API_KEY": "LOCAL_GATEWAY",
+                "MEMPA_JUDGE_MODEL": str((config.settings.get("live_judge") or config.settings["judge"])["model"]),
+                "MEMPA_JUDGE_RETRIES": "0",
+                "MEMPA_JUDGE_POOL_ROUNDS": "1",
+                "PYTHONPATH": str(native) + os.pathsep + str(Path(__file__).resolve().parents[1]),
+            }
+        )
+        os.environ.update(env)
+        if config.method != "native":
+            # Install the hook after the native checkout is on sys.path and
+            # after MEMPA_* env vars are set.
+            from .mempa_hook import install
+
+            payload = {
+                "actor": config.settings["actor"],
+                "persona_id": config.settings.get("persona_id", config.user or "user_a"),
+                "agent": {
+                    "calibration_cases": config.settings.get("calibration_cases", []),
+                    "rsi_enabled": bool(config.settings.get("rsi_enabled", False)),
+                },
+            }
+            install(payload, rpc, out_dir=str(config.out_dir))
+        result = _run_native(config, rpc, native, gateway)
+        if config.method != "native" and config.settings.get("rsi_freeze"):
+            rpc.freeze()
+        write_json(config.out_dir / "native_result.json", result)
+        return result
+    finally:
+        gateway.stop()
+
+
+def run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
+    write_status(config.out_dir, stage="worker", status="running")
+    result = _run(config, rpc)
+    write_status(config.out_dir, stage="worker", status=str(result.get("status", "completed")))
+    return result
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_worker("mempa", run))
