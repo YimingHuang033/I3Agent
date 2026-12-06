@@ -150,14 +150,14 @@ def main(argv: list[str] | None = None) -> int:
     worker_roles = copy.deepcopy(upstream_roles)
     if args.execute:
         routes = {
-            str(role_config["model"]): (role_config, role)
+            role: (role_config, role)
             for role, role_config in upstream_roles.items()
             if role_config.get("model")
         }
         gateway = Gateway(routes, Journal(attempt_dir / "gateway.jsonl"))
         gateway.start()
         worker_roles = {
-            role: {**config, "base_url": gateway.url, "local_key": "LOCAL_GATEWAY"}
+            role: {**config, "model": role, "base_url": gateway.url, "key_env": None, "api_key": "LOCAL_GATEWAY", "local_key": "LOCAL_GATEWAY"}
             for role, config in upstream_roles.items()
         }
     actor = worker_roles["actor"]
@@ -213,6 +213,8 @@ def main(argv: list[str] | None = None) -> int:
     dump(run_dir / "manifest.json", manifest)
 
     worker_python = Path(str(config.get("worker_python") or ".venvs/" + args.benchmark + "/bin/python"))
+    if os.name == "nt" and worker_python.parts[-2:] == ("bin", "python"):
+        worker_python = worker_python.parent.parent / "Scripts" / "python.exe"
     if not worker_python.is_absolute():
         worker_python = ROOT / worker_python
     command = [str(worker_python), "-m", ADAPTERS[args.benchmark], "--config", str(worker_config_path)]
@@ -243,6 +245,10 @@ def main(argv: list[str] | None = None) -> int:
     log_path = attempt_dir / "logs" / "worker.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
+    for role_config in upstream_roles.values():
+        if role_config.get("key_env"):
+            env.pop(role_config["key_env"], None)
+    env["PYTHONUTF8"] = "1"
     env["I3AGENT_RUN_ID"] = run_id
     env["I3AGENT_ATTEMPT_ID"] = args.attempt_id
     env["PYTHONPATH"] = str(ROOT) + os.pathsep + str(native_root) + os.pathsep + env.get("PYTHONPATH", "")
@@ -256,6 +262,7 @@ def main(argv: list[str] | None = None) -> int:
             stdout=subprocess.PIPE if controller is not None else log,
             stderr=log,
             text=True,
+            encoding="utf-8",
             bufsize=1,
         )
         if controller is not None:

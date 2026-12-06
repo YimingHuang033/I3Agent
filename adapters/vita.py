@@ -180,13 +180,23 @@ class _Tracker:
 
 def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     root = config.native_root
-    sys.path.insert(0, str(root))
+    sys.path.insert(0, str(root / "src"))
     os.chdir(root)
     settings = config.settings
+    # The native SDK resolves every role through this official configuration hook.
+    import yaml
+    model_path = config.out_dir / "vita-models.yaml"
+    models = [
+        {"name": settings[role]["model"], "base_url": settings[role]["base_url"],
+         "api_key": "LOCAL_GATEWAY", "max_tokens": settings[role]["max_tokens"]}
+        for role in ("actor", "user", "judge")
+    ]
+    model_path.write_text(yaml.safe_dump({"models": models}), encoding="utf-8")
+    os.environ["VITA_MODEL_CONFIG_PATH"] = str(model_path)
     if config.method != "native":
         install_patch(config, rpc, root)
 
-    save_name = settings.get("save_to") or f"i3agent/{settings.get('run_id', 'run')}.json"
+    save_name = settings.get("save_to") or f"i3agent/{settings['run_id']}/{config.method}/{config.out_dir.name}.json"
     argv = [
         "vita",
         "run",

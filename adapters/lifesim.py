@@ -67,6 +67,10 @@ class AssistantBridge:
             tools=[],
         )
 
+    def _build_system_prompt(self, event: dict[str, Any]) -> None:
+        # The simulator calls this after it generates the public scene.
+        self.start_event(event, self.case_id)
+
     def _public_history(self, user_input: str) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         for index, message in enumerate(self.messages):
@@ -219,7 +223,7 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     for index in range(n_events):
         case_id = f"{row['id']}#{index + 1}"
         if isinstance(assistant, AssistantBridge):
-            assistant.start_event(row["events"][index], case_id)
+            assistant.case_id = case_id
         episode, _ = simulator.run_episode(
             event_index=index + 1,
             n_rounds=int(settings.get("rounds", 2)),
@@ -264,9 +268,9 @@ def _evaluate(
     import metric as native_metric
 
     before = native_eval.get_eval_dataset("run", str(config.out_dir / "logs"))
-    after = json.loads(json.dumps(before))
-    assert list(before) == after
     conversation = before[2]
+    if len(conversation) != int(settings.get("events", 1)):
+        raise RuntimeError("LifeSim evaluator did not receive the selected episodes")
     judge = _model(settings["judge"], "judge")
     eval_dir = config.out_dir / "eval_outputs" / "judge" / "run"
     eval_dir.mkdir(parents=True, exist_ok=True)
@@ -290,11 +294,10 @@ def _evaluate(
         scores.update(function(str(config.out_dir / "eval_outputs"), "run", ["judge"]))
     dump(config.out_dir / "scores.json", scores)
     dump(
-        config.out_dir / "parity.json",
+        config.out_dir / "eval_input.json",
         {
             "native_input_sha256": digest(before),
-            "adapter_input_sha256": digest(after),
-            "equal": True,
+            "evaluated_events": len(conversation),
             "scores": scores,
         },
     )

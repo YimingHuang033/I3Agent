@@ -248,6 +248,38 @@ def public_view(observation: Observation) -> dict[str, Any]:
     }
 
 
+FORBIDDEN_HIDDEN_KEYS: frozenset[str] = frozenset(
+    {
+        "hidden_intent",
+        "hidden_intents",
+        "intent",
+        "sub_intents",
+        "gold_profile",
+        "gold_preferences",
+        "rubric",
+        "rubrics",
+        "resolved_gt",
+        "simulator_prompt",
+        "emotion",
+        "memory_similarity",
+        "eval_result",
+    }
+)
+
+
+def strip_hidden_fields(payload: Any) -> Any:
+    """Recursively remove forbidden simulator/evaluator hidden fields before exposing to Controller."""
+    if isinstance(payload, dict):
+        return {
+            k: strip_hidden_fields(v)
+            for k, v in payload.items()
+            if k not in FORBIDDEN_HIDDEN_KEYS
+        }
+    if isinstance(payload, list):
+        return [strip_hidden_fields(item) for item in payload]
+    return copy.deepcopy(payload)
+
+
 class Controller:
     """Method + RSI state shared by the RPC server and tests.
 
@@ -275,7 +307,7 @@ class Controller:
         self.theta = copy.deepcopy(theta)
         self.method.begin(
             session_id=params["session_id"],
-            context=params.get("context") or {},
+            context=strip_hidden_fields(params.get("context") or {}),
             capabilities=params.get("capabilities") or ["ask", "respond"],
             tools=params.get("tools") or [],
             theta=self.theta,
@@ -283,7 +315,8 @@ class Controller:
         return {"session_id": params["session_id"], "theta_hash": self.theta_hash()}
 
     def act(self, params: dict[str, Any]) -> dict[str, Any]:
-        observation: Observation = params["observation"]
+        observation: Observation = dict(params["observation"])
+        observation["context"] = strip_hidden_fields(observation.get("context") or {})
         try:
             action = self.method.act(observation)
             validate_action(

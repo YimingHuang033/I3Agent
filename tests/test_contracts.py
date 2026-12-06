@@ -94,6 +94,12 @@ class BadMethod(Method):
 
 
 def test_controller_rejects_second_failure():
-    controller = Controller(BadMethod())
+    controller = Controller(BadMethod(None))
     with pytest.raises(ContractError):
         controller.act({"observation": obs()})
+
+def test_initialized_context_excludes_nested_judge_fields():
+    method = BadMethod(None)
+    controller = Controller(method)
+    controller.initialize({"session_id": "s", "context": {"scene": [{"rubric": "secret", "time": "pm"}]}})
+    assert method.context == {"scene": [{"time": "pm"}]}

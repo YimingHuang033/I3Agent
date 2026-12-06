@@ -24,7 +24,7 @@ def test_encode_decode_roundtrip():
 
 
 def test_dispatch_act():
-    controller = Controller(EchoMethod())
+    controller = Controller(EchoMethod(None))
     controller.initialize(
         {
             "session_id": "s1",
@@ -55,7 +55,7 @@ def test_dispatch_act():
 
 
 def test_stdio_server():
-    controller = Controller(EchoMethod())
+    controller = Controller(EchoMethod(None))
     requests = io.StringIO(
         json.dumps(
             {

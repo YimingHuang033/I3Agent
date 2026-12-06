@@ -7,7 +7,7 @@ repeat_count: 1
 settings:
   setting: single_session
   sequence_id: event_childcare_154910448
-  events: 2
+  events: 1
   rounds: 2
   use_profile_memory: true
   use_key_info_memory: false

@@ -7,10 +7,10 @@ requires a clarification? The controller replaces only the assistant's decision
 policy; Pi-Bench, VitaBench 2.0, MemPABench and LifeSim keep their native
 runner, user simulator, tools, termination, evaluator and aggregation.
 
-**Status: first-version scaffold.** Everything here is written but **not run**.
-The four benchmark checkouts and runtime dependencies are not provisioned in
-this worktree yet. Missing items are reported as `blocked`, not silently
-replaced.
+The merged controller uses the DPSK native worker implementation and the GEMINI
+public-context filter. Run `python -m pytest` for the controller contracts.
+On Windows, workers use the benchmark venv's `Scripts/python.exe`.
+Smoke runs record their actual outcome under `results/`.
 
 - Design and Notion synthesis: [`design.md`](design.md)
 - Engineering source of truth: [`../Idea/I3Agent-四基准工程规约.md`](../Idea/I3Agent-四基准工程规约.md)

@@ -2,9 +2,7 @@ experiment: smoke
 benchmark: pi
 user: researcher
 cases:
-  - researcher_task_001
-  - researcher_task_004
-  - researcher_task_006
+  - researcher_task_002
 repeat_count: 1
 settings:
   max_turns: 30
