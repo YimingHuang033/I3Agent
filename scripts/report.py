@@ -20,21 +20,6 @@ def read_json(path: Path) -> dict[str, Any]:
         return {}
 
 
-def score_value(summary: dict[str, Any], attempt_id: str | None) -> Any:
-    if not attempt_id:
-        return None
-    run_dir = None
-    for path in ROOT.glob("results/*/*/*/*/summary.json"):
-        data = read_json(path)
-        if data.get("run_id") == summary.get("run_id"):
-            run_dir = path.parent
-            break
-    if run_dir is None:
-        return None
-    scores = read_json(run_dir / "attempts" / attempt_id / "scores.json")
-    return scores or None
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--experiment", required=True)

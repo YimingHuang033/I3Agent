@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -234,13 +235,21 @@ def main(argv: list[str] | None = None) -> int:
             bufsize=1,
         )
         if controller is not None:
-            # serve() blocks on the worker's stdout; run it in this thread after
-            # spawning. The worker asks the controller for actions.
-            try:
-                serve(controller, reader=process.stdout, writer=process.stdin)
-            except Exception as error:
-                log.write(f"\nRPC server error: {type(error).__name__}: {error}\n")
-        code = process.wait(timeout=args.timeout or int(config.get("budget", {}).get("wall_timeout_seconds") or 108000))
+            def _serve_rpc():
+                try:
+                    serve(controller, reader=process.stdout, writer=process.stdin)
+                except Exception as error:
+                    log.write(f"\nRPC server error: {type(error).__name__}: {error}\n")
+                    log.flush()
+
+            threading.Thread(target=_serve_rpc, name="i3agent-rpc", daemon=True).start()
+        timeout = args.timeout or int(config.get("budget", {}).get("wall_timeout_seconds") or 108000)
+        try:
+            code = process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            code = process.wait()
+            log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
     elapsed = time.monotonic() - started
     result_path = attempt_dir / "worker_result.json"
     result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
