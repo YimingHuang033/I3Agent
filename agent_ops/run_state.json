@@ -1,0 +1,38 @@
+{
+  "campaign_id": "init-20261206",
+  "worktree": "GEMINI",
+  "updated_at": "2026-12-06T23:12:00+08:00",
+  "mode": "dry_run_only",
+  "status_vocab": ["not_started", "blocked", "smoke_passed", "formal_passed", "failed", "skipped"],
+  "gates": {
+    "gate_0_env_and_contracts": "not_started",
+    "gate_1_smoke_e0": "not_started",
+    "gate_2_subset_e1_to_e6": "not_started",
+    "gate_3_main_formal": "not_started"
+  },
+  "matrices": {
+    "M0_native": {
+      "pi": "not_started",
+      "vita": "not_started",
+      "mempa": "not_started",
+      "lifesim": "not_started"
+    },
+    "M1_baselines": {
+      "stitch_official": {"pi": "not_started", "vita": "not_started", "mempa": "not_started", "lifesim": "not_started"},
+      "stateforge":      {"pi": "not_started", "vita": "not_started", "mempa": "not_started", "lifesim": "not_started"},
+      "voi":             {"pi": "not_started", "vita": "not_started", "mempa": "not_started", "lifesim": "not_started"},
+      "revoir":          {"pi": "not_started", "vita": "not_started", "mempa": "not_started", "lifesim": "not_started"}
+    },
+    "M2_ours": {
+      "pi": "not_started",
+      "vita": "not_started",
+      "mempa": "not_started",
+      "lifesim": "not_started"
+    },
+    "M3_rsi": {
+      "fixed_theta":              {"pi": "not_started", "vita": "not_started", "mempa": "not_started", "lifesim": "not_started"},
+      "updated_theta":            {"pi": "not_started", "vita": "not_started", "mempa": "not_started", "lifesim": "not_started"},
+      "fixed_theta_plus_summary": {"pi": "not_started", "vita": "not_started", "mempa": "not_started", "lifesim": "not_started"}
+    }
+  }
+}

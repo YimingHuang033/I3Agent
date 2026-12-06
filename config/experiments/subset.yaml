@@ -1,0 +1,45 @@
+experiment: E1_E5_subset
+tier: subset
+methods: [stitch_official, stateforge, voi, revoir, ours]
+rsi_arms: [fixed_theta, updated_theta, fixed_theta_plus_summary]
+repeat_count: 1
+allow_control_force: false
+
+dev_excluded:
+  pi: [law_trainee]
+  vita: [U202619]
+  lifesim: [event_childcare_37022754]
+  mempa: [user_b]
+
+benchmarks:
+  pi:
+    personas: [researcher, Financier, marketer, pharmacist]
+    main_order_prefix_k: 6
+    rsi_calibration_k: 5
+    rsi_k_curve_suffix_start: 6
+  vita:
+    domain: personalization
+    task_ids: [U010122, A891207, B471882, B865629, D975700, F360923, J681677, K585155]
+    rsi_calibration_k: 3
+    rsi_k_curve_suffix_start: 6
+  lifesim:
+    split: single_session
+    exclude_splits: [long_horizon]
+    seq_ids:
+      - event_childcare_154910448
+      - event_dining_26048991
+      - event_education_201818308
+      - event_elderlycare_15246257
+      - event_entertainment_50094292
+      - event_mental_health_310983391
+      - event_sport_health_357218472
+      - event_travel_314421839
+    n_events_per_sequence: 10
+    rsi_calibration_k: 3
+    rsi_k_curve_suffix_start: 6
+  mempa:
+    personas: [user_a]
+    acc_range: "1-108"
+    score: true
+    rsi_calibration_actual_sessions: 3
+    rsi_k_curve_actual_suffix_start: 6

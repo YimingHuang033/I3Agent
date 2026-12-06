@@ -1,0 +1,39 @@
+# 首轮联调与主实验通用协议配置
+stage: smoke_and_first_round
+repeat_count: 1
+
+budget:
+  max_calls_per_case: 100
+  max_tokens_per_case: 120000
+  wall_timeout_seconds:
+    pi: 1800
+    vita: 1800
+    lifesim: 1200
+    mempa_1_15: 3600
+    mempa_full: 108000
+  on_budget_exhausted: fail_case
+
+method_defaults:
+  hypotheses: 2
+  actions: 2
+  questions: 1
+  max_questions: 2
+  question_cost: 0.1
+  action_cost: 0.0
+  correction_cost: 0.05
+
+native_memory_frozen:
+  pi:
+    nanobot_memory: true
+    restrict_to_workspace: true
+  vita:
+    memory_type: rewrite
+    evaluation_type: trajectory
+  mempa:
+    memory_condition: nanobot_file_memory
+  lifesim:
+    use_profile_memory: true
+    use_key_info_memory: false
+
+attempt_policy: latest_successful
+baseline_selection_rule: "按各库原生主指标均分取 M1 中最高者作为最强 baseline（单用户取主指标值）"

@@ -1,0 +1,31 @@
+experiment: E1_E5_main
+tier: main
+methods: [stitch_official, stateforge, voi, revoir, ours]
+rsi_arms: [fixed_theta, updated_theta, fixed_theta_plus_summary]
+repeat_count: 1
+allow_control_force: false
+
+dev_excluded:
+  pi: [law_trainee]
+  vita: [U202619]
+  lifesim_dev_index_per_category: 1
+  mempa: [user_b]
+
+benchmarks:
+  pi:
+    personas: [researcher, Financier, marketer, pharmacist]
+    all_episode_tasks: true
+    leaderboard_repeat_count: 3
+  vita:
+    domain: personalization
+    all_users_except_dev: true
+  lifesim:
+    split: single_session
+    exclude_splits: [long_horizon]
+    stratified_per_category: 3
+    full_all_except_dev: false
+    n_events_per_sequence: 10
+  mempa:
+    personas: [user_a, user_c, user_d]
+    acc_range: "1-108"
+    score: true

@@ -1,0 +1,32 @@
+# 模型端点配置：凭据仅写环境变量名，禁止明文写入 API Key
+roles:
+  actor:
+    provider: openai_compat
+    base_url_env: ACTOR_BASE_URL
+    model_env: ACTOR_MODEL
+    key_env: ACTOR_API_KEY
+    temperature: 0.0
+    max_tokens: 4096
+    timeout: 180
+    seed: 42
+  user:
+    provider: openai_compat
+    base_url_env: USER_BASE_URL
+    model_env: USER_MODEL
+    key_env: USER_API_KEY
+    temperature: 0.0
+    max_tokens: 2048
+    timeout: 180
+  judge:
+    provider: openai_compat
+    base_url_env: JUDGE_BASE_URL
+    model_env: JUDGE_MODEL
+    key_env: JUDGE_API_KEY
+    temperature: 0.0
+    max_tokens: 2048
+    timeout: 180
+  retrieval:
+    model_name: Qwen3-Embedding-0.6B
+    path_env: LIFESIM_EMBEDDING_PATH
+    device: cpu
+    max_length: 512

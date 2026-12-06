@@ -1,0 +1,34 @@
+{
+  "verified_date": "2026-12-06",
+  "Pi-Bench": {
+    "commit": "4f545be5d289b28ff022d2904d455007358ed3b7",
+    "appworld_bundle_sha256": "c9299e6cafe92bce4592a3c117c047c973d1554a667c21dd81537e78ab2f532e",
+    "post_unpack_tree_hash": null,
+    "docker_image": "zzzhr97/pi-bench:latest",
+    "docker_image_digest": null
+  },
+  "VitaBench-2.0": {
+    "commit": "f60169e89f30499cb7883f3dad76bd03facc908d",
+    "data_revision": "a4553e13ec081be65cc37b48845da5819692d438",
+    "tasks_sha256": "3a05f7e2742f204ae28b71db95b14e2daa94c9ff354f510a7d9c707564c7466e"
+  },
+  "MemPABench": {
+    "commit": "45dea874cc5cf9dad4bec5646cd2456eaab5bc3a",
+    "data_revision": "6d5fb9b2785bc9fb00c3e2c09920742043cd5a4f",
+    "submodules": {
+      "MemOS": "9a98793dd9486bc384f73ecb7e18cd6c9a01d7d9",
+      "mem0": "c1e945f84e15d681177a7ced99049c4d00bc9c5e"
+    }
+  },
+  "LifeSim": {
+    "commit": "44e3cb8fa26d296a9a29c663035ea7d2f7370272",
+    "single_session_events_sha256": "634f9b732e114ebdd69e058940eabdb6943829df1b58020b070439ffc492716a",
+    "single_session_users_sha256": "f0f9bb4e451ccb51ef0f489663035e83db75e8fd7e2f0cd9",
+    "embedding_model": "Qwen3-Embedding-0.6B",
+    "embedding_sha256": null
+  },
+  "STITCH": {
+    "commit": "1115129590410e90cb7fe84c57098f9d404c56a9",
+    "vendor_path": "vendor/stitch"
+  }
+}

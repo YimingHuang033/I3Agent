@@ -1,0 +1,25 @@
+experiment: E0_smoke
+tier: smoke
+methods: [native, stitch_official, stateforge, voi, revoir, ours]
+repeat_count: 1
+allow_control_force: false
+
+benchmarks:
+  pi:
+    user_id: researcher
+    task_ids: [researcher_task_001, researcher_task_004, researcher_task_006]
+  vita:
+    domain: personalization
+    task_ids: [U010122]
+  lifesim:
+    split: single_session
+    seq_ids: [event_childcare_154910448]
+    n_events_per_sequence: 2
+    n_rounds: 2
+  mempa:
+    persona_id: user_a
+    acc_range: "1-15"
+    score: false
+    full_scoring_smoke_once:
+      acc_range: "1-108"
+      score: true
