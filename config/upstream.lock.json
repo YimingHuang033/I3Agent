@@ -30,7 +30,7 @@
     "embedding_sha256": "TO_FILL"
   },
   "STITCH": {
-    "code_remote": "https://github.com/ulab-uiuc/STITCH.git",
+    "code_remote": "https://github.com/Seattleyrz/contextual-intent.git",
     "commit": "1115129590410e90cb7fe84c57098f9d404c56a9",
     "status": "vendor/stitch is not copied by bootstrap; install explicitly"
   }

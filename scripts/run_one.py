@@ -242,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
             theta=config.get("theta"),
             enable_rsi=bool(config.get("rsi_enabled")),
         )
+    if args.method == "stitch_official" and gateway is not None:
+        gateway.embed = controller.method._encode
     log_path = attempt_dir / "logs" / "worker.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)

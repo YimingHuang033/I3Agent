@@ -1,0 +1,30 @@
+param(
+    [Parameter(Mandatory=$true)][ValidateSet('pi','vita','mempa','lifesim')][string]$Benchmark,
+    [string[]]$Methods = @('native','stateforge','voi','revoir','ours','stitch_official'),
+    [string]$Prefix = (Get-Date -Format 'yyyyMMdd_HHmmss')
+)
+$ErrorActionPreference = 'Stop'
+Set-Location (Split-Path $PSScriptRoot)
+$env:PYTHONUTF8 = '1'
+if (-not $env:JUDGE_API_KEY) {
+    $secure = Get-Content config/local/judge.dpapi | ConvertTo-SecureString
+    $env:JUDGE_API_KEY = [Net.NetworkCredential]::new('', $secure).Password
+}
+$python = ".venvs/$Benchmark/Scripts/python.exe"
+$logDir = "results/smoke/dispatch/$Prefix/$Benchmark"
+New-Item -ItemType Directory -Path $logDir -Force | Out-Null
+$failed = 0
+foreach ($method in $Methods) {
+    $runId = "${Prefix}_${Benchmark}_${method}"
+    $out = Join-Path $logDir "$method.out"
+    $err = Join-Path $logDir "$method.err"
+    $controller = if ($method -eq 'stitch_official') { '.venvs/lifesim/Scripts/python.exe' } else { $python }
+    $proc = Start-Process -Wait -PassThru -FilePath $controller -WorkingDirectory (Get-Location).Path -ArgumentList @(
+        'scripts/run_one.py','--experiment','smoke','--benchmark',$Benchmark,
+        '--method',$method,'--model','slai-pc','--run-id',$runId,'--execute'
+    ) -RedirectStandardOutput $out -RedirectStandardError $err
+    [PSCustomObject]@{run_id=$runId;exit_code=$proc.ExitCode;ended=(Get-Date).ToString('o')} |
+        ConvertTo-Json -Compress | Add-Content (Join-Path $logDir 'completed.jsonl') -Encoding utf8
+    if ($proc.ExitCode -ne 0) { $failed++ }
+}
+if ($failed) { exit 1 }

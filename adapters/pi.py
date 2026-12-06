@@ -102,14 +102,8 @@ def _run_native(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     judge_config = settings["judge"]
     workspace = config.out_dir / "workspace"
     workspace.mkdir(parents=True, exist_ok=True)
-    native_actor = _native_client(actor_config, root, "actor")
-
-    class NativeProvider(LLMProvider):
-        def get_default_model(self):
-            return actor_config["model"]
-
-        async def chat(self, messages, tools=None, **kwargs):
-            return await native_actor.chat(messages, tools=tools, **kwargs)
+    from nanobot.agent.hooks import JsonStorageHook
+    from nanobot.providers.custom_provider import CustomProvider
 
     class Channel(BaseChannel):
         def set_runtime_identity(self, *, sender_id: str, chat_id: str):
@@ -143,9 +137,10 @@ def _run_native(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
 
     executor = AgentLoop(
         MessageBus(),
-        NativeProvider(),
+        CustomProvider(api_key="LOCAL_GATEWAY", api_base=actor_config["base_url"], default_model=actor_config["model"]),
         workspace,
         model=actor_config["model"],
+        hooks=[JsonStorageHook(config.out_dir / "native_traces")],
         max_iterations=config.settings.get("tool_iterations", 20),
         max_tokens=actor_config.get("max_tokens", 4096),
         restrict_to_workspace=True,
@@ -201,6 +196,8 @@ def _evaluate(config: WorkerConfig, root: Path, actor_config: dict[str, Any], ju
     result["task_results"] = [
         json.loads(Path(path).read_text()) for path in result.get("score_paths", [])
     ]
+    if not result["task_results"] or result["checklist_evaluated_tasks"] != len(config.cases) or result["proactiveness_evaluated_tasks"] != len(config.cases):
+        raise RuntimeError("Pi evaluator did not score all selected tasks")
     write_json(config.out_dir / "scores.json", result)
     return result
 

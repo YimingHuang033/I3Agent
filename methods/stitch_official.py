@@ -27,6 +27,10 @@ class StitchOfficialMethod(Method):
         self.root = Path(__file__).resolve().parents[1]
         self.upstream = Path(self.config.get("upstream_path") or self.root / "vendor/stitch")
         self.python = Path(self.config.get("python_path") or self.root / "vendor/stitch-venv/bin/python")
+        self.upstream = self.upstream.resolve()
+        if os.name == "nt" and self.python.parts[-2:] == ("bin", "python"):
+            self.python = self.python.parent.parent / "Scripts" / "python.exe"
+        self.python = self.python.resolve()
         self._encoder = None
 
     def _require(self) -> None:

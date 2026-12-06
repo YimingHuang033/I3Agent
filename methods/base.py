@@ -322,7 +322,7 @@ class Controller:
             validate_action(
                 action,
                 observation,
-                require_intent=getattr(self.method, "requires_intent", False),
+                require_intent=observation["context"].get("benchmark") == "lifesim" or getattr(self.method, "requires_intent", False),
             )
         except ContractError as error:
             # Exactly one repair attempt, with the error visible to the method.
@@ -333,7 +333,7 @@ class Controller:
             validate_action(
                 action,
                 observation,
-                require_intent=getattr(self.method, "requires_intent", False),
+                require_intent=observation["context"].get("benchmark") == "lifesim" or getattr(self.method, "requires_intent", False),
             )
         return {"action": action, "theta_hash": self.theta_hash()}
 
