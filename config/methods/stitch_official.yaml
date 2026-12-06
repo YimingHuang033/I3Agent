@@ -1,0 +1,8 @@
+method_id: stitch_official
+implementation: official STITCH pinned commit 1115129590410e90cb7fe84c57098f9d404c56a9
+prompt_version: upstream
+embedding_path: vendor/models/Qwen3-Embedding-0.6B
+upstream_path: vendor/stitch
+python_path: vendor/stitch-venv/bin/python
+retrieval_top_k: 5
+pipeline_timeout: 600

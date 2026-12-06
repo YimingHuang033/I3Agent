@@ -1,0 +1,22 @@
+experiment: rsi
+benchmark: lifesim
+user: "154910448"
+cases:
+  - event_childcare_154910448
+repeat_count: 1
+rsi_enabled: true
+settings:
+  setting: single_session
+  sequence_id: event_childcare_154910448
+  events: 10
+  rounds: 2
+  use_profile_memory: true
+  use_key_info_memory: false
+  calibration_cases:
+    - event_childcare_154910448#1
+    - event_childcare_154910448#2
+    - event_childcare_154910448#3
+  freeze_after_case: event_childcare_154910448#3
+  rsi_freeze: true
+budget:
+  wall_timeout_seconds: 10800

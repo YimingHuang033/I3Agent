@@ -1,0 +1,97 @@
+cells:
+- benchmark: lifesim
+  user: '154910448'
+  cases:
+  - event_childcare_154910448
+- benchmark: lifesim
+  user: '20517696'
+  cases:
+  - event_childcare_20517696
+- benchmark: lifesim
+  user: '46051851'
+  cases:
+  - event_childcare_46051851
+- benchmark: lifesim
+  user: '26048991'
+  cases:
+  - event_dining_26048991
+- benchmark: lifesim
+  user: '234387481'
+  cases:
+  - event_dining_234387481
+- benchmark: lifesim
+  user: '260048498'
+  cases:
+  - event_dining_260048498
+- benchmark: lifesim
+  user: '201818308'
+  cases:
+  - event_education_201818308
+- benchmark: lifesim
+  user: '269235070'
+  cases:
+  - event_education_269235070
+- benchmark: lifesim
+  user: '54347362'
+  cases:
+  - event_education_54347362
+- benchmark: lifesim
+  user: '15246257'
+  cases:
+  - event_elderlycare_15246257
+- benchmark: lifesim
+  user: '198972465'
+  cases:
+  - event_elderlycare_198972465
+- benchmark: lifesim
+  user: '239199256'
+  cases:
+  - event_elderlycare_239199256
+- benchmark: lifesim
+  user: '50094292'
+  cases:
+  - event_entertainment_50094292
+- benchmark: lifesim
+  user: '58753502'
+  cases:
+  - event_entertainment_58753502
+- benchmark: lifesim
+  user: '180425602'
+  cases:
+  - event_entertainment_180425602
+- benchmark: lifesim
+  user: '310983391'
+  cases:
+  - event_mental_health_310983391
+- benchmark: lifesim
+  user: '174865915'
+  cases:
+  - event_mental_health_174865915
+- benchmark: lifesim
+  user: '15604930'
+  cases:
+  - event_mental_health_15604930
+- benchmark: lifesim
+  user: '357218472'
+  cases:
+  - event_sport_health_357218472
+- benchmark: lifesim
+  user: '20812453'
+  cases:
+  - event_sport_health_20812453
+- benchmark: lifesim
+  user: '16561376'
+  cases:
+  - event_sport_health_16561376
+- benchmark: lifesim
+  user: '314421839'
+  cases:
+  - event_travel_314421839
+- benchmark: lifesim
+  user: '229883543'
+  cases:
+  - event_travel_229883543
+- benchmark: lifesim
+  user: '338490797'
+  cases:
+  - event_travel_338490797

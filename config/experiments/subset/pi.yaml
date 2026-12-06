@@ -1,0 +1,10 @@
+experiment: subset
+benchmark: pi
+user: researcher
+cases_file: config/cases/pi_subset_researcher.yaml
+repeat_count: 1
+settings:
+  max_turns: 30
+  tool_iterations: 20
+budget:
+  wall_timeout_seconds: 5400

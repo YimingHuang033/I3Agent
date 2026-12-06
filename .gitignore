@@ -21,3 +21,6 @@ results/*
 !results/.gitkeep
 agent_ops/logs/runtime/
 *.log
+
+# Worktrees
+.worktrees/

@@ -1,0 +1,5 @@
+method_id: stateforge
+implementation: paper section 7 reimplementation
+prompt_version: i3agent-stateforge-0.1
+actions: 2
+ablate: []

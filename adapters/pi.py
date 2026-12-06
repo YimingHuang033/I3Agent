@@ -1,0 +1,402 @@
+"""Pi-Bench worker: provider wrapper around NanoBot's AgentLoop.
+
+First-version integration. It preserves the official user agent, AppWorld/file
+tools, task order, `/new` reset and the native evaluator. The controller sees
+only public messages, tool definitions and tool returns.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import dataclasses
+import json
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from methods.rpc import RpcClient
+
+from .base import (
+    WorkerConfig,
+    blocked,
+    observation,
+    record_usage,
+    run_worker,
+    write_json,
+    write_status,
+    write_trace,
+)
+
+
+def load_native(root: Path) -> Path:
+    sys.path[:0] = [str(root), str(root / "third_party/nanobot")]
+    return root
+
+
+def _history(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for index, message in enumerate(messages):
+        role = str(message.get("role") or "user")
+        content = message.get("content") or ""
+        tool_calls = message.get("tool_calls")
+        if tool_calls and not content:
+            content = json.dumps(tool_calls, ensure_ascii=False)
+        rows.append({"id": f"m{index:04d}", "role": role, "content": str(content)})
+    return rows
+
+
+def source_reply(bus: Any, returned: str | None, channel: str, chat_id: str) -> str:
+    delivered: list[str] = []
+    while True:
+        try:
+            message = bus.outbound.get_nowait()
+        except Exception:
+            break
+        if message.channel != channel or message.chat_id != chat_id:
+            continue
+        if (message.metadata or {}).get("_progress"):
+            continue
+        if message.content:
+            delivered.append(message.content)
+    reply = "\n\n".join(delivered) if delivered else (returned or "")
+    if not reply.strip():
+        raise RuntimeError("Pi channel produced no user-visible reply")
+    return reply
+
+
+def _native_client(config: dict[str, Any], root: Path, role: str):
+    from src.llm import LLMClient
+
+    api_key = os.environ.get(str(config.get("key_env") or ""), str(config.get("local_key") or "EMPTY"))
+    return LLMClient(
+        model=config["model"],
+        base_url=config["base_url"],
+        api_key=api_key,
+        temperature=config.get("temperature", 0),
+        max_retries=config.get("max_retries", 2),
+        request_timeout=config.get("timeout", 180),
+        extra_kwargs={
+            "max_tokens": config.get("max_tokens", 4096),
+            **(config.get("extra_body") or {}),
+        },
+    )
+
+
+def _run_native(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
+    root = load_native(config.native_root)
+    os.chdir(root)
+    from src.channels.base import BaseChannel
+    from src.data import UserDataRepository
+    from src.runner.runner import BenchmarkRunner
+    from src.user_agent.user_agent import UserAgent
+    from nanobot.agent.loop import AgentLoop
+    from nanobot.bus.events import InboundMessage
+    from nanobot.bus.queue import MessageBus
+    from nanobot.providers.base import LLMProvider
+
+    settings = config.settings
+    actor_config = settings["actor"]
+    user_config = settings["user"]
+    judge_config = settings["judge"]
+    workspace = config.out_dir / "workspace"
+    workspace.mkdir(parents=True, exist_ok=True)
+    native_actor = _native_client(actor_config, root, "actor")
+
+    class NativeProvider(LLMProvider):
+        def get_default_model(self):
+            return actor_config["model"]
+
+        async def chat(self, messages, tools=None, **kwargs):
+            return await native_actor.chat(messages, tools=tools, **kwargs)
+
+    class Channel(BaseChannel):
+        def set_runtime_identity(self, *, sender_id: str, chat_id: str):
+            self.sender, self.chat = sender_id, chat_id
+
+        async def connect(self):
+            pass
+
+        async def disconnect(self):
+            try:
+                await executor.close_mcp()
+            finally:
+                pass
+
+        async def reset(self):
+            self.flush()
+            await executor._process_message(
+                InboundMessage(channel="i3agent", sender_id=self.sender, chat_id=self.chat, content="/new"),
+                session_key="i3agent:" + self.sender,
+            )
+            while not executor.bus.outbound.empty():
+                executor.bus.outbound.get_nowait()
+
+        async def send(self, message: str):
+            result = await executor._process_message(
+                InboundMessage(channel="i3agent", sender_id=self.sender, chat_id=self.chat, content=message),
+                session_key="i3agent:" + self.sender,
+            )
+            reply = source_reply(executor.bus, result.content if result else None, "i3agent", self.chat)
+            await self._recv(reply)
+
+    executor = AgentLoop(
+        MessageBus(),
+        NativeProvider(),
+        workspace,
+        model=actor_config["model"],
+        max_iterations=config.settings.get("tool_iterations", 20),
+        max_tokens=actor_config.get("max_tokens", 4096),
+        restrict_to_workspace=True,
+        brave_api_key=os.environ.get("BRAVE_SEARCH_API_KEY"),
+        mcp_servers=settings.get("mcp_servers", {}),
+    )
+    user = UserAgent(
+        user_root=str(root / "data" / config.user),
+        repository=UserDataRepository(str(root / "data"), root),
+        llm_client=_native_client(user_config, root, "user"),
+        task_ids=config.cases or None,
+        model_id=actor_config["model"],
+        output_root=str(config.out_dir / "native_outputs"),
+        workspace_dir=workspace,
+        history_config_path=root / "config/bench/evaluation/trace_history.yaml",
+        intent_parse_retries=2,
+    )
+    async def _run():
+        channel = Channel({})
+        async with channel:
+            return await BenchmarkRunner(
+                channel,
+                user,
+                max_turns=settings.get("max_turns", 30),
+                turn_timeout=settings.get("turn_timeout", 600),
+            ).run()
+
+    result = asyncio.run(_run())
+    write_json(config.out_dir / "native_run.json", dataclasses.asdict(result))
+    if any(task.status in {"ERROR", "TIMEOUT"} for task in result.tasks):
+        raise RuntimeError("native Pi task failed")
+    return _evaluate(config, root, actor_config, judge_config)
+
+
+def _evaluate(config: WorkerConfig, root: Path, actor_config: dict[str, Any], judge_config: dict[str, Any]) -> dict[str, Any]:
+    from src.evaluation.runner import TraceEvaluationRunner
+
+    result = asyncio.run(
+        TraceEvaluationRunner(
+            model_id=actor_config["model"],
+            user_id=config.user,
+            logs_dir=config.out_dir / "native_traces",
+            workspace_dir=config.out_dir / "workspace",
+            config_path=root / "config/bench/evaluation/trace_history.yaml",
+            output_dir=config.out_dir / "native_outputs",
+            scoring="both",
+            llm_client=_native_client(judge_config, root, "judge"),
+            task_ids=config.cases or None,
+            data_root=root / "data",
+        ).run()
+    )
+    result = dataclasses.asdict(result)
+    result["task_results"] = [
+        json.loads(Path(path).read_text()) for path in result.get("score_paths", [])
+    ]
+    write_json(config.out_dir / "scores.json", result)
+    return result
+
+
+def _run_method(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
+    root = load_native(config.native_root)
+    os.chdir(root)
+    from src.channels.base import BaseChannel
+    from src.data import UserDataRepository
+    from src.runner.runner import BenchmarkRunner
+    from src.user_agent.user_agent import UserAgent
+    from nanobot.agent.loop import AgentLoop
+    from nanobot.agent.hooks import JsonStorageHook
+    from nanobot.bus.events import InboundMessage
+    from nanobot.bus.queue import MessageBus
+    from nanobot.providers.base import LLMProvider, LLMResponse, ToolCallRequest
+
+    settings = config.settings
+    actor_config = settings["actor"]
+    user_config = settings["user"]
+    judge_config = settings["judge"]
+    workspace = config.out_dir / "workspace"
+    workspace.mkdir(parents=True, exist_ok=True)
+    trace_rows: list[dict[str, Any]] = []
+    current_task = config.cases[0] if config.cases else "task"
+
+    class MethodProvider(LLMProvider):
+        def get_default_model(self):
+            return actor_config["model"]
+
+        async def chat(self, messages, tools=None, **kwargs):
+            history = _history(messages)
+            obs = observation(
+                tracker=_NoopTracker(history),
+                native_ids={
+                    "run_id": os.environ.get("I3AGENT_RUN_ID", ""),
+                    "attempt_id": os.environ.get("I3AGENT_ATTEMPT_ID", ""),
+                    "user_id": config.user,
+                    "case_id": current_task,
+                    "turn_id": str(len(trace_rows)),
+                },
+                context={
+                    "benchmark": "pi",
+                    "workspace": str(workspace),
+                    "user_can_correct": True,
+                    "evidence_note": "Public conversation messages only; no hidden intents.",
+                },
+                tools=tools or [],
+                capabilities=["ask", "respond", "tool"],
+            )
+            response = rpc.act(obs)
+            action = response["action"]
+            trace_rows.append(
+                {
+                    "event_id": f"a{len(trace_rows) + 1:04d}",
+                    "type": "action",
+                    "role": "assistant",
+                    "payload": action,
+                    "native_ref": f"pi/{config.user}/{current_task}",
+                }
+            )
+            if action["type"] == "tool":
+                return LLMResponse(
+                    content=None,
+                    tool_calls=[
+                        ToolCallRequest(
+                            id=f"call_{len(trace_rows):06d}",
+                            name=action["name"],
+                            arguments=action["arguments"],
+                        )
+                    ],
+                )
+            return LLMResponse(content=action.get("text") or "")
+
+    def is_calibration(task: str) -> bool:
+        return bool(settings.get("rsi_calibration")) and task in set(settings.get("calibration_cases", []))
+
+    def finish_task(task: str) -> None:
+        write_trace(config.out_dir, config.user, task, trace_rows)
+        rpc.finish(public_trace=trace_rows, case_id=task, calibration=is_calibration(task))
+        if settings.get("freeze_after_case") == task:
+            rpc.freeze()
+        trace_rows.clear()
+
+    class Channel(BaseChannel):
+        def set_runtime_identity(self, *, sender_id: str, chat_id: str):
+            nonlocal current_task
+            self.sender, self.chat = sender_id, chat_id
+            current_task = chat_id or current_task
+
+        async def connect(self):
+            try:
+                await executor._connect_mcp()
+            except Exception:
+                # AppWorld may be unavailable in a local dry run; tools will
+                # fail later with a native error instead of being hidden.
+                pass
+
+        async def disconnect(self):
+            try:
+                await executor.close_mcp()
+            finally:
+                finish_task(current_task)
+                if settings.get("rsi_freeze"):
+                    rpc.freeze()
+
+        async def reset(self):
+            self.flush()
+            finish_task(current_task)
+            await executor._process_message(
+                InboundMessage(channel="i3agent", sender_id=self.sender, chat_id=self.chat, content="/new"),
+                session_key="i3agent:" + self.sender,
+            )
+            rpc.initialize(
+                session_id=self.chat,
+                context={
+                    "benchmark": "pi",
+                    "workspace": str(workspace),
+                    "user_can_correct": True,
+                },
+                capabilities=["ask", "respond", "tool"],
+                tools=executor.tools.get_definitions(),
+            )
+            while not executor.bus.outbound.empty():
+                executor.bus.outbound.get_nowait()
+
+        async def send(self, message: str):
+            result = await executor._process_message(
+                InboundMessage(channel="i3agent", sender_id=self.sender, chat_id=self.chat, content=message),
+                session_key="i3agent:" + self.sender,
+            )
+            reply = source_reply(executor.bus, result.content if result else None, "i3agent", self.chat)
+            await self._recv(reply)
+
+    hook = JsonStorageHook(config.out_dir / "native_traces", filename_pattern="turn_{timestamp}_{session_key}.json")
+    executor = AgentLoop(
+        MessageBus(),
+        MethodProvider(),
+        workspace,
+        model=actor_config["model"],
+        max_iterations=settings.get("tool_iterations", 20),
+        max_tokens=actor_config.get("max_tokens", 4096),
+        restrict_to_workspace=True,
+        brave_api_key=os.environ.get("BRAVE_SEARCH_API_KEY"),
+        hooks=[hook],
+        mcp_servers=settings.get("mcp_servers", {}),
+    )
+    rpc.initialize(
+        session_id=config.cases[0] if config.cases else "pi",
+        context={"benchmark": "pi", "workspace": str(workspace), "user_can_correct": True},
+        capabilities=["ask", "respond", "tool"],
+        tools=executor.tools.get_definitions(),
+    )
+    user = UserAgent(
+        user_root=str(root / "data" / config.user),
+        repository=UserDataRepository(str(root / "data"), root),
+        llm_client=_native_client(user_config, root, "user"),
+        task_ids=config.cases or None,
+        model_id=actor_config["model"],
+        output_root=str(config.out_dir / "native_outputs"),
+        workspace_dir=workspace,
+        history_config_path=root / "config/bench/evaluation/trace_history.yaml",
+        intent_parse_retries=2,
+    )
+    async def _run():
+        channel = Channel({})
+        async with channel:
+            return await BenchmarkRunner(
+                channel,
+                user,
+                max_turns=settings.get("max_turns", 30),
+                turn_timeout=settings.get("turn_timeout", 600),
+            ).run()
+
+    result = asyncio.run(_run())
+    write_json(config.out_dir / "native_run.json", dataclasses.asdict(result))
+    write_trace(config.out_dir, config.user, current_task, trace_rows)
+    if any(task.status in {"ERROR", "TIMEOUT"} for task in result.tasks):
+        raise RuntimeError("native Pi task failed")
+    return _evaluate(config, root, actor_config, judge_config)
+
+
+class _NoopTracker:
+    def __init__(self, events: list[dict[str, Any]]):
+        self.events = events
+
+
+def run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
+    write_status(config.out_dir, stage="worker", status="running")
+    if config.method == "native":
+        result = _run_native(config, rpc)
+    else:
+        result = _run_method(config, rpc)
+    write_status(config.out_dir, stage="worker", status="completed")
+    return {"status": "completed", "scores": result}
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_worker("pi", run))

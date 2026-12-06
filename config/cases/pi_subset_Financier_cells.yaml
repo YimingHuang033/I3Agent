@@ -1,0 +1,10 @@
+cells:
+- benchmark: pi
+  user: Financier
+  cases:
+  - Financier_task_001
+  - Financier_task_002
+  - Financier_task_003
+  - Financier_task_004
+  - Financier_task_005
+  - Financier_task_006
