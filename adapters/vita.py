@@ -243,7 +243,18 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     target = native_out / Path(save_name).name
     target.write_bytes(native_file.read_bytes())
     result = json.loads(target.read_text(encoding="utf-8"))
+    runs = result.get("simulations", [])
+    if {run["task_id"] for run in runs} != set(config.cases):
+        raise RuntimeError("Vita output is missing selected user simulations")
+    for simulation in runs:
+        info = (simulation.get("reward_info") or {}).get("info") or {}
+        if not info.get("num_evaluated"):
+            raise RuntimeError("Vita output contains no evaluated subtasks")
     if config.method != "native":
+        for case_id, trace in TRACE.items():
+            write_trace(config.out_dir, config.user, case_id, trace)
+            rpc.finish(public_trace=trace, case_id=case_id,
+                       calibration=case_id in set(settings.get("calibration_cases", [])))
         rpc.freeze()
     return {"status": "completed", "native": str(target), "scores": result}
 

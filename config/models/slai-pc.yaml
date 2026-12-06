@@ -1,0 +1,17 @@
+model_id: qwen3.5-9b-lmstudio
+roles:
+  actor: &local
+    base_url: http://127.0.0.1:1234/v1
+    model: qwen/qwen3.5-9b
+    temperature: 0.0
+    max_tokens: 4096
+    timeout: 180
+  user: *local
+  judge: &economy
+    base_url: https://ark.cn-beijing.volces.com/api/coding/v3
+    model: deepseek-v4.1-flash-economy
+    key_env: JUDGE_API_KEY
+    temperature: 0.0
+    max_tokens: 16384
+    timeout: 240
+  live_judge: *economy
