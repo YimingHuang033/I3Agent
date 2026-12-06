@@ -1,7 +1,23 @@
-.worktrees/
-__pycache__/
-*.pyc
-.venv/
-results/
-*.env.sh
 .DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+config/local/
+
+# Benchmark working copies created by scripts/bootstrap_benchmarks.sh
+Pi-Bench/
+VitaBench-2.0/
+MemPABench/
+LifeSim/
+vendor/
+
+# Runtime artifacts (templates and .gitkeep stay tracked)
+results/*
+!results/.gitkeep
+agent_ops/logs/runtime/
+*.log
