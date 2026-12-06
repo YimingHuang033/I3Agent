@@ -1,16 +1,20 @@
 """I3Agent controller package.
 
-The public surface is intentionally small:
-
-- :class:`methods.base.Controller` is the process-side object that methods,
-  RSI state and the JSONL RPC server share.
-- :func:`methods.runtime.build_controller` builds one from YAML config.
-- :mod:`methods.rpc` implements the worker <-> controller protocol.
-- :mod:`methods.gateway` is the audited OpenAI-compatible model gateway.
+Keep this module dependency-light: benchmark workers import ``methods.rpc`` and
+``methods.base`` from their own environments, which may not have the controller's
+YAML/test dependencies. Build controllers via ``methods.runtime`` explicitly.
 """
 
-from .base import Action, ActionType, BlockedError, ContractError, Controller, HistoryEvent, Method, Observation
-from .runtime import build_controller, build_method, initial_theta
+from .base import (
+    Action,
+    ActionType,
+    BlockedError,
+    ContractError,
+    Controller,
+    HistoryEvent,
+    Method,
+    Observation,
+)
 
 __all__ = [
     "Action",
@@ -21,7 +25,4 @@ __all__ = [
     "HistoryEvent",
     "Method",
     "Observation",
-    "build_controller",
-    "build_method",
-    "initial_theta",
 ]
