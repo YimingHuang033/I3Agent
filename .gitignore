@@ -1,0 +1,7 @@
+.worktrees/
+__pycache__/
+*.pyc
+.venv/
+results/
+*.env.sh
+.DS_Store
