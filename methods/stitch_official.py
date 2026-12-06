@@ -158,6 +158,19 @@ class StitchOfficialMethod(Method):
             for command in commands:
                 log.write("COMMAND " + json.dumps(command) + "\n")
                 log.flush()
+                if command[0] == "-m":
+                    # The pinned release's universal reader takes only path;
+                    # upstream CLIs still call load_turns(dataset, path).
+                    shim = (
+                        "import sys,importlib.util; from pathlib import Path; "
+                        "import came_bench.utils.io as io; original=io.load_turns; "
+                        "io.load_turns=lambda *args: original(args[-1]); "
+                        "module=sys.argv.pop(1); __spec__=importlib.util.find_spec(module); "
+                        "__package__=module.rpartition('.')[0]; __file__=__spec__.origin; "
+                        "source=Path(__file__).read_text().replace('from __future__ import annotations',''); "
+                        "exec(compile(source,__file__,'exec'),globals())"
+                    )
+                    command = ["-c", shim, *command[1:]]
                 env = {**os.environ, "PYTHONPATH": str(self.upstream), "DSPY_CACHEDIR": str(out / "dspy_cache")}
                 subprocess.run(
                     [str(self.python), *command],

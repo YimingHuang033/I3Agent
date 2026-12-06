@@ -206,6 +206,8 @@ def main(argv: list[str] | None = None) -> int:
         "budgets": config.get("budget") or {},
         "config_digest": digest(config),
         "upstream_lock": load_yaml(ROOT / "config/upstream.lock.json"),
+        "upstream_roles": upstream_roles,
+        "gateway": {"url": gateway.url if gateway else None},
         "worker_config": str(worker_config_path),
     }
     dump(run_dir / "manifest.json", manifest)
