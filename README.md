@@ -248,7 +248,7 @@ benchmark.
 - `methods/base.py`: `Observation` / `Action` / `Method` / `Controller`,
   one-repair validation, checkpoint/restore/discard.
 - `methods/rpc.py`: JSONL RPC (initialize/act/finish/checkpoint/restore/discard/freeze).
-- `methods/gateway.py`: audited OpenAI-compatible chat/embedding proxy with usage logging.
+- `methods/gateway.py`: audited OpenAI-compatible chat/embedding proxy with usage logging. `run_one.py` starts it for controller actor calls and, for Pi/LifeSim/MemPA, points the worker's model URLs at it. Vita's native `src/vita/models.yaml` must be pointed at the gateway separately for full worker-side metering.
 - `methods/{stateforge,voi,revoir,ours,stitch,stitch_official}.py`: first-version baselines; `ours` frozen to old `p3`.
 - `methods/rsi.py`: four-knob theta, one rule per case, evidence validation,
   canonical hash, equal-length summary.

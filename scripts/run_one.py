@@ -25,7 +25,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from methods.core import digest, dump  # noqa: E402
+from methods.core import Journal, digest, dump  # noqa: E402
+from methods.gateway import Gateway  # noqa: E402
 from methods.rpc import serve  # noqa: E402
 from methods.runtime import build_controller, load_yaml, merge  # noqa: E402
 
@@ -135,13 +136,34 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     roles = config.get("roles") or {}
-    actor = copy.deepcopy(roles.get("actor") or {})
-    user = copy.deepcopy(roles.get("user") or {})
-    judge = copy.deepcopy(roles.get("judge") or {})
-    live_judge = copy.deepcopy(roles.get("live_judge") or judge)
-    if not actor:
+    upstream_roles = {
+        "actor": copy.deepcopy(roles.get("actor") or {}),
+        "user": copy.deepcopy(roles.get("user") or {}),
+        "judge": copy.deepcopy(roles.get("judge") or {}),
+        "live_judge": copy.deepcopy(roles.get("live_judge") or roles.get("judge") or {}),
+    }
+    if not upstream_roles["actor"]:
         print("config/models/<profile>.yaml has no roles.actor; cannot build controller", file=sys.stderr)
         return 2
+
+    gateway = None
+    worker_roles = copy.deepcopy(upstream_roles)
+    if args.execute:
+        routes = {
+            str(role_config["model"]): (role_config, role)
+            for role, role_config in upstream_roles.items()
+            if role_config.get("model")
+        }
+        gateway = Gateway(routes, Journal(attempt_dir / "gateway.jsonl"))
+        gateway.start()
+        worker_roles = {
+            role: {**config, "base_url": gateway.url, "local_key": "LOCAL_GATEWAY"}
+            for role, config in upstream_roles.items()
+        }
+    actor = worker_roles["actor"]
+    user = worker_roles["user"]
+    judge = worker_roles["judge"]
+    live_judge = worker_roles["live_judge"]
 
     benchmark_settings = copy.deepcopy(config.get("settings") or {})
     settings = merge(
@@ -250,6 +272,8 @@ def main(argv: list[str] | None = None) -> int:
             process.kill()
             code = process.wait()
             log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
+    if gateway is not None:
+        gateway.stop()
     elapsed = time.monotonic() - started
     result_path = attempt_dir / "worker_result.json"
     result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
