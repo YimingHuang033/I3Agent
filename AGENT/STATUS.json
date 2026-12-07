@@ -11,8 +11,7 @@
   "default_model_profile": "slai-pc",
   "optional_nothinking_profile_activated": false,
   "windows_reboot_authorized": false,
-  "original_clone": "C:/Users/260010191/Projects/I3Agent-Benchmarks",
-  "operator_clone": "C:/Users/260010191/Projects/I3Agent-Operator",
+  "original_clone": "C:/Users/260010191/Projects/backup/I3Agent-Benchmarks",
   "resource_root": "C:/Users/260010191/Projects/I3Agent",
   "pause_audit_relative_to_original_clone": "results/smoke/handoff/20261207_231533",
   "required_e0_cells": 24,
@@ -20,28 +19,104 @@
   "remaining_e0_cells": 23,
   "additional_mempa_native_full_scoring_runs": 1,
   "verified_full_e0": [
-    {"benchmark": "vita", "method": "native", "run_id": "sampled01_vita_native", "attempt_id": "a01", "case_id": "U010122", "subtasks": 10, "reward": 0.1, "actor_length_warnings": 3}
+    {
+      "benchmark": "vita",
+      "method": "native",
+      "run_id": "sampled01_vita_native",
+      "attempt_id": "a01",
+      "case_id": "U010122",
+      "subtasks": 10,
+      "reward": 0.1,
+      "actor_length_warnings": 3
+    }
   ],
   "verified_legacy_partial": [
-    {"benchmark": "lifesim", "method": "native", "run_id": "sampled01_lifesim_native", "events": 1, "required_events": 2},
-    {"benchmark": "lifesim", "method": "stateforge", "run_id": "sampled01_lifesim_stateforge", "events": 1, "required_events": 2}
+    {
+      "benchmark": "lifesim",
+      "method": "native",
+      "run_id": "sampled01_lifesim_native",
+      "events": 1,
+      "required_events": 2
+    },
+    {
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "run_id": "sampled01_lifesim_stateforge",
+      "events": 1,
+      "required_events": 2
+    }
   ],
   "interrupted_on_handoff": [
-    {"benchmark": "lifesim", "method": "revoir", "run_id": "sampled01_lifesim_revoir", "calls": 46},
-    {"benchmark": "lifesim", "method": "voi", "run_id": "candidate02_lifesim_voi", "calls": 23},
-    {"benchmark": "vita", "method": "stateforge", "run_id": "sampled01_vita_stateforge", "calls": 44},
-    {"benchmark": "vita", "method": "voi", "run_id": "sampled01_vita_voi", "calls": 23}
+    {
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "run_id": "sampled01_lifesim_revoir",
+      "calls": 46
+    },
+    {
+      "benchmark": "lifesim",
+      "method": "voi",
+      "run_id": "candidate02_lifesim_voi",
+      "calls": 23
+    },
+    {
+      "benchmark": "vita",
+      "method": "stateforge",
+      "run_id": "sampled01_vita_stateforge",
+      "calls": 44
+    },
+    {
+      "benchmark": "vita",
+      "method": "voi",
+      "run_id": "sampled01_vita_voi",
+      "calls": 23
+    }
   ],
   "remaining_methods": {
-    "lifesim": ["native", "stateforge", "voi", "revoir", "ours", "stitch_official"],
-    "vita": ["stateforge", "voi", "revoir", "ours", "stitch_official"],
-    "pi": ["native", "stateforge", "voi", "revoir", "ours", "stitch_official"],
-    "mempa": ["native", "stateforge", "voi", "revoir", "ours", "stitch_official"]
+    "lifesim": [
+      "native",
+      "stateforge",
+      "voi",
+      "revoir",
+      "ours",
+      "stitch_official"
+    ],
+    "vita": [
+      "stateforge",
+      "voi",
+      "revoir",
+      "ours",
+      "stitch_official"
+    ],
+    "pi": [
+      "native",
+      "stateforge",
+      "voi",
+      "revoir",
+      "ours",
+      "stitch_official"
+    ],
+    "mempa": [
+      "native",
+      "stateforge",
+      "voi",
+      "revoir",
+      "ours",
+      "stitch_official"
+    ]
   },
   "scope_corrections_in_handoff": {
-    "pi_cases": ["researcher_task_001", "researcher_task_004", "researcher_task_006"],
+    "pi_cases": [
+      "researcher_task_001",
+      "researcher_task_004",
+      "researcher_task_006"
+    ],
     "lifesim_sequence": "event_childcare_154910448",
     "lifesim_events": 2,
     "lifesim_rounds_per_event": 2
-  }
+  },
+  "project_name": "I3Agent",
+  "canonical_clone": "C:/Users/260010191/Projects/I3Agent",
+  "backup_root": "C:/Users/260010191/Projects/backup",
+  "legacy_main_code_backup": "C:/Users/260010191/Projects/backup/I3Agent-before-unify-79653d5/I3Agent"
 }

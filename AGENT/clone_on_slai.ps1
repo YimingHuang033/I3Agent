@@ -1,6 +1,6 @@
 param(
-    [string]$ExistingClone = "$HOME/Projects/I3Agent-Benchmarks",
-    [string]$Destination = "$HOME/Projects/I3Agent-Operator"
+    [string]$ExistingClone = "$HOME/Projects/I3Agent",
+    [Parameter(Mandatory=$true)][string]$Destination
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'

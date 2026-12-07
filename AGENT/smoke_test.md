@@ -96,11 +96,11 @@ LifeSim 无独立测试目录，检查数据哈希、simulator/eval/metric 导�
 
 ## 6. clone 与运行
 
-交接已另建立真 clone `$HOME/Projects/I3Agent-Operator`，以 junction 复用 `.venvs`、四个基准目录和 `vendor`，**新 results 独立保存**。旧 clone 与 `$HOME/Projects/I3Agent` 都是依赖和证据，不能删除。新 clone 的报告仅含新 run；旧通过证据仍按第 2 节在原 clone 查询。
+SLAI-PC 唯一当前 Git checkout 为 `$HOME/Projects/I3Agent`，代码来自 Git clone，与本机同一仓库/分支/提交。`.venvs`、四个基准目录、`vendor`、`config/local`、`results` 属于本机资源。旧 `I3Agent-Benchmarks`、`I3Agent-Operator` 已整体移到 `$HOME/Projects/backup/`；历史通过证据在 `backup/I3Agent-Benchmarks/results` 查询，旧 manifest 内的绝对路径按归档位置映射，不重写原分数或轨迹。新 results 独立保存。
 
 ```powershell
 # 已部署目录的日常更新。
-Set-Location "$HOME/Projects/I3Agent-Operator"
+Set-Location "$HOME/Projects/I3Agent"
 & "$HOME/Projects/tools/mingit/cmd/git.exe" pull --ff-only origin slai-pc/smoke
 # 仅首次创建其他全新目录时，才使用 AGENT/clone_on_slai.ps1。
 
