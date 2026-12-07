@@ -102,13 +102,13 @@ LifeSim 无独立测试目录，检查数据哈希、simulator/eval/metric 导�
 # 已部署目录的日常更新。
 Set-Location "$HOME/Projects/I3Agent-Operator"
 & "$HOME/Projects/tools/mingit/cmd/git.exe" pull --ff-only origin slai-pc/smoke
-# 仅首次创建其他全新目录时，才使用 AGENTS/clone_on_slai.ps1。
+# 仅首次创建其他全新目录时，才使用 AGENT/clone_on_slai.ps1。
 
 # 运维接手、完成 P0 后，逐项提交；同时最多 4 项。
-./AGENTS/start_smoke.ps1 -Benchmark lifesim -Method native -Prefix ops01
-./AGENTS/start_smoke.ps1 -Benchmark lifesim -Method stateforge -Prefix ops01
-./AGENTS/start_smoke.ps1 -Benchmark vita -Method stateforge -Prefix ops01
-./AGENTS/start_smoke.ps1 -Benchmark vita -Method voi -Prefix ops01
+./AGENT/start_smoke.ps1 -Benchmark lifesim -Method native -Prefix ops01
+./AGENT/start_smoke.ps1 -Benchmark lifesim -Method stateforge -Prefix ops01
+./AGENT/start_smoke.ps1 -Benchmark vita -Method stateforge -Prefix ops01
+./AGENT/start_smoke.ps1 -Benchmark vita -Method voi -Prefix ops01
 ```
 
 启动器默认仍用 `slai-pc`，每个计划任务只跑一个 cell；按序提交，不并行调用启动器。等空出槽位，再提交其他清单项。STITCH 自动用 LifeSim controller Python + `vendor/stitch-venv`，embedding 在 CPU。不要一次启用所有旧任务。

@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path $PSScriptRoot
 Set-Location $root
-if (-not (Test-Path config/local/judge.dpapi)) { throw 'Create local user-bound judge.dpapi first; see AGENT_TEST.md' }
+if (-not (Test-Path config/local/judge.dpapi)) { throw 'Create local user-bound judge.dpapi first; see smoke_test.md' }
 if ($Benchmark -in @('pi','mempa')) { throw 'Use the Linux environment after its P0 checks; this launcher is Windows-only for LifeSim/Vita.' }
 $active = @(Get-ScheduledTask -TaskName 'I3Agent*' -ErrorAction SilentlyContinue | Where-Object {$_.State -in @('Running','Queued')})
 if ($active.Count -ge 4) { throw 'Four I3Agent tasks are already running; wait for a free slot.' }
