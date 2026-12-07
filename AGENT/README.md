@@ -1,6 +1,6 @@
 # SLAI-PC smoke 交接
 
-**用户已要求暂停，由 SLAI-PC 运维接手。不要因读取本目录自动开跑。**
+**用户已要求暂停，由 SLAI-PC 运维接手。本机禁止 run；本助手在 SLAI-PC 也不再运行或验证。以下脚本和检查仅供运维后续使用。**
 
 先读 [smoke_test.md](smoke_test.md)，当前冻结状态见 [STATUS.json](STATUS.json)。
 
