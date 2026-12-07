@@ -29,6 +29,7 @@ from methods.core import Journal, digest, dump  # noqa: E402
 from methods.gateway import Gateway  # noqa: E402
 from methods.rpc import serve  # noqa: E402
 from methods.runtime import build_controller, load_yaml, merge  # noqa: E402
+from methods.run_lock import attempt_lock, terminal_smoke_exit  # noqa: E402
 
 BENCHMARK_DIRS = {
     "pi": "Pi-Bench",
@@ -105,6 +106,18 @@ def main(argv: list[str] | None = None) -> int:
     attempt_dir = run_dir / "attempts" / args.attempt_id
     attempt_dir.mkdir(parents=True, exist_ok=True)
 
+    with attempt_lock(attempt_dir):
+        if args.execute and args.experiment == "smoke" and args.benchmark in {"lifesim", "vita"}:
+            previous = terminal_smoke_exit(attempt_dir)
+            if previous is not None:
+                print(json.dumps({"status": "reused_terminal_attempt", "exit_code": previous, "run_dir": str(run_dir)}))
+                return previous
+        return run_attempt(args, config, run_dir, attempt_dir)
+
+
+def run_attempt(args, config, run_dir, attempt_dir):
+    run_id = run_dir.name
+    model_id = run_dir.parent.name
     native_root = ROOT / BENCHMARK_DIRS[args.benchmark]
     if not native_root.exists():
         dump(
