@@ -191,7 +191,10 @@ class StitchOfficialMethod(Method):
             raise RuntimeError("official STITCH did not produce exactly one retrieval result")
         result = questions[0]
         view = dict(public)
-        view["history"] = [public["history"][-1]]
+        # Retrieval compresses dialogue, not the benchmark's native system
+        # instructions/memory (e.g. Vita's rewrite-memory prompt).
+        history = public["history"]
+        view["history"] = [event for event in history[:-1] if event.get("role") == "system"] + history[-1:]
         view["retrieved_memories"] = result.get("node_selected_turn_details", [])
         view["semantic_candidates"] = result.get("embedding_candidate_turn_details", [])
         if self.journal is not None:
