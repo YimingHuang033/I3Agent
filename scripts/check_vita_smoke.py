@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Verify complete native VitaBench smoke artifacts without rerunning evaluation."""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+if __name__ == "__main__" and os.name == "nt" and not sys.flags.utf8_mode:
+    raise SystemExit(subprocess.call([sys.executable, "-X", "utf8", *sys.argv]))
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from methods.core import digest, dump
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def verify(attempt: Path):
+    def read(path):
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    manifest = read(attempt.parent.parent / "manifest.json")
+    require(manifest["experiment"] == "smoke" and manifest["benchmark"] == "vita", "Expected a VitaBench smoke")
+    worker = read(attempt / "worker_result.json")
+    require(worker["status"] == "completed", "Worker did not complete")
+    filename = worker["native"].replace("\\", "/").rsplit("/", 1)[-1]
+    native = read(attempt / "native" / filename)
+    require(native == worker["scores"], "Native output and worker scores disagree")
+
+    source = ROOT / "VitaBench-2.0"
+    os.environ["VITA_MODEL_CONFIG_PATH"] = str(attempt / "vita-models.yaml")
+    sys.path.insert(0, str(source / "src"))
+    from vita.data_model.simulation import Results
+
+    Results.model_validate(native)
+    tasks = read(source / "data/vita/domains/personalization/tasks.json")
+    expected = {task["id"]: len(task["subtasks"]) for task in tasks}
+    simulations = native["simulations"]
+    require(len(simulations) == len(manifest["cases"]), "Simulation count mismatch")
+    require({run["task_id"] for run in simulations} == set(manifest["cases"]), "Selected users mismatch")
+    coverage = {}
+    for run in simulations:
+        count = expected[run["task_id"]]
+        reward = run["reward_info"]
+        info = reward["info"]
+        require(info["num_subtasks"] == info["num_evaluated"] == count, "Incomplete native subtask evaluation")
+        breakdown = info["subtask_rewards"]
+        require(set(breakdown) == {f"subtask_{index}_reward" for index in range(count)}, "Incomplete reward breakdown")
+        values = [float(value) for value in breakdown.values()]
+        require(all(math.isfinite(value) for value in values), "Non-finite native reward")
+        require(info["aggregation"] == "average", "Unexpected native aggregation")
+        require(math.isclose(float(reward["reward"]), sum(values) / count, rel_tol=1e-9, abs_tol=1e-9), "Native average reward mismatch")
+        coverage[run["task_id"]] = count
+
+    log = (attempt / "logs" / "worker.log").read_text(encoding="utf-8")
+    require("Failed to parse LLM response" not in log, "Native evaluator reported an unparsed judge response")
+    calls = [json.loads(line) for line in (attempt / "gateway.jsonl").read_text(encoding="utf-8").splitlines()]
+    calls = [row for row in calls if row["kind"] == "gateway_call"]
+    require(any(row["role"] == "judge" and row["status"] == 200 for row in calls), "No successful native judge call")
+    warnings = [
+        {"role": row["role"], "status": row["status"], "finish_reasons": row.get("finish_reasons", [])}
+        for row in calls
+        if row["status"] >= 400 or "length" in row.get("finish_reasons", [])
+    ]
+    score_path = attempt / "scores.json"
+    copied_scores = not score_path.exists()
+    if not copied_scores:
+        require(read(score_path) == native, "Stored scores differ from original native output")
+    else:
+        # Older workers preserved the same original scores only inside worker_result.
+        dump(score_path, native)
+    checks = {
+        "status": "passed", "run_id": manifest["run_id"], "verified_at": datetime.now().isoformat(),
+        "subtask_coverage": coverage, "source_tasks_sha256": digest(tasks),
+        "native_average_verified": True, "native_schema_verified": True,
+        "copied_legacy_native_scores": copied_scores, "calls": len(calls), "warnings": warnings,
+    }
+    dump(attempt / "checks.json", checks)
+    print(json.dumps(checks, ensure_ascii=True))
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--attempt", type=Path, required=True)
+    attempt = parser.parse_args().attempt.resolve()
+    try:
+        return verify(attempt)
+    except Exception as error:
+        if attempt.is_dir():
+            dump(attempt / "checks.json", {
+                "status": "failed", "verified_at": datetime.now().isoformat(),
+                "error": f"{type(error).__name__}: {error}",
+            })
+        raise
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
