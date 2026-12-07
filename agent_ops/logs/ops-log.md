@@ -83,3 +83,10 @@
 - Confirmed all four running cells now have successful real-model responses. Current gateway call counts are LifeSim REVOIR 22, Vita StateForge 10, repaired LifeSim VoI 1, Vita VoI 2; no recorded HTTP errors in these attempts. They remain running, not accepted results.
 - Official STITCH Python imported all six pipeline modules, and all five original config JSON files parsed. The local Qwen3-Embedding-0.6B model encoded one string offline on CPU into 1024 finite dimensions, norm 1.0000000922, in 9.797 seconds. Evidence is `results/smoke/preflight/stitch_embedding.json`, copied locally. This checks runtime dependencies, not the full STITCH benchmark integration.
 - Updated `agent_ops/runbook.md` with Windows paths, four-cell dispatch, native verification gates and new-attempt retry rules. Pi/MemPA remain pending the user-deferred Windows reboot.
+
+## 2026-12-07 22:14 CST — Folded-state relationship contract repaired
+
+- Vita StateForge's first native task attempt retried at 22:00:30 after `TypeError: unhashable type: dict`. Controller traceback locates `prune_dependencies`; the real model response put full state objects inside `depends_on`, whose contract requires item ID strings.
+- Added typed folded-state generation schemas and explicit relationship instructions. Malformed relationships now enter the existing single repair path; invalid dependencies are never discarded or coerced into strings. Dependency pruning rejects malformed IDs/relationships explicitly. Native benchmark execution and evaluation remain unchanged.
+- Local suite passed 25 tests, including nested dependencies, source ID validation and preservation of revocation propagation. Commit `7c74e8d` was pushed for subsequent workers; the currently running StateForge retry retains its already-loaded implementation.
+- The StateForge retry had reached 13 successful gateway calls by 22:13:34. Do not call this recovered attempt accepted until the full ten-subtask output and native scores pass verification.
