@@ -121,6 +121,7 @@ def install_patch(config: WorkerConfig, rpc: RpcClient, root: Path) -> None:
         )
         if action["type"] == "tool":
             assistant = AssistantMessage(
+                role="assistant",
                 content=None,
                 tool_calls=[
                     ToolCall(
@@ -131,7 +132,7 @@ def install_patch(config: WorkerConfig, rpc: RpcClient, root: Path) -> None:
                 ],
             )
         elif action["type"] in {"ask", "respond"}:
-            assistant = AssistantMessage(content=action.get("text") or "")
+            assistant = AssistantMessage(role="assistant", content=action.get("text") or "")
         else:
             raise RuntimeError(f"Vita does not support action type {action['type']!r}")
         state.messages.append(assistant)

@@ -103,3 +103,8 @@ def test_initialized_context_excludes_nested_judge_fields():
     controller = Controller(method)
     controller.initialize({"session_id": "s", "context": {"scene": [{"rubric": "secret", "time": "pm"}]}})
     assert method.context == {"scene": [{"time": "pm"}]}
+
+
+def test_nested_action_type_reports_contract_error():
+    with pytest.raises(ContractError, match="invalid action type"):
+        validate_action({"type": {"type": "respond"}, "text": "hello"}, obs())

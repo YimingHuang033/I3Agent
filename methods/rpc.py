@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import sys
 import threading
+import traceback
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -118,6 +119,8 @@ def dispatch(controller: Controller, message: dict[str, Any]) -> dict[str, Any]:
     except ContractError as error:
         return {"version": VERSION, "id": message["id"], "result": None, "error": f"contract: {error}"}
     except Exception as error:  # keep the worker alive; the case decides what to do
+        if controller.journal is not None:
+            controller.journal.add("rpc_error", method=message["method"], traceback=traceback.format_exc())
         return {
             "version": VERSION,
             "id": message["id"],

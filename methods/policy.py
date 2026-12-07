@@ -93,7 +93,10 @@ def fold(
         invalid = [
             item
             for item in items
-            if not item.get("source_ids") or not set(item["source_ids"]) <= visible
+            if not isinstance(item.get("source_ids"), list)
+            or not item["source_ids"]
+            or not all(isinstance(source, str) for source in item["source_ids"])
+            or not set(item["source_ids"]) <= visible
         ]
         if not invalid:
             break

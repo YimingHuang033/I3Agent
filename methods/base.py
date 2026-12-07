@@ -199,7 +199,7 @@ def validate_action(
         raise ContractError("action must be a JSON object")
     action_type = action.get("type")
     capabilities = list(observation.get("capabilities") or [])
-    if action_type not in {"ask", "respond", "tool", "wait"}:
+    if not isinstance(action_type, str) or action_type not in {"ask", "respond", "tool", "wait"}:
         raise ContractError(f"invalid action type: {action_type!r}")
     if action_type not in capabilities:
         raise ContractError(
