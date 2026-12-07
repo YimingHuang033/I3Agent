@@ -78,3 +78,16 @@ When an incident involves research integrity, include:
   plus the previous month.
 - JSONL: rotate daily; gzip after 7 days; keep 30 days.
 - Never delete an entry that records a formal result, incident or human decision.
+
+## Attempt model transcripts
+
+- `gateway.jsonl` records native and controller call usage, status, finish reason
+  and timing. `call_id` joins each new record to its full transport transcript.
+- `logs/transport.jsonl` stores the actual upstream JSON request and response for
+  each chat call, including native user and judge calls. HTTP authentication
+  headers and route credentials are excluded.
+- `logs/controller.jsonl` stores method model calls, planning events and RPC
+  exception traces. Original benchmark dialogue/tool traces remain in native
+  outputs and adapter `traces/` files.
+- Existing attempts retain their original logging coverage. The full transport
+  transcript starts with workers launched after this logging change.
