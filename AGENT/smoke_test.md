@@ -141,3 +141,32 @@ python scripts/run_one.py --experiment smoke_full --benchmark mempa --method nat
 - 同 attempt 有锁；旧通过需 `checks=passed` 才复用，failed/interrupted 不会自动覆盖。失败保留证据，修复后新 prefix/attempt；评分失败优先从同一冻结轨迹复评，不重跑交互、不重复计逻辑样本。
 - 汇总：`python scripts/collect.py --experiment smoke`，再 `python scripts/report.py --experiment smoke`。历史报告含旧缩小配置，须另核对本文件的完整 24 格覆盖。
 - 交付必须列出：每格 run/attempt/case ID、模型模式、代码版本、原生分数文件、checks、真实对话/工具结果、token/耗时/重试，以及仍 blocked/failed 的原因。没有证据的格子保留未完成。
+
+## 8. 运维新增任务：API token 消耗估算
+
+**交付物：由运维在 `AGENT/min_stat.md` 生成估算结果。先利用已有日志和配置离线统计；不得为了做估算自行新增模型请求或启动实验。**
+
+### 8.1 明确最小与全部实验范围
+
+- 最小工程贯通：本文件完整 E0 的 **24 格 + 1 次 MemPA native 全量计分**，同时列出从零重跑总量、已有消耗和剩余任务增量；旧 LifeSim 单事件记录不抵扣完整 E0。
+- 最小科研实验包：根据原工程规约、Notion 实验计划及 `config/experiments/`、`config/cases/` 列清最低可交付组合，不能默认把它等同于 smoke。分别统计 subset 主对比、机制实验、RSI 和消融所需的最少用户、case、条件、方法及重复数。
+- 全部实验：覆盖计划内 main、机制 E2/E3/E4、RSI E5/E6、消融 E7，以及指定的多模型/重复；可选扩展与必做项分列。列出精确数据 ID 或对应清单文件、数量、校准/测试切分、变体数、基座数、重复数和原生评分次数。
+- 原计划与当前配置不一致时列明差异，以原计划为目标，缺失配置也纳入待估工作；范围或来源缺失时明确列出待确认项和条件估算，不自行缩小“全部实验”。
+
+### 8.2 统计与外推口径
+
+- 按 **benchmark × method × experiment × model/mode × role/stage** 拆分调用数、输入 tokens、输出 tokens及总量。覆盖 actor 决策、belief/fold、候选动作、utility、lookahead、用户模拟、记忆/摘要、Judge/live_judge、RSI 更新和检索 embedding。
+- **远程计费 API 与本地模型等效 tokens 分列**：当前 Qwen actor/user 在 LM Studio，本地用量不能混称远程 API 消耗；DeepSeek Judge 单列。若计划改用远程 actor/user，再单列相应场景。embedding 单列，不与生成 tokens 直接混加。
+- 优先用实际 `usage.prompt_tokens/completion_tokens`；reasoning tokens、缓存输入通常是其子集，单列但不重复累加。缺失 usage 不记作 0；可用相应模型 tokenizer 估算并标注来源与可信度。
+- 同一次真实上游调用只计一次：用 `call_id`/响应 ID 关联 `gateway.jsonl`、controller/transport 日志，避免多层 gateway 重复计数。历史失败、中断、重试与正式有效样本分别核算；缓存复用不重复计入新增消耗。
+- 各方法分别外推，不用 native 的平均消耗代替 VoI/REVOIR/ours/STITCH。计入规划分支、历史增长、跨事件/子任务记忆、RSI 校准与冻结后调用、原生评测，以及 MemPA probe 与全量评分；中断前缀或 LifeSim 单事件不能直接当完整样本均值。
+- 给出低/基准/高三档，分别注明长度、分支数、调用次数、重试率和缺失数据假设。并发 4 影响耗时，不会把总 tokens 除以 4。所有外推公式和样本 run/attempt 路径应可追溯。
+
+### 8.3 `min_stat.md` 必须包含
+
+1. 日期、代码提交、计划/配置来源、模型及思考模式、数据覆盖与尚缺资料。
+2. 最小工程 smoke、最小科研包、全部必做实验、可选扩展的分项清单和三档总量；每项列调用数、输入/输出/总 tokens，并分别汇总远程 API 与本地等效用量。
+3. 从零预算、已有实际消耗（含失败/中断/重试）、可合法复用部分、剩余增量；不同模式与数据范围分开，不能混算抵扣。
+4. 每类代表样本的原始日志位置、计算公式、缺失/重复计数处理与不确定性。可附统计脚本及机器可读明细路径，结果正文必须保留在 `AGENT/min_stat.md`。
+
+本项是运维的后续交付任务，不表示估算或完整实验已经完成，也不改变当前暂停与禁止本助手运行/验证的要求。

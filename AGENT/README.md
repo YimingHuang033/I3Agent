@@ -4,6 +4,8 @@
 
 先读 [smoke_test.md](smoke_test.md)，当前冻结状态见 [STATUS.json](STATUS.json)。
 
+新增运维交付：按 `smoke_test.md §8` 估算最小及全部实验的 API token 消耗，结果生成到 `AGENT/min_stat.md`。
+
 - 仓库：`YimingHuang033/I3Agent-Benchmarks`，分支 `slai-pc/smoke`。
 - 唯一当前运维项目：`$HOME/Projects/I3Agent`，来自 Git clone。
 - 原运行与证据：`$HOME/Projects/backup/I3Agent-Benchmarks/results`，不要删除。
