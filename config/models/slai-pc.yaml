@@ -6,7 +6,9 @@ roles:
     temperature: 0.0
     max_tokens: 4096
     timeout: 900
-  user: *local
+  user:
+    <<: *local
+    max_tokens: 16384
   judge: &economy
     base_url: https://ark.cn-beijing.volces.com/api/coding/v3
     model: deepseek-v4.1-flash-economy
