@@ -17,4 +17,4 @@
 
 可交给接手 agent 的指令：
 
-> 阅读 AGENT/smoke_test.md 和 STATUS.json，先解决 P0 检查，再按原生流程完成剩余 E0 smoke；保护已有服务、旧轨迹和通过证据。保持并发上限 4，每项用新 run，保存真实助手决定、原生工具返回、原评测文件及 checks；不要把预检查或旧缩小配置当作完整验收。
+> 阅读 AGENT/smoke_test.md 和 STATUS.json，在 SLAI-PC 实际执行 token 统计估算，生成 AGENT/min_stat.md；并解决 P0、按原生流程完成剩余 E0 smoke。Mac 禁止实验，SLAI-PC 运维允许运行。保护已有服务、旧轨迹和通过证据；保持并发上限 4，每项用新 run，保存真实助手决定、原生工具返回、原评测文件及 checks，不把预检查或旧缩小配置当作完整验收。
