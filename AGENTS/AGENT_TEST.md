@@ -1,0 +1,140 @@
+# I3Agent：剩余 smoke 任务与接手规范
+
+## 1. 暂停现场
+
+2026-12-07 23:18（北京时间）已确认 smoke 进程为 **0**，19 个旧 `I3Agent*` 计划任务均已禁用。LM Studio 仍服务 Qwen3.5-9B，加载上下文 **65536**。用户此前要求**暂不重启 Windows**；本次交接没有撤销这一要求。
+
+本次是停止进程并保留文件，不是挂起内存后原地续跑。未完成运行统一标为 `interrupted`；用新 run 重跑。证据位于原 clone：
+
+`results/smoke/handoff/20261207_231533/`（任务 XML、停前进程及 `handoff-state.json`）；四个 attempt 各有 `handoff-pause.json`。
+
+旧任务包括 Sampled01、Parallel4、CandidateRecovery、IntentRecovery 和历史 Fix/Smoke 任务。**不要整体重新启用**，否则旧队列会重复启动。按本目录的单项启动器新建任务。
+
+## 2. 验收口径与已完成部分
+
+原工程规约 `Idea/I3Agent-四基准工程规约.md §5.3.1` 要求 **4 基准 × 6 方法 = 24 格**：`native / stateforge / voi / revoir / ours / stitch_official`，同一基座、1 重复。另有 **1 次 MemPA native 全量计分 smoke**，不是每方法再跑一次。
+
+当前 **仅 Vita native 完整满足原 E0 选样**，因此还需 **23 格 + MemPA 全量计分 1 次**。
+
+保留的三份通过记录均在原 clone 的 `results/smoke/<benchmark>/<method>/qwen3.5-9b-lmstudio/<run>/attempts/a01/`：
+
+- Vita native：`sampled01_vita_native`，`U010122` 的 10/10 subtasks，原生 reward `0.1`。142 次 HTTP 200；3 次 actor `length` 警告已保留。原生 schema、完整子任务奖励、原 average 聚合均通过；不能说成零截断。
+- LifeSim native：`sampled01_lifesim_native`，7 项原评测及分数复算通过，16 次调用无截断；**仅 1 event**。
+- LifeSim StateForge：`sampled01_lifesim_stateforge`，7 项原评测及分数复算通过，20 次调用无截断；**仅 1 event**。
+
+两项 LifeSim 是桥接预检查证据，**不满足规约的 2 events**，需要完整补跑。旧 Pi 配置曾只选 `researcher_task_002`，也不满足规约；交接版配置已恢复正确三任务和 LifeSim 两事件。旧 `checks.json` 不删、不改成失败；汇总脚本的历史 `completed=3` 不等于 E0 已完成 3 格。
+
+此次中断、不能计入通过的四项：
+
+- LifeSim REVOIR：`sampled01_lifesim_revoir`，停前 46 次调用。
+- LifeSim VoI：`candidate02_lifesim_voi`，停前 23 次调用。
+- Vita StateForge：`sampled01_vita_stateforge`，停前 44 次调用。
+- Vita VoI：`sampled01_vita_voi`，停前 23 次调用。
+
+四项均无完整 `checks.json`；HTTP 没报错不能代替任务完成。
+
+## 3. 精确剩余清单与数据 ID
+
+### LifeSim：6 项全部补完整 E0
+
+`native, stateforge, voi, revoir, ours, stitch_official`。
+
+固定 `single_session / event_childcare_154910448`，用户 `154910448`，**前 2 events，每 event 2 rounds**，原 profile memory 开启。沿原 `ConversationSimulator → eval.py → metric.py`；跨事件偏好记忆必须实际延续。
+
+### VitaBench：5 项
+
+`stateforge, voi, revoir, ours, stitch_official`；已有完整 native 可保留。若运维另选模型思考模式，结果另列，不能与旧模式混成同一比较。
+
+固定 `personalization / U010122`，`memory_type=rewrite`、`evaluation_type=trajectory`、`max_steps=50`，**完整 10 subtasks**：
+
+```text
+sub_U010122_1  sub_U010122_2  sub_U010122_3  sub_U010122_4  sub_U010122_5
+sub_U010122_6  sub_U010122_7  sub_U010122_8  sub_U010122_9  sub_U010122_10
+```
+
+这些是数据 ID；适配器内部 `U010122_sub01` 等是边界别名，不要混用。必须保留原生用户交互、工具、跨 subtask 的 `process_interactions` 记忆更新与用户级聚合。
+
+### Pi-Bench：6 项
+
+`native, stateforge, voi, revoir, ours, stitch_official`。
+
+persona `researcher`，任务 **`researcher_task_001`, `researcher_task_004`, `researcher_task_006`**。`006` 依赖 `004` 和 `001`，按原 `episode.yaml` 顺序跑，共用原 workspace；不把三项拆成独立重置的用户。保留原 TestChannel/NanoBot/AppWorld 与 `PROC/COMP` 双评分。
+
+### MemPABench：6 项交互 + 1 项全量计分
+
+- 交互：六方法逐一跑 `user_a / --acc-range 1-15 / nanobot_file_memory`，`score=false`。原计划规模 `14+1+1`，核验 `evolv_01` 提交与 `pre_01` probe 分叉回滚，实际 step ID 以原 `run_plan.yaml` 为准。
+- 计分：仅 `native` 再跑一次 `smoke_full`，`user_a / --acc-range 1-108 / score=true`，验原完整 `99+33` 评分链路和 33 probes。交互 smoke 不替代这一项。
+- 保留 `RecordingPA`、IX_* 工具、mainline commit，以及 probe checkpoint/restore/discard、read-only/skip-consolidation；probe 并发固定 1。
+
+## 4. 运维启动前的 P0
+
+1. **Linux 环境未就绪**：WSL MSI/Windows 功能已安装但要求重启；用户已暂缓。Pi 的 Linux Docker/AppWorld、MemPA 的 POSIX `fcntl` 仍阻塞，不能标为已部署完成。Windows `.venvs/*/Scripts/python.exe` 不可当 Linux venv 使用。条件允许后在 Linux 独立建环境，验证 Windows LM Studio 的实际网络可达性，不默认 WSL 的 `127.0.0.1` 就是 Windows。
+2. **预算与清理**：VoI 首次实际决策约 50 分钟，原外层预算 Pi 1h、Vita/LifeSim 6h、MemPA 交互 2h、full 30h 可能不足。给新 run 选择足够的外层预算并写入配置/日志，保留原数据、轮次、max_steps 和 evaluator。旧 attempt 预算不改。`run_one.py --timeout` 尚未同步写回 manifest budget，不能仅凭它声称预算已完整记录。
+3. **Windows 超时子进程**：当前 `run_one.py` 超时分支只 `process.kill()`；venv launcher 下面另有真实 CPython 子进程。长跑前需确认/补齐按本次 worker PID 清理自有进程树的行为，不能杀 LM Studio 或其他项目服务。
+4. **Pi/MemPA 仍需真实接入调试**：尚未完成端到端，不保证首次就跑通。Pi 必须核验原通道/容器边界、AppWorld 返回与双评分。MemPA 必须核验实际 IX_* 调用、原生 run/score 及 probe 隔离；当前 MemPA 指标在 `native_result.json`/原生 metrics，尚未统一标准 `scores.json` 和 `checks.json`。二者均需补验收器，不能直接手写 `passed`。
+5. **锁定项未填完**：`config/upstream.lock.json` 的 Pi image digest / post-unpack hash、LifeSim embedding hash 还有 `TO_FILL`。按实际资源补证据，保留原 upstream commits；不要偷偷升级原仓库、模型或评分器。
+
+最近 **Mac 本地 Python 测试 31 项通过**；可选配置经过层合并对比，既有 PowerShell 启动器经过 AST 解析。Windows 工作 venv 尚未预装 pytest/pip；要复验先准备测试环境。这些检查不等于真实 smoke 已通过。原工程已有检查（在各自基准根目录执行，当前阶段未在 SLAI-PC 宣称跑完）：
+
+```text
+Pi:   python -m pytest tests/test_runner_channel.py tests/test_nanobot_memory.py tests/test_docker_launcher.py
+Vita: python -m pytest tests/test_personalization_instruction.py tests/test_memory_read_query.py tests/test_memory_config.py tests/test_config_interpolation.py
+MemPA: python -m pytest tests/test_probe_overlay_effective.py tests/test_run_with_resume.py tests/test_run_exit_code.py
+I3Agent 根目录: python -m pytest -q; python scripts/check_env.py
+```
+
+LifeSim 无独立测试目录，检查数据哈希、simulator/eval/metric 导入、embedding 编码及完整真实 smoke。
+
+## 5. 配置与已修问题
+
+- 默认 `--model slai-pc`：actor/user 为 `http://127.0.0.1:1234/v1` 的 `qwen/qwen3.5-9b`，思考开启，输出上限 16384；上下文 65536。采样见 `config/models/slai-pc.yaml`，不要只改一个方法。
+- Judge/live_judge：Ark coding endpoint，`deepseek-v4.1-flash-economy`，输出上限 32768，凭据名 `JUDGE_API_KEY`。
+- 备选 `slai-pc-nothinking` 仅增加本地 actor/user 的 `reasoning_effort=none`，独立 model/result ID；**仅预备，未切换，用户尚未选择**。本次暂停不是切换模式的同意。
+- 已修：RPC 响应解码、Windows Python 路径/UTF-8、角色别名路由、原生完整输出来回日志、LifeSim memory 的字符串 `need_store`、评测前输入哈希、Vita AssistantMessage role、嵌套 action/source ID 类型、VoI 候选 actions 数组约束、fold 依赖字符串 ID、追问的 posterior intent、STITCH 原系统记忆保留。
+- 旧中断进程加载过较旧实现，重新运行要使用交接版代码。STITCH 仅完成依赖导入、离线 1024 维 CPU embedding、5 份实际配置加载器和输入读取预检；完整 pipeline 仍未验。
+- 细节见 `agent_ops/logs/ops-log.md`、`docs/integrations/*.md` 和 `config/upstream.lock.json`。没有跑完的机制/RSI/主实验不能借 smoke 的名字算作完成；MemPA RSI 当前另有 blocked 标记。
+
+## 6. clone 与运行
+
+本机已有真 clone；交接将再建立 `$HOME/Projects/I3Agent-Operator`，以 junction 复用 `.venvs`、四个基准目录和 `vendor`，**新 results 独立保存**。旧 clone 与 `$HOME/Projects/I3Agent` 都是依赖和证据，不能删除。
+
+```powershell
+# 已有 clone 上执行；只部署，不开跑。
+powershell -NoProfile -ExecutionPolicy Bypass -File AGENTS/clone_on_slai.ps1
+Set-Location "$HOME/Projects/I3Agent-Operator"
+
+# 运维接手、完成 P0 后，逐项提交；同时最多 4 项。
+./AGENTS/start_smoke.ps1 -Benchmark lifesim -Method native -Prefix ops01
+./AGENTS/start_smoke.ps1 -Benchmark lifesim -Method stateforge -Prefix ops01
+./AGENTS/start_smoke.ps1 -Benchmark vita -Method stateforge -Prefix ops01
+./AGENTS/start_smoke.ps1 -Benchmark vita -Method voi -Prefix ops01
+```
+
+启动器默认仍用 `slai-pc`，每个计划任务只跑一个 cell；按序提交，不并行调用启动器。等空出槽位，再提交其他清单项。STITCH 自动用 LifeSim controller Python + `vendor/stitch-venv`，embedding 在 CPU。不要一次启用所有旧任务。
+
+使用原 Windows 账户 `260010191`：本机 Git 位于 `$HOME/Projects/tools/mingit/cmd/git.exe`，已有只读 GitHub deploy key。脚本复用原 clone 的 origin/SSH 配置。不同账户需自行取得 Git/Judge 访问，不能假定可解密别人的 DPAPI。
+
+`config/local/judge.dpapi` 仅本机加密存储、不进 Git；需要新建时由运维安全输入：
+
+```powershell
+Read-Host 'Judge API key' -AsSecureString | ConvertFrom-SecureString |
+  Set-Content config/local/judge.dpapi
+```
+
+Linux 就绪后用各自 Linux Python 运行 `scripts/run_one.py`，独立配置可达的 model profile；不能直接使用 Windows 专用启动器。MemPA full 的命令形状：
+
+```bash
+python scripts/run_one.py --experiment smoke_full --benchmark mempa --method native --model <linux-profile> --run-id ops_full_mempa_native --execute
+```
+
+## 7. 监控、故障与交付
+
+- 并发上限 **4 个不同实验 cell**。Windows venv launcher 与真实 CPython 不重复计数；同 run 等锁的进程也不算额外实验。模型内部原生流程/probe 的限制保持原样。
+- `results/<experiment>/<benchmark>/<method>/<model_id>/<run>/attempts/<attempt>/` 保存配置、status、scores、native artifacts、`gateway.jsonl`、`logs/controller.jsonl`、`logs/transport.jsonl`、`logs/worker.log`、`logs/checks.log`、`checks.json`。transport 用 call_id 对应真实请求/返回，不记录授权头；早期运行覆盖不完整，不能补造。
+- 检查真实进程 + 新日志 + 原生终止/评分产物。SSH 断开、观察超时或 status 长时间未刷新，不足以判定进程已死；先核对 PID/任务。进程退出 0、HTTP 200 或 Python 单测通过，也不等于 smoke 通过。
+- LifeSim：匹配选择的 **2 events**，两事件原始 intent/reply 与偏好延续，7 项 judge 输出可解析，原 metric 复算一致，输入哈希合法，调用无失败/截断。已有 `scripts/check_lifesim_smoke.py --attempt <path>`。
+- Vita：选中用户原数据 10/10 subtasks，原 Results schema、每项 reward 与原 average 一致，无未解析 judge；截断/原生重试/RPC 错误写入 checks。已有 `scripts/check_vita_smoke.py --attempt <path>`。这两个 smoke 成功后会自动跑验收器。
+- Pi/MemPA：按第 4 节补齐真实原生检查；每项至少有“助手真实决定 → 原生返回 → 原生终止 → 原评测/交互产物”闭环。MemPA probe 前后主线状态哈希一致。
+- 同 attempt 有锁；旧通过需 `checks=passed` 才复用，failed/interrupted 不会自动覆盖。失败保留证据，修复后新 prefix/attempt；评分失败优先从同一冻结轨迹复评，不重跑交互、不重复计逻辑样本。
+- 汇总：`python scripts/collect.py --experiment smoke`，再 `python scripts/report.py --experiment smoke`。历史报告含旧缩小配置，须另核对本文件的完整 24 格覆盖。
+- 交付必须列出：每格 run/attempt/case ID、模型模式、代码版本、原生分数文件、checks、真实对话/工具结果、token/耗时/重试，以及仍 blocked/failed 的原因。没有证据的格子保留未完成。

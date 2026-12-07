@@ -118,3 +118,11 @@
 - VoI's first real decision took roughly 50 minutes with local thinking enabled. Prepared opt-in `config/models/slai-pc-nothinking.yaml` and a `-ModelProfile` dispatch argument. Defaults remain `slai-pc`; no active task or inference setting was switched.
 - The staged profile changes only the local actor/user `reasoning_effort` to `none` and assigns a separate model/result ID. Layer comparison confirms native cases/settings, budgets, methods, sampling and DeepSeek judge remain identical for LifeSim/Vita.
 - Asked the user to choose whether new smoke runs may use this profile. Activation depends on their reply; an unanswered question does not authorize a mode switch. Existing thinking-mode jobs continue.
+
+## 2026-12-07 23:18 CST — User-requested pause and operator handoff
+
+- User paused the goal and requested an AGENTS directory on Git for SLAI-PC operators. Stopped the four active smoke runs and disabled all 19 owned I3Agent scheduled tasks, including both recovery watchers. Confirmed zero controller/native-adapter processes. LM Studio remains loaded with context 65536.
+- Original states, task XML and process inventory are preserved under `results/smoke/handoff/20261207_231533`; each interrupted attempt has `handoff-pause.json`. No completed scores or native traces were rewritten.
+- Full original-spec audit corrected earlier scope claims: engineering spec section 5.3.1 requires Pi researcher tasks 001/004/006 in dependency order and LifeSim two events. Old configs selected Pi 002 and LifeSim one event. Restored the original targets in smoke YAML. The two one-event LifeSim passes remain valid partial bridge checks, not full E0 passes.
+- Therefore only Vita native currently satisfies the original complete E0 selection: 23 of 24 cells remain, plus one native MemPA full scoring run. AGENTS/AGENT_TEST.md lists all IDs, blocked environments, engineering gaps, monitoring, budgets and verification requirements. The opt-in no-thinking profile was not activated.
+- Local suite passed 31 tests after preparing the handoff. Selected Pi tasks and their dependencies and the two-event LifeSim source selection were checked against the original resources.
