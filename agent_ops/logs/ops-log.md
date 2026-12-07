@@ -77,3 +77,9 @@
 - Added OS advisory locks per attempt and terminal-result reuse for LifeSim/Vita smoke. A queued duplicate waits for the existing writer, then reuses a verified pass or preserves the original failure exit code. Completed attempts without passing checks are rejected. Retrying failures requires a new run or attempt ID.
 - Local suite passed 22 tests. Windows standard-library subprocess diagnostic confirmed another process blocks until lock release and verified completed-result reuse. Remote worker environments contain neither pytest nor pip; no packages were installed by the unsuccessful discovery commands.
 - Three accepted results remain LifeSim native, LifeSim StateForge and Vita native. Four active runs are pending evaluation; scheduling them is not a smoke pass.
+
+## 2026-12-07 22:11 CST — Four-worker responses and STITCH preflight
+
+- Confirmed all four running cells now have successful real-model responses. Current gateway call counts are LifeSim REVOIR 22, Vita StateForge 10, repaired LifeSim VoI 1, Vita VoI 2; no recorded HTTP errors in these attempts. They remain running, not accepted results.
+- Official STITCH Python imported all six pipeline modules, and all five original config JSON files parsed. The local Qwen3-Embedding-0.6B model encoded one string offline on CPU into 1024 finite dimensions, norm 1.0000000922, in 9.797 seconds. Evidence is `results/smoke/preflight/stitch_embedding.json`, copied locally. This checks runtime dependencies, not the full STITCH benchmark integration.
+- Updated `agent_ops/runbook.md` with Windows paths, four-cell dispatch, native verification gates and new-attempt retry rules. Pi/MemPA remain pending the user-deferred Windows reboot.

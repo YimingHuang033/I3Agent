@@ -1,6 +1,6 @@
 # Ops runbook
 
-All commands run from the repository root (the DPSK worktree). Start with a dry
+All commands run from the active repository root. Start with a dry
 run: `run_one.py` defaults to plan-only and writes `manifest.json`,
 `worker_config.json` and `command.json` without starting a benchmark.
 
@@ -14,6 +14,32 @@ python scripts/select_cases.py --benchmark all
 
 `check_env.py` reports `blocked` for missing Docker/model/embedding/STITCH.
 Do not launch a cell with a blocked dependency; write a `blocked` attempt.
+
+### SLAI-PC (Windows)
+
+- Checkout: `$HOME/Projects/I3Agent-Benchmarks`, branch `slai-pc/smoke`.
+- SSH uses password authentication. Model profile is `slai-pc`: local LM Studio
+  Qwen3.5-9B, context 65536 and four concurrent experiment workers; judge remains
+  the configured DeepSeek economy endpoint. Do not restart the machine or model.
+- Native workers use `.venvs/<benchmark>/Scripts/python.exe`. STITCH controllers
+  use the LifeSim Python for CPU embeddings and `vendor/stitch-venv` for upstream
+  STITCH modules. Benchmark sources and environments are local directory junctions.
+- `scripts/slai_smoke.ps1 -Benchmark <name> -Methods <method> -Prefix <prefix>`
+  dispatches durable runs when launched through Task Scheduler. It decrypts the
+  user's ignored `config/local/judge.dpapi`; credentials are kept out of logs.
+- At most four distinct executing cells; count the CPython controllers, excluding
+  `.venvs` launcher processes and processes waiting for another attempt's lock.
+  Do not launch a fifth inference cell for a diagnostic.
+- LifeSim/Vita smoke locks each attempt. A repeated queued run waits, then reuses
+  a terminal pass only with passing `checks.json`, or returns the recorded failure.
+  Use a new prefix or `--attempt-id a02` for a genuine retry; retain old evidence.
+- Successful workers automatically run `scripts/check_lifesim_smoke.py` or
+  `scripts/check_vita_smoke.py`. For older completed workers, run the matching
+  verifier with `--attempt <attempt-directory>` using that benchmark's Python.
+  Require native coverage and scores to match; retain truncation warnings.
+- Pi-Bench needs Linux Docker; MemPABench needs POSIX `fcntl`. WSL components
+  are installed but Windows requires a reboot, deferred by the user. Keep these
+  cells pending until the native runtimes are available.
 
 ## 1. Smoke
 
@@ -86,7 +112,9 @@ attempt.
 ### `A-PROVIDER`: 429/5xx/timeout
 
 - Check `logs/worker.log` and `usage.jsonl`.
-- Retry the same command once (the benchmark may resume).
+- Preserve the failed attempt. For LifeSim/Vita smoke, use a new attempt ID
+  for one retry; repeating the same attempt returns its recorded failure.
+  Other benchmarks may support native resume as described below.
 - After 3 failures, mark `blocked`; do not switch model silently.
 
 ### `A-BUDGET`
