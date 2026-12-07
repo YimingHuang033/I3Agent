@@ -27,3 +27,12 @@
 - Logs live under `results/smoke/<benchmark>/<method>/qwen3.5-9b-lmstudio/<run_id>/attempts/a01/`. Inspect `gateway.jsonl`, `logs/worker.log`, native outputs and worker status together.
 - Earlier judge output exhausted 16384 tokens with no scoring text. That Vita attempt was stopped and restarted with a larger judge budget. Unparsed judge output and incomplete subtask coverage must fail acceptance.
 - WSL MSI and Windows Linux/virtual-machine features installed. Windows reports a required reboot. User instructed us to defer reboot. Pi-Bench and MemPABench Linux runtime remains pending.
+
+## 2026-12-07 20:29 CST — Sampling and context-error recovery
+
+- Four simultaneous calls failed with upstream `Context size has been exceeded`. Their affected attempts were stopped. A subsequent short request returned `OK`; no model reload or OS reboot was performed.
+- Experiment concurrency reduced to two worker queues. LM Studio still reports context 65536 and parallel 4.
+- New queues use prefix `sampled01` for VitaBench and LifeSim, each dispatching native plus all five methods. No complete smoke pass has been verified.
+- Qwen thinking remains enabled. New runs use the official general-task thinking sampling profile, temperature 1.0, top_p 0.95, top_k 20, min_p 0, presence_penalty 1.5 and repeat_penalty 1.0. The gateway applies it to native worker calls as well as controller calls.
+- Source is https://huggingface.co/Qwen/Qwen3.5-9B#best-practices. Earlier temperature-zero attempts remain diagnostic evidence under their original run IDs.
+- LifeSim's typed memory response passed an isolated real-model call and its previous native attempt reached dynamic memory insertion. Full native dialogue and scoring remain unverified.
