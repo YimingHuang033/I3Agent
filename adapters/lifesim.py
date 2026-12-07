@@ -291,6 +291,7 @@ def _evaluate(
     import metric as native_metric
 
     before = native_eval.get_eval_dataset("run", str(config.out_dir / "logs"))
+    native_input_sha256 = digest(before)
     conversation = before[2]
     if len(conversation) != int(settings.get("events", 1)):
         raise RuntimeError("LifeSim evaluator did not receive the selected episodes")
@@ -319,7 +320,8 @@ def _evaluate(
     dump(
         config.out_dir / "eval_input.json",
         {
-            "native_input_sha256": digest(before),
+            "native_input_sha256": native_input_sha256,
+            "native_input_hash_scope": "pre_judge",
             "evaluated_events": len(conversation),
             "scores": scores,
         },

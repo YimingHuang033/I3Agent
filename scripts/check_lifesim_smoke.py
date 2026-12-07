@@ -48,6 +48,16 @@ def main():
     require(result["status"] == "completed", "Worker did not complete")
     require(scores == recorded["scores"] == result["scores"], "Stored scores disagree")
     inputs = native_eval.get_eval_dataset("run", str(attempt / "logs"))
+    input_hash_scope = recorded.get("native_input_hash_scope", "pre_judge")
+    if digest(inputs) != recorded["native_input_sha256"] and "native_input_hash_scope" not in recorded:
+        # Older workers hashed after the original IR/IC runners added this field.
+        for row in inputs[2]:
+            row["input"] = native_eval.IC_PROMPT.format(
+                user_profile=row["user_profile"], dialogue_scene=row["dialogue_scene"],
+                conversation=row["conv"],
+                checklist="\n".join(f"- {item['description']}" for item in row["sub_intents"]),
+            )
+        input_hash_scope = "legacy_post_judge_prompt_mutation"
     require(digest(inputs) == recorded["native_input_sha256"], "Native evaluation input changed")
     require(len(inputs[2]) == recorded["evaluated_events"] == selection["event_count"], "Event coverage mismatch")
     require(manifest["cases"] == [selection["sequence_id"]], "Selected sequence mismatch")
@@ -81,6 +91,7 @@ def main():
         "status": "passed", "run_id": manifest["run_id"], "verified_at": datetime.now().isoformat(),
         "sequence_id": selection["sequence_id"], "evaluated_events": recorded["evaluated_events"],
         "judge_metrics": list(native_eval.METRIC_RUNNERS), "calls": len(calls),
+        "native_input_hash_scope": input_hash_scope,
         "native_scores_recomputed": True, "judge_outputs_parsed": True, "scores": scores,
     }
     dump(attempt / "checks.json", checks)
