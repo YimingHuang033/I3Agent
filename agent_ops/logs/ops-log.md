@@ -90,3 +90,10 @@
 - Added typed folded-state generation schemas and explicit relationship instructions. Malformed relationships now enter the existing single repair path; invalid dependencies are never discarded or coerced into strings. Dependency pruning rejects malformed IDs/relationships explicitly. Native benchmark execution and evaluation remain unchanged.
 - Local suite passed 25 tests, including nested dependencies, source ID validation and preservation of revocation propagation. Commit `7c74e8d` was pushed for subsequent workers; the currently running StateForge retry retains its already-loaded implementation.
 - The StateForge retry had reached 13 successful gateway calls by 22:13:34. Do not call this recovered attempt accepted until the full ten-subtask output and native scores pass verification.
+
+## 2026-12-07 22:27 CST — Smoke summaries discover all runs and reconcile old liveness
+
+- Fixed `scripts/collect.py` to scan manifests instead of requiring a pre-existing summary. Live collection now discovers 32 historical smoke runs. Smoke completion is selected only with passing checks and a scores artifact; failed checks and unverified completion remain distinct.
+- Two current controller/native-adapter process inventories, separated by two seconds, identified exactly the four active experiments and no old native adapter orphans. Ten old attempts still said `running` despite no matching process and over 30 minutes without artifact activity. Each was changed to `interrupted`, preserving the entire previous status and process evidence in its own `status-reconciliation.json`. No score or native trace was edited.
+- The protected live runs remain LifeSim REVOIR, repaired LifeSim VoI, Vita StateForge and Vita VoI. Rebuilt summaries distinguish three verified completed runs, four active runs, ten interrupted diagnostic runs and fifteen failed diagnostic runs.
+- Interrupted attempts now return a failure on repeated dispatch, preserving their evidence until a new run/attempt ID is chosen. Local suite passed 27 tests, including manifest discovery without summaries, verification failures, missing score artifacts and interrupted-attempt reuse.

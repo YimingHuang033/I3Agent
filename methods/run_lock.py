@@ -46,7 +46,7 @@ def terminal_smoke_exit(attempt_dir):
         return None
     status = json.loads(path.read_text(encoding="utf-8"))
     worker = status.get("stages", {}).get("worker", {})
-    if worker.get("status") == "failed":
+    if worker.get("status") in {"failed", "interrupted"}:
         return int(worker.get("exit_code") or 1)
     if worker.get("status") == "completed":
         checks = attempt_dir / "checks.json"

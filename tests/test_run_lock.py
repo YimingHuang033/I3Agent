@@ -37,3 +37,5 @@ def test_only_verified_completion_can_be_reused(tmp_path):
         terminal_smoke_exit(tmp_path)
     path.write_text(json.dumps({"stages": {"worker": {"status": "failed", "exit_code": 7}}}))
     assert terminal_smoke_exit(tmp_path) == 7
+    path.write_text(json.dumps({"stages": {"worker": {"status": "interrupted"}}}))
+    assert terminal_smoke_exit(tmp_path) == 1

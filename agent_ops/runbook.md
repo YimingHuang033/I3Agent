@@ -31,7 +31,7 @@ Do not launch a cell with a blocked dependency; write a `blocked` attempt.
   `.venvs` launcher processes and processes waiting for another attempt's lock.
   Do not launch a fifth inference cell for a diagnostic.
 - LifeSim/Vita smoke locks each attempt. A repeated queued run waits, then reuses
-  a terminal pass only with passing `checks.json`, or returns the recorded failure.
+  a terminal pass only with passing `checks.json`, or preserves a failed/interrupted attempt.
   Use a new prefix or `--attempt-id a02` for a genuine retry; retain old evidence.
 - Successful workers automatically run `scripts/check_lifesim_smoke.py` or
   `scripts/check_vita_smoke.py`. For older completed workers, run the matching
