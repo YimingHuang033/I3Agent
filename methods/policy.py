@@ -40,6 +40,12 @@ def prune_dependencies(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """A revoked premise invalidates derived conclusions transitively."""
 
     items = copy.deepcopy(items)
+    for item in items:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            raise ContractError("state item id must be a string")
+        dependencies = item.get("depends_on", [])
+        if not isinstance(dependencies, list) or not all(isinstance(dep, str) for dep in dependencies):
+            raise ContractError("state depends_on must be a list of item ID strings")
     ids = {x["id"] for x in items}
     if len(ids) != len(items):
         raise ValueError("duplicate state item id")
@@ -79,7 +85,8 @@ def fold(
         'Return {"items":[{"id":"stable ID","text":"...","active":true,"source_ids":["e1"],'
         '"scope":"...","revision_of":[],"depends_on":[]}],'
         '"interpretations":[{"text":"...","source_ids":["e1"],"scope":"...","revision":"..."}]}. '
-        "Only cite observed event IDs; never cite hypothetical replies."
+        "Only cite observed event IDs; never cite hypothetical replies. "
+        "revision_of and depends_on contain state item ID strings, never nested objects."
     )
     visible = {event.get("id") for event in public.get("history", []) if event.get("id")}
     request: dict[str, Any] = {
@@ -87,27 +94,76 @@ def fold(
         "previous": state.get("representation", {}),
         "allowed_source_ids": sorted(visible),
     }
+    # Enforce the existing state contract at generation, without dropping or
+    # stringifying malformed dependencies (which would change revocation).
+    string_list = {"type": "array", "items": {"type": "string"}}
+    sources = {"type": "array", "minItems": 1, "items": {"type": "string"}}
+    if visible:
+        sources["items"]["enum"] = sorted(visible)
+    item_schema = {
+        "type": "object",
+        "properties": {
+            "id": {"type": "string"}, "text": {"type": "string"},
+            "active": {"type": "boolean"}, "source_ids": sources,
+            "scope": {"type": "string"}, "revision_of": string_list,
+            "depends_on": string_list,
+        },
+        "required": ["id", "text", "active", "source_ids", "scope", "revision_of", "depends_on"],
+        "additionalProperties": False,
+    }
+    interpretation_schema = {
+        "type": "object",
+        "properties": {
+            "text": {"type": "string"}, "source_ids": sources,
+            "scope": {"type": "string"}, "revision": {"type": "string"},
+        },
+        "required": ["text", "source_ids", "scope", "revision"],
+        "additionalProperties": False,
+    }
+    response_schema = {
+        "type": "object",
+        "properties": {
+            "items": {"type": "array", "items": item_schema},
+            "interpretations": {"type": "array", "items": interpretation_schema},
+        },
+        "required": ["items", "interpretations"], "additionalProperties": False,
+    }
     for attempt in range(2):
-        result = model.json(prompt, request)
+        result = model.json(prompt, request, schema=response_schema)
         items = list(result.get("items", [])) + list(result.get("interpretations", []))
         invalid = [
             item
             for item in items
-            if not isinstance(item.get("source_ids"), list)
+            if not isinstance(item, dict)
+            or not isinstance(item.get("source_ids"), list)
             or not item["source_ids"]
             or not all(isinstance(source, str) for source in item["source_ids"])
             or not set(item["source_ids"]) <= visible
         ]
+        for item in result.get("items", []):
+            if not isinstance(item, dict):
+                continue
+            if (
+                not isinstance(item.get("id"), str)
+                or not isinstance(item.get("active"), bool)
+                or any(
+                    not isinstance(item.get(key, []), list)
+                    or not all(isinstance(value, str) for value in item.get(key, []))
+                    for key in ("depends_on", "revision_of")
+                )
+            ):
+                invalid.append(item)
         if not invalid:
             break
         if attempt:
-            raise ContractError("ungrounded state evidence after one repair")
+            raise ContractError("invalid state structure or ungrounded evidence after one repair")
         request = {
             **request,
             "invalid_items": invalid,
             "instruction": (
                 "Regenerate grounded state. Cite ONLY allowed_source_ids; omit unsupported "
-                "items instead of inventing sources."
+                "items instead of inventing sources. Use string IDs in id, revision_of and "
+                "depends_on; active must be a JSON boolean."
             ),
         }
     for item in list(result.get("items", [])) + list(result.get("interpretations", [])):
