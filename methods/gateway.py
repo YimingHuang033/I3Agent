@@ -120,6 +120,7 @@ class Gateway:
                     return
                 upstream_payload = dict(payload)
                 upstream_payload["model"] = config["model"]
+                upstream_payload.update(config.get("extra_body") or {})
                 normalize_response_format(upstream_payload, config)
                 started = time.monotonic()
                 status, data = gateway._forward(config, "/chat/completions", upstream_payload)
