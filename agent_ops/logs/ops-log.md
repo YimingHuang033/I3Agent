@@ -53,3 +53,11 @@
 - Native scores are IR/IC explicit and implicit 0, NAT 80, COH 100, PA 42.9, EA 80, RR 0.
 - `checks.json` is stored in the remote attempt and copied to the corresponding local results path. The queue advanced to LifeSim VoI.
 - VitaBench native remains running. Its verifier now checks the original result schema, all selected subtasks, reward breakdown and native averaging, and records original truncation/retry warnings.
+
+## 2026-12-07 21:37 CST — Candidate output contract repaired
+
+- LifeSim VoI attempt `sampled01_lifesim_voi` failed at 21:29:49 with `KeyError: actions`. Both candidate responses were single action objects because the prompt also requested one action after requesting an actions array.
+- Removed the conflicting single-action instruction for candidate generation and enforced an actions-array JSON Schema. Native tool argument and diagnostic keys remain permitted.
+- Replayed the failed input against the real Qwen service. It returned two valid respond candidates. A separate real tool-output check preserved the required message argument.
+- Scheduled `I3Agent-LifeSim-CandidateRecovery01` to wait for the current LifeSim queue, then rerun VoI and any REVOIR attempt failed by this same actions-key error using prefix `candidate02`.
+- VitaBench native reached subtask 9/10. LifeSim REVOIR remains in the main queue. These running attempts were preserved.
