@@ -17,3 +17,13 @@
 - action: no model call, no benchmark runner, no evaluator was started; no result file was created
 - evidence: `DPSK/results/` contains only `.gitkeep`
 - next: after environment provisioning, start with a dry run (`scripts/run_one.py` without `--execute`), then an interaction smoke
+
+## 2026-12-07 19:44 CST — SLAI-PC smoke debugging
+
+- Repository is cloned at `C:\Users\260010191\Projects\I3Agent-Benchmarks`, branch `slai-pc/smoke`.
+- LM Studio reports Qwen3.5-9B with context 65536 and parallel 4. Actor/user output budget is 16384, request timeout 900 seconds. Judge is Ark DeepSeek Economy with output budget 32768 and timeout 600 seconds.
+- Fixed RPC response validation, removed AppleDouble metadata from benchmark deployment, and translated JSON-object output requests to LM Studio JSON Schema. A real schema request succeeded. Local tests passed, 17 tests.
+- Current runs are `judge02_vita_native`, `schema01_vita_stateforge`, `fix04_lifesim_native`, and `ours01_lifesim_ours`. All four controller processes were live at this observation. No complete smoke pass is verified.
+- Logs live under `results/smoke/<benchmark>/<method>/qwen3.5-9b-lmstudio/<run_id>/attempts/a01/`. Inspect `gateway.jsonl`, `logs/worker.log`, native outputs and worker status together.
+- Earlier judge output exhausted 16384 tokens with no scoring text. That Vita attempt was stopped and restarted with a larger judge budget. Unparsed judge output and incomplete subtask coverage must fail acceptance.
+- WSL MSI and Windows Linux/virtual-machine features installed. Windows reports a required reboot. User instructed us to defer reboot. Pi-Bench and MemPABench Linux runtime remains pending.
