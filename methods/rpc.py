@@ -38,7 +38,7 @@ def encode(request_id: int, *, result: Any = None, error: str | None = None) -> 
     )
 
 
-def decode(line: str) -> dict[str, Any]:
+def decode(line: str, *, response: bool = False) -> dict[str, Any]:
     try:
         message = json.loads(line)
     except json.JSONDecodeError as error:
@@ -49,7 +49,7 @@ def decode(line: str) -> dict[str, Any]:
         raise RpcError(f"unsupported RPC version: {message.get('version')!r}")
     if not isinstance(message.get("id"), int):
         raise RpcError("RPC message requires an integer id")
-    if not isinstance(message.get("method"), str):
+    if not response and not isinstance(message.get("method"), str):
         raise RpcError("RPC message requires a method")
     return message
 
@@ -79,7 +79,7 @@ class RpcClient:
         line = self.reader.readline()
         if not line:
             raise RpcError("controller closed the RPC stream")
-        response = decode(line)
+        response = decode(line, response=True)
         if response["id"] != request_id:
             raise RpcError(f"RPC id mismatch: expected {request_id}, got {response['id']}")
         if response.get("error"):

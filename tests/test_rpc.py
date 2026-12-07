@@ -89,3 +89,8 @@ def test_stdio_server():
     lines = [json.loads(line) for line in out.getvalue().splitlines()]
     assert lines[0]["result"]["session_id"] == "s"
     assert lines[1]["result"]["action"]["text"] == "hello"
+
+
+def test_client_reads_response_without_request_method():
+    client = RpcClient(reader=io.StringIO(encode(1, result={"ok": True}) + "\n"), writer=io.StringIO())
+    assert client.call("initialize") == {"ok": True}
