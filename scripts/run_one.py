@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
             method_id=args.method,
             method_config=config,
             model_config=actor,
-            journal=None,
+            journal=Journal(attempt_dir / "logs" / "controller.jsonl"),
             theta=config.get("theta"),
             enable_rsi=bool(config.get("rsi_enabled")),
         )
