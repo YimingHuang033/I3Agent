@@ -104,3 +104,10 @@
 - Generic strict protobuf parsing initially flagged fields that upstream loaders deliberately extract before parsing (`notes_output_path`, `functional_type_seeds_path`, etc.). The successful preflight uses those original loaders; their supported extension fields were retained.
 - Fixed STITCH final-decision context to retain native system instructions/memory while retrieving old dialogue. Previously it retained only the final history message, dropping Vita's native rewrite-memory prompt. The upstream retrieval pipeline and benchmark evaluators are unchanged.
 - Local suite passed 28 tests, including native system-memory retention with a current tool result. Full STITCH integration smoke remains queued; config/input preflight is not a benchmark pass.
+
+## 2026-12-07 22:56 CST — Question actions retain the native intent estimate
+
+- Contract inspection found that VoI/REVOIR and ours constructed question actions without `diagnostics.intent`. LifeSim requires this estimate for every assistant turn, including questions, so a selected question could fail the native hook despite a valid question text.
+- Question actions now report the current highest-weight intent hypothesis after selection. Planning values, question selection, question costs and native evaluation are unchanged; no judge/private labels are consulted.
+- Local suite passed 31 tests. Each affected method passes a real Controller LifeSim contract test with an ask selected, the expected posterior intent and unchanged planning values.
+- Existing active processes retain their already-loaded code. Preserve their evidence; if an old attempt fails this exact missing-intent contract, retry using a new run prefix after its current queue finishes.

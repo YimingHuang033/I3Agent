@@ -53,6 +53,8 @@ class VoiMethod(Method):
         selected = question if (question is not None and ask_value > act_value) else action
         if selected["type"] == "ask":
             state["questions"] = state.get("questions", 0) + 1
+            # LifeSim requires (estimated intent, reply), including questions.
+            selected["diagnostics"] = {"intent": max(belief, key=lambda item: item["weight"])["text"]}
         state["last_decision"] = {
             "act_value": act_value,
             "ask_value": ask_value if math.isfinite(ask_value) else None,
