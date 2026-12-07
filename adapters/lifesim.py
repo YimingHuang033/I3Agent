@@ -151,8 +151,31 @@ class _Tracker:
         self.events = events
 
 
+class LifeSimModel(Model):
+    def chat(self, messages: list[dict[str, Any]], **kwargs: Any) -> str:
+        # Native USER_MEMORY_PROMPT declares strings, and its parser calls lower().
+        if self.role == "user" and '"need_store"' in str(messages[-1].get("content", "")):
+            kwargs["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "user_memory",
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "need_store": {"type": "string", "enum": ["true", "false"]},
+                            "query": {"type": "string"},
+                            "response": {"type": "string"},
+                        },
+                        "required": ["need_store", "query", "response"],
+                        "additionalProperties": False,
+                    },
+                },
+            }
+        return super().chat(messages, **kwargs)
+
+
 def _model(config: dict[str, Any], role: str) -> Model:
-    return Model(config, None, role=role)
+    return LifeSimModel(config, None, role=role)
 
 
 def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
