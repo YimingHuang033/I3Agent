@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][ValidateSet('pi','vita','mempa','lifesim')][string]$Benchmark,
     [string[]]$Methods = @('native','stateforge','voi','revoir','ours','stitch_official'),
-    [string]$Prefix = (Get-Date -Format 'yyyyMMdd_HHmmss')
+    [string]$Prefix = (Get-Date -Format 'yyyyMMdd_HHmmss'),
+    [string]$ModelProfile = 'slai-pc'
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
@@ -21,7 +22,7 @@ foreach ($method in $Methods) {
     $controller = if ($method -eq 'stitch_official') { '.venvs/lifesim/Scripts/python.exe' } else { $python }
     $proc = Start-Process -Wait -PassThru -FilePath $controller -WorkingDirectory (Get-Location).Path -ArgumentList @(
         'scripts/run_one.py','--experiment','smoke','--benchmark',$Benchmark,
-        '--method',$method,'--model','slai-pc','--run-id',$runId,'--execute'
+        '--method',$method,'--model',$ModelProfile,'--run-id',$runId,'--execute'
     ) -RedirectStandardOutput $out -RedirectStandardError $err
     [PSCustomObject]@{run_id=$runId;exit_code=$proc.ExitCode;ended=(Get-Date).ToString('o')} |
         ConvertTo-Json -Compress | Add-Content (Join-Path $logDir 'completed.jsonl') -Encoding utf8

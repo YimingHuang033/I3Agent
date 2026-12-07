@@ -112,3 +112,9 @@
 - Local suite passed 31 tests. Each affected method passes a real Controller LifeSim contract test with an ask selected, the expected posterior intent and unchanged planning values.
 - Existing active processes retain their already-loaded code. Preserve their evidence; if an old attempt fails this exact missing-intent contract, retry using a new run prefix after its current queue finishes.
 - Deployed commit `c253920` to SLAI-PC. Scheduled `I3Agent-LifeSim-IntentRecovery01`, which waits for the current main LifeSim queue and parallel VoI task. It retries only an exact failed `diagnostics.intent` contract using prefix `intent03`; already-passed runs are not repeated. The existing actions-array recovery remains separate. All four original controller PIDs were still live after deployment.
+
+## 2026-12-07 — Optional no-thinking smoke profile staged
+
+- VoI's first real decision took roughly 50 minutes with local thinking enabled. Prepared opt-in `config/models/slai-pc-nothinking.yaml` and a `-ModelProfile` dispatch argument. Defaults remain `slai-pc`; no active task or inference setting was switched.
+- The staged profile changes only the local actor/user `reasoning_effort` to `none` and assigns a separate model/result ID. Layer comparison confirms native cases/settings, budgets, methods, sampling and DeepSeek judge remain identical for LifeSim/Vita.
+- Asked the user to choose whether new smoke runs may use this profile. Activation depends on their reply; an unanswered question does not authorize a mode switch. Existing thinking-mode jobs continue.
