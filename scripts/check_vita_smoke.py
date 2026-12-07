@@ -71,6 +71,14 @@ def verify(attempt: Path):
         for row in calls
         if row["status"] >= 400 or "length" in row.get("finish_reasons", [])
     ]
+    native_retries = [line for line in log.splitlines() if "failed on attempt" in line]
+    controller_log = attempt / "logs" / "controller.jsonl"
+    rpc_errors = 0
+    if controller_log.exists():
+        rpc_errors = sum(
+            json.loads(line).get("kind") == "rpc_error"
+            for line in controller_log.read_text(encoding="utf-8").splitlines() if line.strip()
+        )
     score_path = attempt / "scores.json"
     copied_scores = not score_path.exists()
     if not copied_scores:
@@ -83,6 +91,7 @@ def verify(attempt: Path):
         "subtask_coverage": coverage, "source_tasks_sha256": digest(tasks),
         "native_average_verified": True, "native_schema_verified": True,
         "copied_legacy_native_scores": copied_scores, "calls": len(calls), "warnings": warnings,
+        "native_retry_warnings": native_retries, "controller_rpc_errors": rpc_errors,
     }
     dump(attempt / "checks.json", checks)
     print(json.dumps(checks, ensure_ascii=True))
