@@ -154,7 +154,10 @@ def main(argv: list[str] | None = None) -> int:
             for role, role_config in upstream_roles.items()
             if role_config.get("model")
         }
-        gateway = Gateway(routes, Journal(attempt_dir / "gateway.jsonl"))
+        gateway = Gateway(
+            routes, Journal(attempt_dir / "gateway.jsonl"),
+            transcripts=Journal(attempt_dir / "logs" / "transport.jsonl"),
+        )
         gateway.start()
         worker_roles = {
             role: {**config, "model": role, "base_url": gateway.url, "key_env": None, "api_key": "LOCAL_GATEWAY", "local_key": "LOCAL_GATEWAY"}

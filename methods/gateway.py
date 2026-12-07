@@ -15,6 +15,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
 
@@ -28,9 +29,11 @@ class Gateway:
         journal: Journal | None = None,
         *,
         embed: Callable[[list[str]], list[list[float]]] | None = None,
+        transcripts: Journal | None = None,
         host: str = "127.0.0.1",
         port: int = 0,
     ):
+        self.transcripts = transcripts
         self.routes = dict(routes)
         self.journal = journal
         self.embed = embed
@@ -123,10 +126,18 @@ class Gateway:
                 upstream_payload.update(config.get("extra_body") or {})
                 normalize_response_format(upstream_payload, config)
                 started = time.monotonic()
+                call_id = uuid.uuid4().hex
                 status, data = gateway._forward(config, "/chat/completions", upstream_payload)
+                if gateway.transcripts is not None:
+                    gateway.transcripts.add(
+                        "transport_call", call_id=call_id, role=role,
+                        request=upstream_payload, response=data, status=status,
+                        elapsed=time.monotonic() - started,
+                    )
                 if gateway.journal is not None:
                     gateway.journal.add(
                         "gateway_call",
+                        call_id=call_id,
                         role=role,
                         model=model,
                         upstream_model=config["model"],
