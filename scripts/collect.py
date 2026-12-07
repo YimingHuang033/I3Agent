@@ -19,15 +19,23 @@ def read_json(path: Path) -> dict[str, Any]:
         return {}
 
 
-def attempt_status(attempt: Path) -> str:
+def attempt_status(attempt: Path, *, require_checks: bool = False) -> str:
     status = read_json(attempt / "status.json")
     stages = status.get("stages") or {}
     worker = stages.get("worker") or {}
-    if worker.get("status"):
-        return str(worker["status"])
-    if (attempt / "worker_result.json").exists():
-        return str(read_json(attempt / "worker_result.json").get("status") or "completed")
-    return "not_started"
+    state = str(worker.get("status") or "")
+    if not state and (attempt / "worker_result.json").exists():
+        state = str(read_json(attempt / "worker_result.json").get("status") or "completed")
+    state = state or "not_started"
+    if state in {"completed", "smoke_passed", "formal_passed"}:
+        checks = read_json(attempt / "checks.json")
+        if checks.get("status") == "failed":
+            return "checks_failed"
+        if require_checks and checks.get("status") != "passed":
+            return "unverified"
+        if require_checks and not (attempt / "scores.json").exists():
+            return "incomplete_artifacts"
+    return state
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -35,12 +43,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--experiment", default=None)
     args = parser.parse_args(argv)
     summaries = []
-    pattern = "results/*/*/*/*/*/summary.json"
-    for summary_path in ROOT.glob(pattern):
-        if args.experiment and summary_path.parts[-6] != args.experiment:
+    pattern = "results/*/*/*/*/*/manifest.json"
+    for manifest_path in ROOT.glob(pattern):
+        if args.experiment and manifest_path.parts[-6] != args.experiment:
             continue
-        run_dir = summary_path.parent
-        manifest = read_json(run_dir / "manifest.json")
+        run_dir = manifest_path.parent
+        summary_path = run_dir / "summary.json"
+        manifest = read_json(manifest_path)
+        require_checks = str(manifest.get("experiment") or "").startswith("smoke")
         attempts = []
         for attempt in sorted((run_dir / "attempts").glob("*")):
             if not attempt.is_dir():
@@ -48,11 +58,12 @@ def main(argv: list[str] | None = None) -> int:
             attempts.append(
                 {
                     "attempt_id": attempt.name,
-                    "status": attempt_status(attempt),
+                    "status": attempt_status(attempt, require_checks=require_checks),
                     "updated_at": datetime.fromtimestamp(attempt.stat().st_mtime).isoformat(),
                     "scores": str(attempt / "scores.json") if (attempt / "scores.json").exists() else None,
                     "worker_result": str(attempt / "worker_result.json") if (attempt / "worker_result.json").exists() else None,
                     "checks": str(attempt / "checks.json") if (attempt / "checks.json").exists() else None,
+                    "checks_status": read_json(attempt / "checks.json").get("status"),
                 }
             )
         successful = [item for item in attempts if item["status"] in {"completed", "smoke_passed", "formal_passed"}]
