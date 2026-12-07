@@ -10,4 +10,4 @@ settings:
   max_steps: 50
   max_concurrency: 1
 budget:
-  wall_timeout_seconds: 3600
+  wall_timeout_seconds: 21600
