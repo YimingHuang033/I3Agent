@@ -11,6 +11,8 @@
 - `clone_on_slai.ps1` 仅 clone、连接已有资源及复制本机加密凭据，不启动实验。
 - `start_smoke.ps1` 在运维明确接手后逐项手动提交；最多 4 项同时运行。
 
+SLAI-PC 的首次 clone 已完成。现有 `I3Agent-Operator` 后续使用 `git pull --ff-only` 更新；clone 脚本仅用于首次创建其他新目录。
+
 可交给接手 agent 的指令：
 
 > 阅读 AGENTS/AGENT_TEST.md 和 STATUS.json，先解决 P0 检查，再按原生流程完成剩余 E0 smoke；保护已有服务、旧轨迹和通过证据。保持并发上限 4，每项用新 run，保存真实助手决定、原生工具返回、原评测文件及 checks；不要把预检查或旧缩小配置当作完整验收。

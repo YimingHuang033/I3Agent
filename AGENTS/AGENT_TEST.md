@@ -96,12 +96,13 @@ LifeSim 无独立测试目录，检查数据哈希、simulator/eval/metric 导�
 
 ## 6. clone 与运行
 
-本机已有真 clone；交接将再建立 `$HOME/Projects/I3Agent-Operator`，以 junction 复用 `.venvs`、四个基准目录和 `vendor`，**新 results 独立保存**。旧 clone 与 `$HOME/Projects/I3Agent` 都是依赖和证据，不能删除。
+交接已另建立真 clone `$HOME/Projects/I3Agent-Operator`，以 junction 复用 `.venvs`、四个基准目录和 `vendor`，**新 results 独立保存**。旧 clone 与 `$HOME/Projects/I3Agent` 都是依赖和证据，不能删除。新 clone 的报告仅含新 run；旧通过证据仍按第 2 节在原 clone 查询。
 
 ```powershell
-# 已有 clone 上执行；只部署，不开跑。
-powershell -NoProfile -ExecutionPolicy Bypass -File AGENTS/clone_on_slai.ps1
+# 已部署目录的日常更新。
 Set-Location "$HOME/Projects/I3Agent-Operator"
+& "$HOME/Projects/tools/mingit/cmd/git.exe" pull --ff-only origin slai-pc/smoke
+# 仅首次创建其他全新目录时，才使用 AGENTS/clone_on_slai.ps1。
 
 # 运维接手、完成 P0 后，逐项提交；同时最多 4 项。
 ./AGENTS/start_smoke.ps1 -Benchmark lifesim -Method native -Prefix ops01
