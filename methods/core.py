@@ -85,6 +85,18 @@ class Journal:
             handle.write(line + "\n")
 
 
+def normalize_response_format(payload: dict[str, Any], config: dict[str, Any]) -> None:
+    """Express JSON-object output using the schema format required by LM Studio."""
+    if config.get("json_object_as_schema") and payload.get("response_format") == {"type": "json_object"}:
+        payload["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "response",
+                "schema": {"type": "object", "additionalProperties": True},
+            },
+        }
+
+
 class Model:
     """OpenAI-compatible chat transport with explicit usage accounting.
 
@@ -149,6 +161,7 @@ class Model:
             payload["response_format"] = response_format
         payload.update({key: value for key, value in overrides.items() if value is not None})
 
+        normalize_response_format(payload, self.config)
         base_url = str(self.config["base_url"]).rstrip("/")
         request = urllib.request.Request(
             base_url + "/chat/completions",

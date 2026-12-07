@@ -18,7 +18,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
 
-from .core import Journal
+from .core import Journal, normalize_response_format
 
 
 class Gateway:
@@ -120,6 +120,7 @@ class Gateway:
                     return
                 upstream_payload = dict(payload)
                 upstream_payload["model"] = config["model"]
+                normalize_response_format(upstream_payload, config)
                 started = time.monotonic()
                 status, data = gateway._forward(config, "/chat/completions", upstream_payload)
                 if gateway.journal is not None:
@@ -130,6 +131,7 @@ class Gateway:
                         upstream_model=config["model"],
                         status=status,
                         elapsed=time.monotonic() - started,
+                        finish_reasons=[choice.get("finish_reason") for choice in (data or {}).get("choices", [])],
                         usage=(data or {}).get("usage") if isinstance(data, dict) else None,
                         error=None if status < 400 else (data or {}).get("error"),
                     )
