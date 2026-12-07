@@ -285,6 +285,14 @@ def main(argv: list[str] | None = None) -> int:
             log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
     if gateway is not None:
         gateway.stop()
+    if code == 0 and args.experiment == "smoke" and args.benchmark == "lifesim":
+        with (attempt_dir / "logs" / "checks.log").open("w", encoding="utf-8") as check_log:
+            verification = subprocess.run(
+                [str(worker_python), str(ROOT / "scripts" / "check_lifesim_smoke.py"),
+                 "--attempt", str(attempt_dir)],
+                cwd=str(ROOT), env=env, stdout=check_log, stderr=subprocess.STDOUT,
+            )
+            code = verification.returncode
     elapsed = time.monotonic() - started
     result_path = attempt_dir / "worker_result.json"
     result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}

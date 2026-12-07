@@ -25,11 +25,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--attempt", type=Path, required=True)
-    args = parser.parse_args()
-    attempt = args.attempt.resolve()
+def verify(attempt: Path):
     sys.path.insert(0, str(ROOT / "LifeSim" / "src"))
     sys.path.insert(0, str(ROOT / "LifeSim" / "src" / "evaluation"))
     import eval as native_eval
@@ -97,6 +93,22 @@ def main():
     dump(attempt / "checks.json", checks)
     print(json.dumps(checks, ensure_ascii=True))
     return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--attempt", type=Path, required=True)
+    args = parser.parse_args()
+    attempt = args.attempt.resolve()
+    try:
+        return verify(attempt)
+    except Exception as error:
+        if attempt.is_dir():
+            dump(attempt / "checks.json", {
+                "status": "failed", "verified_at": datetime.now().isoformat(),
+                "error": f"{type(error).__name__}: {error}",
+            })
+        raise
 
 
 if __name__ == "__main__":
