@@ -251,8 +251,11 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
         raise RuntimeError("Vita output is missing selected user simulations")
     for simulation in runs:
         info = (simulation.get("reward_info") or {}).get("info") or {}
-        if not info.get("num_evaluated"):
-            raise RuntimeError("Vita output contains no evaluated subtasks")
+        expected = info.get("num_subtasks")
+        if not expected or info.get("num_evaluated") != expected:
+            raise RuntimeError(
+                f"Vita evaluated {info.get('num_evaluated', 0)} of {expected} subtasks"
+            )
     if config.method != "native":
         for case_id, trace in TRACE.items():
             write_trace(config.out_dir, config.user, case_id, trace)
