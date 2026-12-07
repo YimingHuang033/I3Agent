@@ -263,6 +263,7 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
             rpc.finish(public_trace=trace, case_id=case_id,
                        calibration=case_id in set(settings.get("calibration_cases", [])))
         rpc.freeze()
+    write_json(config.out_dir / "scores.json", result)
     return {"status": "completed", "native": str(target), "scores": result}
 
 

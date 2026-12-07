@@ -35,7 +35,9 @@ def read_usage(path: Path) -> dict[str, Any]:
             continue
         if row.get("role") == "actor" and row.get("stage") != "summary":
             calls += 1
-        tokens += int(row.get("input_tokens") or 0) + int(row.get("output_tokens") or 0)
+        usage = row.get("usage") or {}
+        tokens += int(row.get("input_tokens") or usage.get("prompt_tokens") or 0)
+        tokens += int(row.get("output_tokens") or usage.get("completion_tokens") or 0)
         if row.get("error"):
             errors += 1
     return {"calls": calls, "tokens": tokens, "errors": errors}
@@ -50,8 +52,16 @@ def scan(results_root: Path, stale_minutes: int) -> list[dict[str, Any]]:
         stages = status.get("stages") or {}
         worker = stages.get("worker") or {}
         state = worker.get("status") or "not_started"
-        age_min = (now - status_path.stat().st_mtime) / 60
-        usage = read_usage(attempt / "usage.jsonl")
+        activity_paths = [
+            status_path, attempt / "gateway.jsonl", attempt / "logs" / "worker.log",
+            attempt / "logs" / "controller.jsonl",
+        ]
+        last_activity = max(path.stat().st_mtime for path in activity_paths if path.exists())
+        age_min = (now - last_activity) / 60
+        usage_path = attempt / "usage.jsonl"
+        if not usage_path.exists():
+            usage_path = attempt / "gateway.jsonl"
+        usage = read_usage(usage_path)
         scores = (attempt / "scores.json").exists()
         checks = (attempt / "checks.json").exists()
         cell = "/".join(status_path.parts[-8:-3])
@@ -64,7 +74,7 @@ def scan(results_root: Path, stale_minutes: int) -> list[dict[str, Any]]:
         if state == "completed" and not scores:
             alerts.append({"alert": "A-ARTIFACT", "cell": cell, "detail": "completed without scores.json", "evidence": str(attempt)})
         if usage["errors"]:
-            alerts.append({"alert": "A-PROVIDER", "cell": cell, "detail": f"usage errors={usage['errors']}", "evidence": str(attempt / "usage.jsonl")})
+            alerts.append({"alert": "A-PROVIDER", "cell": cell, "detail": f"usage errors={usage['errors']}", "evidence": str(usage_path)})
         if checks:
             data = read_json(attempt / "checks.json")
             if isinstance(data, dict) and data.get("status") == "failed":
