@@ -217,7 +217,10 @@ class Model:
         message = data["choices"][0].get("message") or {}
         return message.get("content") or ""
 
-    def json(self, instruction: str, value: Any, **kwargs: Any) -> Any:
+    def json(self, instruction: str, value: Any, *, schema: dict[str, Any] | None = None, **kwargs: Any) -> Any:
+        response_format = {"type": "json_object"}
+        if schema is not None:
+            response_format = {"type": "json_schema", "json_schema": {"name": "response", "schema": schema}}
         text = self.chat(
             [
                 {
@@ -227,7 +230,7 @@ class Model:
                 },
                 {"role": "user", "content": json.dumps(value, ensure_ascii=False, default=str)},
             ],
-            response_format={"type": "json_object"},
+            response_format=response_format,
             **kwargs,
         )
         try:

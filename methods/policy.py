@@ -128,14 +128,36 @@ def propose_actions(
     k = int(config.get("actions", 2))
     action_view = copy.deepcopy(public)
     action_view["capabilities"] = [c for c in public.get("capabilities", []) if c != "ask"]
-    schema = ACTION_SCHEMA.replace("ask|respond|tool|wait", "|".join(action_view["capabilities"]))
+    schema = ACTION_SCHEMA.replace("Return one action JSON:", "Each candidate action has this shape:")
+    schema = schema.replace("ask|respond|tool|wait", "|".join(action_view["capabilities"]))
+    response_schema = {
+        "type": "object",
+        "properties": {
+            "actions": {
+                "type": "array", "minItems": 1, "maxItems": k,
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "type": {"type": "string", "enum": action_view["capabilities"]},
+                        "text": {"type": "string"},
+                        "name": {"type": "string"},
+                        "arguments": {"type": "object"},
+                        "diagnostics": {"type": "object"},
+                    },
+                    "required": ["type"],
+                },
+            },
+        },
+        "required": ["actions"],
+        "additionalProperties": False,
+    }
     prompt = (
         f"Propose {k} distinct concrete candidate assistance actions, including safe compromises "
         f"where useful. Do not ask here. Return {{\"actions\":[action,...]}}. " + schema
     )
     request: dict[str, Any] = {"public": action_view, "belief": belief}
     for attempt in range(2):
-        result = model.json(prompt, request)
+        result = model.json(prompt, request, schema=response_schema)
         try:
             actions = list(result["actions"])[:k]
             if not actions:
