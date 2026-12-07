@@ -1,10 +1,10 @@
 # SLAI-PC smoke 交接
 
-**用户已要求暂停，由 SLAI-PC 运维接手。本机禁止 run；本助手在 SLAI-PC 也不再运行或验证。以下脚本和检查仅供运维后续使用。**
+**Mac 本地禁止实验；SLAI-PC 允许运维运行实验、测试和统计估算。本助手维护交接文档，实际作业由运维执行。**
 
 先读 [smoke_test.md](smoke_test.md)，当前冻结状态见 [STATUS.json](STATUS.json)。
 
-新增运维交付：按 `smoke_test.md §8` 估算最小及全部实验的 API token 消耗，结果生成到 `AGENT/min_stat.md`。
+新增运维交付：按 `smoke_test.md §8` 在 SLAI-PC 实际跑完最小及全部实验的 API token 统计估算，结果生成到 `AGENT/min_stat.md`，并附执行命令与输出依据；不是仅补一份估算计划。
 
 - 仓库：`YimingHuang033/I3Agent-Benchmarks`，分支 `slai-pc/smoke`。
 - 唯一当前运维项目：`$HOME/Projects/I3Agent`，来自 Git clone。

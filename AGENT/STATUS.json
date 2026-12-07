@@ -1,5 +1,13 @@
 {
-  "state": "paused_by_user_for_operator_handoff",
+  "state": "handed_off_to_slai_pc_operations",
+  "execution_policy": {
+    "mac_local_experiments_allowed": false,
+    "slai_pc_operator_experiments_allowed": true,
+    "slai_pc_operator_statistics_execution_required": true,
+    "statistics_deliverable": "AGENT/min_stat.md",
+    "assistant_role": "maintain_and_sync_handoff_documents",
+    "process_counts_below_are_historical_handoff_snapshot": true
+  },
   "verified_at": "2026-12-07T23:18:58+08:00",
   "branch": "slai-pc/smoke",
   "base_code_commit": "b6aa0c5",
