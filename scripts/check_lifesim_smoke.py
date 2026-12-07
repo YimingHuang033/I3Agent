@@ -5,9 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
+
+# Native LifeSim loaders use the process default text encoding.
+if os.name == "nt" and not sys.flags.utf8_mode:
+    os.execv(sys.executable, [sys.executable, "-X", "utf8", *sys.argv])
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
