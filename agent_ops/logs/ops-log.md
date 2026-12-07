@@ -45,3 +45,11 @@
 - Verifier is `scripts/check_lifesim_smoke.py --attempt <attempt-directory>`, executed using the LifeSim worker Python.
 - The old input hash was computed after native IR/IC prompt mutation. Verification reconstructs that historical hash scope explicitly. Future workers hash before evaluation. Stored scores and judge outputs were preserved.
 - LifeSim StateForge and VitaBench native remain running. Other methods and the two Linux-dependent benchmarks remain pending.
+
+## 2026-12-07 21:29 CST — LifeSim StateForge smoke verified
+
+- `sampled01_lifesim_stateforge` completed at 21:28:02 with exit 0; independent native verification passed at 21:29:34 with exit 0.
+- Covered `event_childcare_154910448`, one event. All seven judge outputs parsed, all 20 calls succeeded without truncation, and native metric recomputation matched.
+- Native scores are IR/IC explicit and implicit 0, NAT 80, COH 100, PA 42.9, EA 80, RR 0.
+- `checks.json` is stored in the remote attempt and copied to the corresponding local results path. The queue advanced to LifeSim VoI.
+- VitaBench native remains running. Its verifier now checks the original result schema, all selected subtasks, reward breakdown and native averaging, and records original truncation/retry warnings.
