@@ -187,9 +187,13 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     # The native SDK resolves every role through this official configuration hook.
     import yaml
     model_path = config.out_dir / "vita-models.yaml"
+    # Native memory rewrites can approach the 65536-token loaded context. Leave
+    # room for completion by capping local actor/user generation; judge stays remote.
+    local_cap = int(settings.get("native_local_max_tokens", 4096))
     models = [
         {"name": settings[role]["model"], "base_url": settings[role]["base_url"],
-         "api_key": "LOCAL_GATEWAY", "max_tokens": settings[role]["max_tokens"]}
+         "api_key": "LOCAL_GATEWAY",
+         "max_tokens": min(int(settings[role]["max_tokens"]), local_cap) if role in {"actor", "user"} else int(settings[role]["max_tokens"])}
         for role in ("actor", "user", "judge")
     ]
     model_path.write_text(yaml.safe_dump({"models": models}), encoding="utf-8")

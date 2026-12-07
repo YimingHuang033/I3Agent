@@ -70,6 +70,20 @@ class OursMethod(Method):
                 "explanations: one-off versus persistent, which context, withdrawal versus exception. "
                 f'Return {{"questions":["question text"]}} with at most {int(self.config.get("questions", 2))} concise questions.',
                 {"public": view, "belief": belief},
+                schema={
+                    "type": "object",
+                    "properties": {
+                        "questions": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": int(self.config.get("questions", 2)),
+                            "items": {"type": "string"},
+                        }
+                    },
+                    "required": ["questions"],
+                    "additionalProperties": False,
+                },
+                max_tokens=1024,
             )["questions"][: int(self.config.get("questions", 2))]
             for text in questions:
                 candidate = {"type": "ask", "text": text}

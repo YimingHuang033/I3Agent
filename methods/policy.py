@@ -129,7 +129,7 @@ def fold(
         "required": ["items", "interpretations"], "additionalProperties": False,
     }
     for attempt in range(2):
-        result = model.json(prompt, request, schema=response_schema)
+        result = model.json(prompt, request, schema=response_schema, max_tokens=4096)
         items = list(result.get("items", [])) + list(result.get("interpretations", []))
         invalid = [
             item
@@ -213,7 +213,7 @@ def propose_actions(
     )
     request: dict[str, Any] = {"public": action_view, "belief": belief}
     for attempt in range(2):
-        result = model.json(prompt, request, schema=response_schema)
+        result = model.json(prompt, request, schema=response_schema, max_tokens=2048)
         try:
             actions = list(result["actions"])[:k]
             if not actions:
@@ -239,14 +239,45 @@ def reward(
     belief: list[dict[str, Any]],
     action: dict[str, Any],
 ) -> tuple[float, list[float]]:
-    result = model.json(
+    count = len(belief)
+    if not count:
+        raise ValueError("no belief hypotheses to score")
+    schema = {
+        "type": "object",
+        "properties": {
+            "utilities": {
+                "type": "array",
+                "minItems": count,
+                "maxItems": count,
+                "items": {"type": "number", "minimum": 0, "maximum": 1},
+            },
+        },
+        "required": ["utilities"],
+        "additionalProperties": False,
+    }
+    request: dict[str, Any] = {"public": public, "hypotheses": belief, "action": action}
+    prompt = (
         "Estimate internal goal satisfaction of this action for each hypothetical intent, [0,1]. "
         "These are planning estimates, NOT benchmark scores. Consider public tools/state; do not "
-        "claim execution occurred. Return {\"utilities\":[number per hypothesis]}.",
-        {"public": public, "hypotheses": belief, "action": action},
+        f'claim execution occurred. Return exactly one number per hypothesis: {{"utilities":[{count} numbers]}}.'
     )
-    utilities = list(result["utilities"])
-    return expected(utilities, [b["weight"] for b in belief]), utilities
+    for attempt in range(2):
+        result = model.json(prompt, request, schema=schema, max_tokens=1024)
+        utilities = result.get("utilities")
+        if (
+            isinstance(utilities, list)
+            and len(utilities) == count
+            and all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in utilities)
+        ):
+            return expected(utilities, [b["weight"] for b in belief]), [float(value) for value in utilities]
+        if attempt:
+            raise ValueError(f"utility count mismatch: expected {count}, got {utilities!r}")
+        request = {
+            **request,
+            "invalid_response": result,
+            "instruction": f"Return exactly {count} numbers in utilities, one per hypothesis, within [0,1].",
+        }
+    raise ValueError("unreachable")
 
 
 def best_action(
@@ -270,21 +301,71 @@ def beliefs(
     config: dict[str, Any],
 ) -> list[dict[str, Any]]:
     n = int(config.get("hypotheses", 3))
+    hypothesis_schema = {
+        "type": "object",
+        "properties": {
+            "hypotheses": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": n,
+                "items": {
+                    "type": "object",
+                    "properties": {"text": {"type": "string"}},
+                    "required": ["text"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        "required": ["hypotheses"],
+        "additionalProperties": False,
+    }
     proposed = model.json(
         f"Propose at most {n} distinct plausible natural-language user intent hypotheses. "
         "Retain/refine/drop old hypotheses using observed conversation. "
         'Return {"hypotheses":[{"text":"..."}]}.',
         {"public": public, "previous": previous},
+        schema=hypothesis_schema,
+        max_tokens=2048,
     )["hypotheses"][:n]
     if not proposed:
         raise ValueError("no hypotheses")
-    scores = model.json(
-        "Rate consistency of each hypothesis against OBSERVED evidence on [0,10]. "
-        'Return {"scores":[number per hypothesis]}.',
-        {"public": public, "hypotheses": proposed},
-    )["scores"]
-    if len(scores) != len(proposed) or any(not 0 <= float(x) <= 10 for x in scores):
-        raise ValueError("invalid belief scores")
+    count = len(proposed)
+    score_schema = {
+        "type": "object",
+        "properties": {
+            "scores": {
+                "type": "array",
+                "minItems": count,
+                "maxItems": count,
+                "items": {"type": "number", "minimum": 0, "maximum": 10},
+            },
+        },
+        "required": ["scores"],
+        "additionalProperties": False,
+    }
+    score_request: dict[str, Any] = {"public": public, "hypotheses": proposed}
+    for attempt in range(2):
+        collected = model.json(
+            "Rate consistency of each hypothesis against OBSERVED evidence on [0,10]. "
+            f'Return exactly one number per hypothesis: {{"scores":[{count} numbers]}}.',
+            score_request,
+            schema=score_schema,
+            max_tokens=1024,
+        ).get("scores")
+        if (
+            isinstance(collected, list)
+            and len(collected) == count
+            and all(isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= float(value) <= 10 for value in collected)
+        ):
+            scores = collected
+            break
+        if attempt:
+            raise ValueError(f"invalid belief scores: expected {count}, got {collected!r}")
+        score_request = {
+            **score_request,
+            "invalid_response": collected,
+            "instruction": f"Return exactly {count} numbers in scores, one per hypothesis, within [0,10].",
+        }
     weights = distribution([math.exp(float(x) - max(scores)) for x in scores])
     return [dict(hypothesis, weight=weight) for hypothesis, weight in zip(proposed, weights)]
 
@@ -315,6 +396,16 @@ def lookahead(
             'Return {"reply":"...","terminate":false}. '
             + ("The user may accept/end or correct this assistance. " if correction else "Answer the clarification; do not terminate."),
             {"public": public, "hypothetical_intent": hypothesis["text"], "action": action},
+            schema={
+                "type": "object",
+                "properties": {
+                    "reply": {"type": "string"},
+                    "terminate": {"type": "boolean"},
+                },
+                "required": ["reply", "terminate"],
+                "additionalProperties": False,
+            },
+            max_tokens=1024,
         )
         if correction and forecast.get("terminate"):
             value = 0.0

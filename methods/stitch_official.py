@@ -171,11 +171,17 @@ class StitchOfficialMethod(Method):
                         "io.load_turns=lambda *args: original(args[-1]); "
                         "module=sys.argv.pop(1); __spec__=importlib.util.find_spec(module); "
                         "__package__=module.rpartition('.')[0]; __file__=__spec__.origin; "
-                        "source=Path(__file__).read_text().replace('from __future__ import annotations',''); "
+                        "source=Path(__file__).read_text(encoding='utf-8').replace('from __future__ import annotations',''); "
                         "exec(compile(source,__file__,'exec'),globals())"
                     )
                     command = ["-c", shim, *command[1:]]
-                env = {**os.environ, "PYTHONPATH": str(self.upstream), "DSPY_CACHEDIR": str(out / "dspy_cache")}
+                env = {
+                    **os.environ,
+                    "PYTHONPATH": str(self.upstream),
+                    "PYTHONUTF8": "1",
+                    "PYTHONIOENCODING": "utf-8",
+                    "DSPY_CACHEDIR": str(out / "dspy_cache"),
+                }
                 subprocess.run(
                     [str(self.python), *command],
                     cwd=self.upstream,
@@ -206,8 +212,20 @@ class StitchOfficialMethod(Method):
         if repair:
             public["repair"] = repair
         view, self.state = self.retrieve(public, self.state)
-        return self.model.json(  # type: ignore[return-value]
+        action = self.model.json(  # type: ignore[return-value]
             "Execute the current request using the official STITCH retrieval result. Return one action. "
             + ACTION_SCHEMA,
             view,
         )
+        if isinstance(action, dict):
+            diagnostics = action.get("diagnostics")
+            if not isinstance(diagnostics, dict):
+                diagnostics = {}
+            if not str(diagnostics.get("intent") or "").strip():
+                last_user = next(
+                    (event for event in reversed(view.get("history", [])) if event.get("role") == "user"),
+                    {},
+                )
+                diagnostics["intent"] = str(last_user.get("content") or "respond to the user request")[:200]
+            action["diagnostics"] = diagnostics
+        return action  # type: ignore[return-value]

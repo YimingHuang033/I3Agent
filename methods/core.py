@@ -189,6 +189,36 @@ class Model:
                     elapsed=time.monotonic() - started,
                 )
             if choice.get("finish_reason") == "length":
+                # Qwen can keep emitting prose/code after a complete JSON object.
+                # When a JSON response is requested and a valid object prefix is
+                # present, keep that object and record the length as a warning
+                # rather than discarding an otherwise usable planning result.
+                content = (choice.get("message") or {}).get("content")
+                salvaged = None
+                if isinstance(content, str) and (response_format is not None or payload.get("response_format")):
+                    text = content.lstrip()
+                    try:
+                        salvaged, _end = json.JSONDecoder().raw_decode(text)
+                    except json.JSONDecodeError:
+                        salvaged = None
+                    if salvaged is None:
+                        start = text.find("{")
+                        if start >= 0:
+                            try:
+                                salvaged, _end = json.JSONDecoder().raw_decode(text[start:])
+                            except json.JSONDecodeError:
+                                salvaged = None
+                if salvaged is not None:
+                    if self.journal is not None:
+                        self.journal.add(
+                            "model_call_length_salvaged",
+                            role=self.role,
+                            stage=self.stage,
+                            content_chars=len(content or ""),
+                            usage=usage,
+                        )
+                    data["i3agent_salvaged_length"] = True
+                    return data
                 raise RuntimeError(f"{self.role}: model response truncated at token limit")
             return data
         except Exception as error:

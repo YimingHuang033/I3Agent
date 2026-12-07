@@ -26,25 +26,50 @@ class StateForgeMethod(Method):
         state["representation"] = representation
         view = dict(public)
         view["active_state"] = representation
-        action = self.model.json("Execute the current request using relevant valid information. Return one action. " + ACTION_SCHEMA, view)
+        action = self.model.json("Execute the current request using relevant valid information. Return one action. " + ACTION_SCHEMA, view, max_tokens=2048)
         formats = self.model.json(
             "Track currently required output format using only actual conversation. "
             'Return {"constraints":["..."]}.',
             public,
+            schema={
+                "type": "object",
+                "properties": {"constraints": {"type": "array", "items": {"type": "string"}}},
+                "required": ["constraints"],
+                "additionalProperties": False,
+            },
+            max_tokens=512,
         )
         check = self.model.json(
             "Check this action text against requested output conventions. "
             'Return {"valid":true,"issues":[]}.',
             {"format": formats, "action": action},
+            schema={
+                "type": "object",
+                "properties": {
+                    "valid": {"type": "boolean"},
+                    "issues": {"type": "array", "items": {"type": "string"}},
+                },
+                "required": ["valid", "issues"],
+                "additionalProperties": False,
+            },
+            max_tokens=512,
         )
         if not check.get("valid", False):
             action = self.model.json(
                 "Regenerate one action to satisfy the specified output conventions. " + ACTION_SCHEMA,
                 {"public": view, "action": action, "format": formats, "issues": check.get("issues", [])},
+                max_tokens=2048,
             )
             final = self.model.json(
                 "Check format. Return {\"valid\":true}.",
                 {"format": formats, "action": action},
+                schema={
+                    "type": "object",
+                    "properties": {"valid": {"type": "boolean"}},
+                    "required": ["valid"],
+                    "additionalProperties": False,
+                },
+                max_tokens=256,
             )
             if not final.get("valid", False):
                 raise ValueError("format gate failed after regeneration")
