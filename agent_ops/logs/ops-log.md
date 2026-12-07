@@ -61,3 +61,11 @@
 - Replayed the failed input against the real Qwen service. It returned two valid respond candidates. A separate real tool-output check preserved the required message argument.
 - Scheduled `I3Agent-LifeSim-CandidateRecovery01` to wait for the current LifeSim queue, then rerun VoI and any REVOIR attempt failed by this same actions-key error using prefix `candidate02`.
 - VitaBench native reached subtask 9/10. LifeSim REVOIR remains in the main queue. These running attempts were preserved.
+
+## 2026-12-07 21:56 CST — VitaBench native smoke verified
+
+- `sampled01_vita_native` completed at 21:55:55 with exit 0. Independent verification passed at 21:56:31 with exit 0.
+- Covered all 10 subtasks of `U010122`. Native schema, complete reward breakdown and original average aggregation matched. Native reward is 0.1, with 182 messages and native duration about 5240 seconds.
+- All 142 recorded calls returned HTTP 200. Three native actor calls ended at their original token limit; these warnings are retained in `checks.json`. No unparsed judge response was reported.
+- The old worker's original native scores were copied into the standard scores artifact without changing values. Checks and full scores were copied locally with SHA256-verified transfer.
+- The VitaBench queue advanced to StateForge. LifeSim REVOIR continues, with the repaired VoI attempt queued for recovery after the main LifeSim queue.
