@@ -4,6 +4,8 @@
     "mac_local_experiments_allowed": false,
     "slai_pc_operator_experiments_allowed": true,
     "slai_pc_operator_statistics_execution_required": true,
+    "slai_pc_operator_must_run_qwen3_5_9b_and_inspect_results": true,
+    "slai_pc_operator_autonomous_debug_and_adjustment_allowed": true,
     "statistics_deliverable": "AGENT/min_stat.md",
     "assistant_role": "maintain_and_sync_handoff_documents",
     "process_counts_below_are_historical_handoff_snapshot": true

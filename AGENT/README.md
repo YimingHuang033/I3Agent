@@ -1,6 +1,6 @@
 # SLAI-PC smoke 交接
 
-**Mac 本地禁止实验；SLAI-PC 允许运维运行实验、测试和统计估算。本助手维护交接文档，实际作业由运维执行。**
+**Mac 本地禁止实验；运维在 SLAI-PC 实际跑 Qwen3.5-9B 看结果，可自行 debug、调整并复跑。本助手维护交接文档，实际作业由运维执行。**
 
 先读 [smoke_test.md](smoke_test.md)，当前冻结状态见 [STATUS.json](STATUS.json)。
 
@@ -17,4 +17,4 @@
 
 可交给接手 agent 的指令：
 
-> 阅读 AGENT/smoke_test.md 和 STATUS.json，在 SLAI-PC 实际执行 token 统计估算，生成 AGENT/min_stat.md；并解决 P0、按原生流程完成剩余 E0 smoke。Mac 禁止实验，SLAI-PC 运维允许运行。保护已有服务、旧轨迹和通过证据；保持并发上限 4，每项用新 run，保存真实助手决定、原生工具返回、原评测文件及 checks，不把预检查或旧缩小配置当作完整验收。
+> 阅读 AGENT/smoke_test.md 和 STATUS.json，在 SLAI-PC 实际跑 Qwen3.5-9B 查看真实回复、工具返回与评分；遇到问题自行 debug、调整代码/配置并用新 run 重跑，完成剩余 E0 smoke。基于实测调用和 usage 跑完 token 统计估算，生成 AGENT/min_stat.md。Mac 禁止实验。保持原生流程、评估和并发上限 4，保留旧轨迹、失败证据与配置记录，不把预检查或旧缩小配置当作完整验收。

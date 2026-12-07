@@ -1,6 +1,13 @@
 # I3Agent：剩余 smoke 任务与接手规范
 
-> 2026-12-08 用户更正：**禁止在 Mac 本地做实验；SLAI-PC 允许运维运行实验、测试与统计估算。** 本助手负责维护和同步交接文档，实际运行由 SLAI-PC 运维执行。运维需要在机上完成统计估算并生成 `Projects/I3Agent/AGENT/min_stat.md`，不是只留下估算计划。
+> 2026-12-08 用户更正：**禁止在 Mac 本地做实验；运维应在 SLAI-PC 实际运行 Qwen3.5-9B，看真实结果，并可自行 debug、调整和重跑。** 本助手负责维护和同步交接文档，实际运行由 SLAI-PC 运维执行。运维需要基于真实运行数据完成统计估算，生成 `Projects/I3Agent/AGENT/min_stat.md`。
+
+### 运维执行授权与顺序
+
+1. 在 SLAI-PC 使用现有 **`qwen/qwen3.5-9b`** 实际跑代表样本和剩余 smoke，查看真实模型回复、结构化输出、原生工具调用/返回、终止及 Judge 评分，不能仅凭静态阅读、导入或单元测试判断跑通。
+2. **运维可自行 debug 和调整**适配代码、接口/提示词格式、运行配置、超时预算、采样及思考模式等；常规调试调整无需逐项等待负责人确认。每次调整记录原因、代码提交与有效配置，使用新 run 复跑并根据真实结果继续修复，直到达到验收条件或明确记录外部阻点。
+3. 保持 Qwen3.5-9B 基座和既定 DeepSeek economy Judge，保留原生 benchmark 评估、完整选样、依赖顺序及运行流程；修复不得以缩小数据、跳过机制或改评分制造通过。不同模型模式/配置的结果分开保存，失败和中断证据保留。
+4. 用实际跑出的调用次数和 usage 统计最小与全部实验的 token 需求，完成 `AGENT/min_stat.md`；调试额外消耗单列。此前“暂不重启 Windows”的要求仍保留，不能因可自行 debug 就影响其他项目服务。
 
 ## 1. 暂停现场
 
@@ -91,7 +98,7 @@ LifeSim 无独立测试目录，检查数据哈希、simulator/eval/metric 导�
 
 - 默认 `--model slai-pc`：actor/user 为 `http://127.0.0.1:1234/v1` 的 `qwen/qwen3.5-9b`，思考开启，输出上限 16384；上下文 65536。采样见 `config/models/slai-pc.yaml`，不要只改一个方法。
 - Judge/live_judge：Ark coding endpoint，`deepseek-v4.1-flash-economy`，输出上限 32768，凭据名 `JUDGE_API_KEY`。
-- 备选 `slai-pc-nothinking` 仅增加本地 actor/user 的 `reasoning_effort=none`，独立 model/result ID；**仅预备，未切换，用户尚未选择**。本次暂停不是切换模式的同意。
+- 备选 `slai-pc-nothinking` 仅增加 actor/user 的 `reasoning_effort=none`，独立 model/result ID；此前仅预备、未切换。按用户最新授权，运维可自行选择并实跑思考/非思考配置，依据真实输出 debug，记录模式与变更，结果分开保存。
 - 已修：RPC 响应解码、Windows Python 路径/UTF-8、角色别名路由、原生完整输出来回日志、LifeSim memory 的字符串 `need_store`、评测前输入哈希、Vita AssistantMessage role、嵌套 action/source ID 类型、VoI 候选 actions 数组约束、fold 依赖字符串 ID、追问的 posterior intent、STITCH 原系统记忆保留。
 - 旧中断进程加载过较旧实现，重新运行要使用交接版代码。STITCH 仅完成依赖导入、离线 1024 维 CPU embedding、5 份实际配置加载器和输入读取预检；完整 pipeline 仍未验。
 - 细节见 `agent_ops/logs/ops-log.md`、`docs/integrations/*.md` 和 `config/upstream.lock.json`。没有跑完的机制/RSI/主实验不能借 smoke 的名字算作完成；MemPA RSI 当前另有 blocked 标记。
@@ -144,7 +151,7 @@ python scripts/run_one.py --experiment smoke_full --benchmark mempa --method nat
 
 ## 8. 运维新增任务：API token 消耗估算
 
-**执行地点：SLAI-PC。运维必须在机上实际运行统计与估算程序，完成后生成 `Projects/I3Agent/AGENT/min_stat.md`。** 优先读取现有日志和配置；可执行本任务的远端 smoke，并按需要补充代表性真实调用/采样，取得可用的 token 数据。实验及采样并发上限仍为 4，保持原生评估和流程；Mac 不承担这些运行。全部实验的预算可据代表样本外推，不要求先把全部正式实验跑完。
+**执行地点：SLAI-PC。运维必须实际运行 Qwen3.5-9B 查看结果，再在机上跑完统计与估算程序，生成 `Projects/I3Agent/AGENT/min_stat.md`。** 现有日志可复用；新采样和 smoke 要取得真实调用、回复、工具返回与 usage，必要时自行 debug 后重跑，不能只读旧日志或写理论估计。实验及采样并发上限仍为 4，保持原生评估和流程；Mac 不承担这些运行。全部实验的预算可据实测代表样本外推，不要求先把全部正式实验跑完。
 
 ### 8.1 明确最小与全部实验范围
 
