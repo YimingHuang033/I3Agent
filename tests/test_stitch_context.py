@@ -12,7 +12,7 @@ def test_retrieval_retains_native_system_memory_and_current_tool_result(tmp_path
     config_dir = method.upstream / "sample_config_files"
     config_dir.mkdir(parents=True)
     for name in ["dataset_description", "segment_level_note_maintainer", "event_type_labeler", "turn_level_note_generator", "label_based_context_retrieval"]:
-        value = {"dataset_description_config": {}} if name == "dataset_description" else {}
+        value = {f"{name}_config": {}} if name in {"dataset_description", "event_type_labeler"} else {}
         (config_dir / f"{name}_config.json").write_text(json.dumps(value))
     monkeypatch.setattr(method, "_require", lambda: None)
     monkeypatch.setattr("methods.stitch_official.subprocess.run", lambda *args, **kwargs: None)
