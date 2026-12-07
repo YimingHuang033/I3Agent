@@ -6,7 +6,7 @@ roles:
     json_object_as_schema: true
     temperature: 0.0
     max_tokens: 16384
-    timeout: 900
+    timeout: 1800
   user:
     <<: *local
     max_tokens: 16384
