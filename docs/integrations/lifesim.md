@@ -32,3 +32,13 @@ controller for `(intent, reply)` and lets the native `ConversationSimulator`,
   multi-user matrices.
 - `long_horizon` is excluded from main experiments because of 119 duplicate ID
   conflicts; if enabled, use the 1,071 conflict-free IDs.
+
+## Smoke verification
+
+Run the worker environment Python with
+`scripts/check_lifesim_smoke.py --attempt <attempt-directory>`.
+The check uses the original parser and metric functions, verifies event coverage
+and native-input provenance, rejects failed/truncated calls, recomputes scores,
+and writes `checks.json` only after every check succeeds. Windows UTF-8 mode is
+enabled automatically. Historical post-judge hashes are identified in the check
+record and reconstructed using the original IC prompt.

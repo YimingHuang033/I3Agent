@@ -36,3 +36,12 @@
 - Qwen thinking remains enabled. New runs use the official general-task thinking sampling profile, temperature 1.0, top_p 0.95, top_k 20, min_p 0, presence_penalty 1.5 and repeat_penalty 1.0. The gateway applies it to native worker calls as well as controller calls.
 - Source is https://huggingface.co/Qwen/Qwen3.5-9B#best-practices. Earlier temperature-zero attempts remain diagnostic evidence under their original run IDs.
 - LifeSim's typed memory response passed an isolated real-model call and its previous native attempt reached dynamic memory insertion. Full native dialogue and scoring remain unverified.
+
+## 2026-12-07 21:02 CST — LifeSim native smoke verified
+
+- Run `sampled01_lifesim_native` completed at 20:55:43 with exit 0. Independent verification completed at 21:02:05 with exit 0 and wrote attempt `checks.json`.
+- Covered `event_childcare_154910448`, one event, native two-round setting. All seven native judge outputs parsed, all 16 API calls succeeded without truncation, and recomputed native metrics exactly matched stored scores.
+- Native scores are IR/IC explicit and implicit 0, NAT 60, COH 60, PA 57.1, EA 80, RR 0. Zero IR/IC values were confirmed from all four sub-intent ratings using the native parser.
+- Verifier is `scripts/check_lifesim_smoke.py --attempt <attempt-directory>`, executed using the LifeSim worker Python.
+- The old input hash was computed after native IR/IC prompt mutation. Verification reconstructs that historical hash scope explicitly. Future workers hash before evaluation. Stored scores and judge outputs were preserved.
+- LifeSim StateForge and VitaBench native remain running. Other methods and the two Linux-dependent benchmarks remain pending.
