@@ -69,3 +69,11 @@
 - All 142 recorded calls returned HTTP 200. Three native actor calls ended at their original token limit; these warnings are retained in `checks.json`. No unparsed judge response was reported.
 - The old worker's original native scores were copied into the standard scores artifact without changing values. Checks and full scores were copied locally with SHA256-verified transfer.
 - The VitaBench queue advanced to StateForge. LifeSim REVOIR continues, with the repaired VoI attempt queued for recovery after the main LifeSim queue.
+
+## 2026-12-07 22:08 CST — Four concurrent smoke workers
+
+- User specified concurrency 4. Confirmed four independent native controller processes: LifeSim REVOIR (`sampled01`), LifeSim VoI (`candidate02`), Vita StateForge (`sampled01`), and Vita VoI (`sampled01`). LM Studio context 65536, model service and judge route remain unchanged; no reboot.
+- Started durable tasks `I3Agent-Parallel4-lifesim-voi` and `I3Agent-Parallel4-vita-voi`. Existing queues continue. The recovery task may later encounter the same terminal VoI run.
+- Added OS advisory locks per attempt and terminal-result reuse for LifeSim/Vita smoke. A queued duplicate waits for the existing writer, then reuses a verified pass or preserves the original failure exit code. Completed attempts without passing checks are rejected. Retrying failures requires a new run or attempt ID.
+- Local suite passed 22 tests. Windows standard-library subprocess diagnostic confirmed another process blocks until lock release and verified completed-result reuse. Remote worker environments contain neither pytest nor pip; no packages were installed by the unsuccessful discovery commands.
+- Three accepted results remain LifeSim native, LifeSim StateForge and Vita native. Four active runs are pending evaluation; scheduling them is not a smoke pass.
