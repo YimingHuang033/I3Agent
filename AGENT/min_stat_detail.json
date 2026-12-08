@@ -1,0 +1,3987 @@
+{
+  "generated_at": "2026-12-08T02:02:52+00:00",
+  "tool": "scripts/token_stats.py",
+  "mode": "offline; no model or benchmark calls",
+  "source_roots": [
+    {
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "gateway_files": 24
+    },
+    {
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "gateway_files": 22
+    }
+  ],
+  "gateway_files": 46,
+  "calls_total": 3898,
+  "prompt_tokens_total": 32062916,
+  "completion_tokens_total": 1834239,
+  "reasoning_tokens_total": 1117656,
+  "total_tokens_total": 33897155,
+  "valid_attempts": 12,
+  "runs": [
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "fix02_lifesim_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\native\\qwen3.5-9b-lmstudio\\fix02_lifesim_native\\attempts\\a01",
+      "calls": 1,
+      "ok_calls": 1,
+      "error_calls": 0,
+      "prompt_tokens": 811,
+      "completion_tokens": 4096,
+      "reasoning_tokens": 3982,
+      "total_tokens": 4907,
+      "elapsed_sec": 206.6,
+      "usage_missing": 0,
+      "finish_reasons": {},
+      "errors": {},
+      "by_role": {
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 811,
+          "completion_tokens": 4096,
+          "reasoning_tokens": 3982,
+          "total_tokens": 4907,
+          "elapsed_sec": 206.6,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "fix03_lifesim_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\native\\qwen3.5-9b-lmstudio\\fix03_lifesim_native\\attempts\\a01",
+      "calls": 3,
+      "ok_calls": 3,
+      "error_calls": 0,
+      "prompt_tokens": 1604,
+      "completion_tokens": 12993,
+      "reasoning_tokens": 12583,
+      "total_tokens": 14597,
+      "elapsed_sec": 678.3,
+      "usage_missing": 0,
+      "finish_reasons": {},
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 793,
+          "completion_tokens": 7440,
+          "reasoning_tokens": 7233,
+          "total_tokens": 8233,
+          "elapsed_sec": 384.4,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 811,
+          "completion_tokens": 5553,
+          "reasoning_tokens": 5350,
+          "total_tokens": 6364,
+          "elapsed_sec": 293.9,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "fix04_lifesim_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\native\\qwen3.5-9b-lmstudio\\fix04_lifesim_native\\attempts\\a01",
+      "calls": 4,
+      "ok_calls": 4,
+      "error_calls": 0,
+      "prompt_tokens": 2581,
+      "completion_tokens": 13012,
+      "reasoning_tokens": 12207,
+      "total_tokens": 15593,
+      "elapsed_sec": 827.0,
+      "usage_missing": 0,
+      "finish_reasons": {},
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 799,
+          "completion_tokens": 5590,
+          "reasoning_tokens": 5158,
+          "total_tokens": 6389,
+          "elapsed_sec": 386.7,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 1782,
+          "completion_tokens": 7422,
+          "reasoning_tokens": 7049,
+          "total_tokens": 9204,
+          "elapsed_sec": 440.3,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "sampled01_lifesim_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\native\\qwen3.5-9b-lmstudio\\sampled01_lifesim_native\\attempts\\a01",
+      "calls": 16,
+      "ok_calls": 16,
+      "error_calls": 0,
+      "prompt_tokens": 13248,
+      "completion_tokens": 44542,
+      "reasoning_tokens": 40895,
+      "total_tokens": 57790,
+      "elapsed_sec": 1618.2,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 16
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 5,
+          "ok": 5,
+          "errors": 0,
+          "prompt_tokens": 3353,
+          "completion_tokens": 15552,
+          "reasoning_tokens": 14381,
+          "total_tokens": 18905,
+          "elapsed_sec": 755.0,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 6429,
+          "completion_tokens": 15327,
+          "reasoning_tokens": 13363,
+          "total_tokens": 21756,
+          "elapsed_sec": 204.7,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3466,
+          "completion_tokens": 13663,
+          "reasoning_tokens": 13151,
+          "total_tokens": 17129,
+          "elapsed_sec": 658.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 16,
+      "checks_evaluated_events": 1,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "schema05_lifesim_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\native\\qwen3.5-9b-lmstudio\\schema05_lifesim_native\\attempts\\a01",
+      "calls": 6,
+      "ok_calls": 5,
+      "error_calls": 1,
+      "prompt_tokens": 3180,
+      "completion_tokens": 23605,
+      "reasoning_tokens": 22666,
+      "total_tokens": 26785,
+      "elapsed_sec": 1917.3,
+      "usage_missing": 1,
+      "finish_reasons": {
+        "stop": 5
+      },
+      "errors": {
+        "400": 1
+      },
+      "by_role": {
+        "actor": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 761,
+          "completion_tokens": 10450,
+          "reasoning_tokens": 10023,
+          "total_tokens": 11211,
+          "elapsed_sec": 694.6,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 3,
+          "errors": 1,
+          "prompt_tokens": 2419,
+          "completion_tokens": 13155,
+          "reasoning_tokens": 12643,
+          "total_tokens": 15574,
+          "elapsed_sec": 1222.7,
+          "usage_missing": 1
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops01_lifesim_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\native\\qwen3.5-9b-lmstudio-nothinking\\ops01_lifesim_native\\attempts\\a01",
+      "calls": 32,
+      "ok_calls": 32,
+      "error_calls": 0,
+      "prompt_tokens": 28392,
+      "completion_tokens": 43465,
+      "reasoning_tokens": 36691,
+      "total_tokens": 71857,
+      "elapsed_sec": 771.3,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 32
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 10,
+          "ok": 10,
+          "errors": 0,
+          "prompt_tokens": 8134,
+          "completion_tokens": 2310,
+          "reasoning_tokens": 0,
+          "total_tokens": 10444,
+          "elapsed_sec": 207.0,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 14,
+          "ok": 14,
+          "errors": 0,
+          "prompt_tokens": 13362,
+          "completion_tokens": 40771,
+          "reasoning_tokens": 36691,
+          "total_tokens": 54133,
+          "elapsed_sec": 521.2,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 6896,
+          "completion_tokens": 384,
+          "reasoning_tokens": 0,
+          "total_tokens": 7280,
+          "elapsed_sec": 43.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 32,
+      "checks_evaluated_events": 2,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "ours",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "ours01_lifesim_ours",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\ours\\qwen3.5-9b-lmstudio\\ours01_lifesim_ours\\attempts\\a01",
+      "calls": 1,
+      "ok_calls": 0,
+      "error_calls": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "elapsed_sec": 900.0,
+      "usage_missing": 1,
+      "finish_reasons": {},
+      "errors": {
+        "500": 1
+      },
+      "by_role": {
+        "user": {
+          "calls": 1,
+          "ok": 0,
+          "errors": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 0,
+          "elapsed_sec": 900.0,
+          "usage_missing": 1
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "ours",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "ours02_lifesim_ours",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\ours\\qwen3.5-9b-lmstudio\\ours02_lifesim_ours\\attempts\\a01",
+      "calls": 1,
+      "ok_calls": 1,
+      "error_calls": 0,
+      "prompt_tokens": 811,
+      "completion_tokens": 16384,
+      "reasoning_tokens": 15689,
+      "total_tokens": 17195,
+      "elapsed_sec": 1096.1,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "length": 1
+      },
+      "errors": {},
+      "by_role": {
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 811,
+          "completion_tokens": 16384,
+          "reasoning_tokens": 15689,
+          "total_tokens": 17195,
+          "elapsed_sec": 1096.1,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "ours",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops04_lifesim_ours",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\ours\\qwen3.5-9b-lmstudio-nothinking\\ops04_lifesim_ours\\attempts\\a01",
+      "calls": 54,
+      "ok_calls": 54,
+      "error_calls": 0,
+      "prompt_tokens": 44940,
+      "completion_tokens": 51000,
+      "reasoning_tokens": 36843,
+      "total_tokens": 95940,
+      "elapsed_sec": 1594.9,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 54
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 32,
+          "ok": 32,
+          "errors": 0,
+          "prompt_tokens": 23318,
+          "completion_tokens": 9453,
+          "reasoning_tokens": 0,
+          "total_tokens": 32771,
+          "elapsed_sec": 965.1,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 14,
+          "ok": 14,
+          "errors": 0,
+          "prompt_tokens": 14187,
+          "completion_tokens": 40966,
+          "reasoning_tokens": 36843,
+          "total_tokens": 55153,
+          "elapsed_sec": 511.8,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 7435,
+          "completion_tokens": 581,
+          "reasoning_tokens": 0,
+          "total_tokens": 8016,
+          "elapsed_sec": 118.1,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 54,
+      "checks_evaluated_events": 2,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "sampled01_lifesim_revoir",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\revoir\\qwen3.5-9b-lmstudio\\sampled01_lifesim_revoir\\attempts\\a01",
+      "calls": 46,
+      "ok_calls": 46,
+      "error_calls": 0,
+      "prompt_tokens": 29554,
+      "completion_tokens": 106424,
+      "reasoning_tokens": 100040,
+      "total_tokens": 135978,
+      "elapsed_sec": 6346.5,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 46
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 42,
+          "ok": 42,
+          "errors": 0,
+          "prompt_tokens": 26104,
+          "completion_tokens": 91898,
+          "reasoning_tokens": 86069,
+          "total_tokens": 118002,
+          "elapsed_sec": 5468.2,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3450,
+          "completion_tokens": 14526,
+          "reasoning_tokens": 13971,
+          "total_tokens": 17976,
+          "elapsed_sec": 878.3,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops02_lifesim_revoir",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\revoir\\qwen3.5-9b-lmstudio-nothinking\\ops02_lifesim_revoir\\attempts\\a01",
+      "calls": 12,
+      "ok_calls": 12,
+      "error_calls": 0,
+      "prompt_tokens": 6315,
+      "completion_tokens": 654,
+      "reasoning_tokens": 0,
+      "total_tokens": 6969,
+      "elapsed_sec": 112.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 12
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 11,
+          "ok": 11,
+          "errors": 0,
+          "prompt_tokens": 5502,
+          "completion_tokens": 605,
+          "reasoning_tokens": 0,
+          "total_tokens": 6107,
+          "elapsed_sec": 106.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 813,
+          "completion_tokens": 49,
+          "reasoning_tokens": 0,
+          "total_tokens": 862,
+          "elapsed_sec": 6.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops03_lifesim_revoir",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\revoir\\qwen3.5-9b-lmstudio-nothinking\\ops03_lifesim_revoir\\attempts\\a01",
+      "calls": 166,
+      "ok_calls": 166,
+      "error_calls": 0,
+      "prompt_tokens": 132691,
+      "completion_tokens": 53472,
+      "reasoning_tokens": 36978,
+      "total_tokens": 186163,
+      "elapsed_sec": 2131.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 166
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 144,
+          "ok": 144,
+          "errors": 0,
+          "prompt_tokens": 111033,
+          "completion_tokens": 11996,
+          "reasoning_tokens": 0,
+          "total_tokens": 123029,
+          "elapsed_sec": 1554.4,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 14,
+          "ok": 14,
+          "errors": 0,
+          "prompt_tokens": 14348,
+          "completion_tokens": 41062,
+          "reasoning_tokens": 36978,
+          "total_tokens": 55410,
+          "elapsed_sec": 519.1,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 7310,
+          "completion_tokens": 414,
+          "reasoning_tokens": 0,
+          "total_tokens": 7724,
+          "elapsed_sec": 58.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 166,
+      "checks_evaluated_events": 2,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "fix02_lifesim_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\stateforge\\qwen3.5-9b-lmstudio\\fix02_lifesim_stateforge\\attempts\\a01",
+      "calls": 1,
+      "ok_calls": 1,
+      "error_calls": 0,
+      "prompt_tokens": 811,
+      "completion_tokens": 4096,
+      "reasoning_tokens": 4002,
+      "total_tokens": 4907,
+      "elapsed_sec": 183.5,
+      "usage_missing": 0,
+      "finish_reasons": {},
+      "errors": {},
+      "by_role": {
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 811,
+          "completion_tokens": 4096,
+          "reasoning_tokens": 4002,
+          "total_tokens": 4907,
+          "elapsed_sec": 183.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "sampled01_lifesim_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\stateforge\\qwen3.5-9b-lmstudio\\sampled01_lifesim_stateforge\\attempts\\a01",
+      "calls": 20,
+      "ok_calls": 20,
+      "error_calls": 0,
+      "prompt_tokens": 13405,
+      "completion_tokens": 53652,
+      "reasoning_tokens": 49634,
+      "total_tokens": 67057,
+      "elapsed_sec": 1920.9,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 9,
+          "ok": 9,
+          "errors": 0,
+          "prompt_tokens": 3995,
+          "completion_tokens": 25816,
+          "reasoning_tokens": 24019,
+          "total_tokens": 29811,
+          "elapsed_sec": 1223.0,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 6017,
+          "completion_tokens": 16774,
+          "reasoning_tokens": 15008,
+          "total_tokens": 22791,
+          "elapsed_sec": 208.1,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3393,
+          "completion_tokens": 11062,
+          "reasoning_tokens": 10607,
+          "total_tokens": 14455,
+          "elapsed_sec": 489.7,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 20,
+      "checks_evaluated_events": 1,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "schema05_lifesim_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\stateforge\\qwen3.5-9b-lmstudio\\schema05_lifesim_stateforge\\attempts\\a01",
+      "calls": 1,
+      "ok_calls": 0,
+      "error_calls": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "elapsed_sec": 137.5,
+      "usage_missing": 1,
+      "finish_reasons": {},
+      "errors": {
+        "400": 1
+      },
+      "by_role": {
+        "user": {
+          "calls": 1,
+          "ok": 0,
+          "errors": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 0,
+          "elapsed_sec": 137.5,
+          "usage_missing": 1
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops01_lifesim_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\stateforge\\qwen3.5-9b-lmstudio-nothinking\\ops01_lifesim_stateforge\\attempts\\a01",
+      "calls": 44,
+      "ok_calls": 44,
+      "error_calls": 0,
+      "prompt_tokens": 30840,
+      "completion_tokens": 41225,
+      "reasoning_tokens": 33293,
+      "total_tokens": 72065,
+      "elapsed_sec": 856.6,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 44
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 22,
+          "ok": 22,
+          "errors": 0,
+          "prompt_tokens": 11752,
+          "completion_tokens": 3957,
+          "reasoning_tokens": 0,
+          "total_tokens": 15709,
+          "elapsed_sec": 352.9,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 14,
+          "ok": 14,
+          "errors": 0,
+          "prompt_tokens": 12446,
+          "completion_tokens": 36980,
+          "reasoning_tokens": 33293,
+          "total_tokens": 49426,
+          "elapsed_sec": 472.7,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 6642,
+          "completion_tokens": 288,
+          "reasoning_tokens": 0,
+          "total_tokens": 6930,
+          "elapsed_sec": 31.0,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 44,
+      "checks_evaluated_events": 2,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stitch_official",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops05_lifesim_stitch_official",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\stitch_official\\qwen3.5-9b-lmstudio-nothinking\\ops05_lifesim_stitch_official\\attempts\\a01",
+      "calls": 41,
+      "ok_calls": 41,
+      "error_calls": 0,
+      "prompt_tokens": 24593,
+      "completion_tokens": 2209,
+      "reasoning_tokens": 0,
+      "total_tokens": 26802,
+      "elapsed_sec": 203.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 41
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 37,
+          "ok": 37,
+          "errors": 0,
+          "prompt_tokens": 21329,
+          "completion_tokens": 2113,
+          "reasoning_tokens": 0,
+          "total_tokens": 23442,
+          "elapsed_sec": 196.8,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3264,
+          "completion_tokens": 96,
+          "reasoning_tokens": 0,
+          "total_tokens": 3360,
+          "elapsed_sec": 6.9,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stitch_official",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops07_lifesim_stitch_official",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\stitch_official\\qwen3.5-9b-lmstudio-nothinking\\ops07_lifesim_stitch_official\\attempts\\a01",
+      "calls": 96,
+      "ok_calls": 96,
+      "error_calls": 0,
+      "prompt_tokens": 65013,
+      "completion_tokens": 67087,
+      "reasoning_tokens": 55558,
+      "total_tokens": 132100,
+      "elapsed_sec": 1856.2,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 96
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 74,
+          "ok": 74,
+          "errors": 0,
+          "prompt_tokens": 44440,
+          "completion_tokens": 6951,
+          "reasoning_tokens": 0,
+          "total_tokens": 51391,
+          "elapsed_sec": 1079.1,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 14,
+          "ok": 14,
+          "errors": 0,
+          "prompt_tokens": 13474,
+          "completion_tokens": 59762,
+          "reasoning_tokens": 55558,
+          "total_tokens": 73236,
+          "elapsed_sec": 736.4,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 7099,
+          "completion_tokens": 374,
+          "reasoning_tokens": 0,
+          "total_tokens": 7473,
+          "elapsed_sec": 40.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 96,
+      "checks_evaluated_events": 2,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "candidate02_lifesim_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\voi\\qwen3.5-9b-lmstudio\\candidate02_lifesim_voi\\attempts\\a01",
+      "calls": 23,
+      "ok_calls": 23,
+      "error_calls": 0,
+      "prompt_tokens": 11288,
+      "completion_tokens": 59926,
+      "reasoning_tokens": 56959,
+      "total_tokens": 71214,
+      "elapsed_sec": 4082.1,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 23
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 19,
+          "ok": 19,
+          "errors": 0,
+          "prompt_tokens": 7892,
+          "completion_tokens": 43605,
+          "reasoning_tokens": 41256,
+          "total_tokens": 51497,
+          "elapsed_sec": 2925.1,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3396,
+          "completion_tokens": 16321,
+          "reasoning_tokens": 15703,
+          "total_tokens": 19717,
+          "elapsed_sec": 1157.0,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "sampled01_lifesim_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\lifesim\\voi\\qwen3.5-9b-lmstudio\\sampled01_lifesim_voi\\attempts\\a01",
+      "calls": 5,
+      "ok_calls": 5,
+      "error_calls": 0,
+      "prompt_tokens": 2448,
+      "completion_tokens": 2191,
+      "reasoning_tokens": 1738,
+      "total_tokens": 4639,
+      "elapsed_sec": 88.9,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 5
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 1637,
+          "completion_tokens": 1698,
+          "reasoning_tokens": 1312,
+          "total_tokens": 3335,
+          "elapsed_sec": 68.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 811,
+          "completion_tokens": 493,
+          "reasoning_tokens": 426,
+          "total_tokens": 1304,
+          "elapsed_sec": 20.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops02_lifesim_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\voi\\qwen3.5-9b-lmstudio-nothinking\\ops02_lifesim_voi\\attempts\\a01",
+      "calls": 5,
+      "ok_calls": 5,
+      "error_calls": 0,
+      "prompt_tokens": 2428,
+      "completion_tokens": 320,
+      "reasoning_tokens": 0,
+      "total_tokens": 2748,
+      "elapsed_sec": 68.5,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 5
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 1615,
+          "completion_tokens": 280,
+          "reasoning_tokens": 0,
+          "total_tokens": 1895,
+          "elapsed_sec": 63.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 813,
+          "completion_tokens": 40,
+          "reasoning_tokens": 0,
+          "total_tokens": 853,
+          "elapsed_sec": 5.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops03_lifesim_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\lifesim\\voi\\qwen3.5-9b-lmstudio-nothinking\\ops03_lifesim_voi\\attempts\\a01",
+      "calls": 88,
+      "ok_calls": 88,
+      "error_calls": 0,
+      "prompt_tokens": 64487,
+      "completion_tokens": 50359,
+      "reasoning_tokens": 39350,
+      "total_tokens": 114846,
+      "elapsed_sec": 1452.6,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 88
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 66,
+          "ok": 66,
+          "errors": 0,
+          "prompt_tokens": 42417,
+          "completion_tokens": 6327,
+          "reasoning_tokens": 0,
+          "total_tokens": 48744,
+          "elapsed_sec": 809.1,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 14,
+          "ok": 14,
+          "errors": 0,
+          "prompt_tokens": 14782,
+          "completion_tokens": 43523,
+          "reasoning_tokens": 39350,
+          "total_tokens": 58305,
+          "elapsed_sec": 557.6,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 7288,
+          "completion_tokens": 509,
+          "reasoning_tokens": 0,
+          "total_tokens": 7797,
+          "elapsed_sec": 85.9,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 88,
+      "checks_evaluated_events": 2,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "fix02_vita_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\native\\qwen3.5-9b-lmstudio\\fix02_vita_native\\attempts\\a01",
+      "calls": 26,
+      "ok_calls": 26,
+      "error_calls": 0,
+      "prompt_tokens": 473915,
+      "completion_tokens": 65794,
+      "reasoning_tokens": 59649,
+      "total_tokens": 539709,
+      "elapsed_sec": 1336.4,
+      "usage_missing": 0,
+      "finish_reasons": {},
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 17,
+          "ok": 17,
+          "errors": 0,
+          "prompt_tokens": 418292,
+          "completion_tokens": 8854,
+          "reasoning_tokens": 5702,
+          "total_tokens": 427146,
+          "elapsed_sec": 560.5,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 48783,
+          "completion_tokens": 50913,
+          "reasoning_tokens": 48203,
+          "total_tokens": 99696,
+          "elapsed_sec": 521.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 5,
+          "ok": 5,
+          "errors": 0,
+          "prompt_tokens": 6840,
+          "completion_tokens": 6027,
+          "reasoning_tokens": 5744,
+          "total_tokens": 12867,
+          "elapsed_sec": 254.9,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "judge02_vita_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\native\\qwen3.5-9b-lmstudio\\judge02_vita_native\\attempts\\a01",
+      "calls": 52,
+      "ok_calls": 50,
+      "error_calls": 2,
+      "prompt_tokens": 553808,
+      "completion_tokens": 69366,
+      "reasoning_tokens": 50701,
+      "total_tokens": 623174,
+      "elapsed_sec": 2818.5,
+      "usage_missing": 2,
+      "finish_reasons": {
+        "stop": 29,
+        "tool_calls": 20,
+        "length": 1
+      },
+      "errors": {
+        "400": 2
+      },
+      "by_role": {
+        "actor": {
+          "calls": 36,
+          "ok": 34,
+          "errors": 2,
+          "prompt_tokens": 475773,
+          "completion_tokens": 25271,
+          "reasoning_tokens": 14354,
+          "total_tokens": 501044,
+          "elapsed_sec": 2079.3,
+          "usage_missing": 2
+        },
+        "judge": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 71646,
+          "completion_tokens": 39090,
+          "reasoning_tokens": 31582,
+          "total_tokens": 110736,
+          "elapsed_sec": 428.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 6389,
+          "completion_tokens": 5005,
+          "reasoning_tokens": 4765,
+          "total_tokens": 11394,
+          "elapsed_sec": 310.6,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "sampled01_vita_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\native\\qwen3.5-9b-lmstudio\\sampled01_vita_native\\attempts\\a01",
+      "calls": 142,
+      "ok_calls": 142,
+      "error_calls": 0,
+      "prompt_tokens": 1673360,
+      "completion_tokens": 141861,
+      "reasoning_tokens": 100880,
+      "total_tokens": 1815221,
+      "elapsed_sec": 5236.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 84,
+        "tool_calls": 55,
+        "length": 3
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 100,
+          "ok": 100,
+          "errors": 0,
+          "prompt_tokens": 1520808,
+          "completion_tokens": 61778,
+          "reasoning_tokens": 39428,
+          "total_tokens": 1582586,
+          "elapsed_sec": 3258.3,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 18,
+          "ok": 18,
+          "errors": 0,
+          "prompt_tokens": 133256,
+          "completion_tokens": 42708,
+          "reasoning_tokens": 25601,
+          "total_tokens": 175964,
+          "elapsed_sec": 456.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 24,
+          "ok": 24,
+          "errors": 0,
+          "prompt_tokens": 19296,
+          "completion_tokens": 37375,
+          "reasoning_tokens": 35851,
+          "total_tokens": 56671,
+          "elapsed_sec": 1522.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 142,
+      "checks_evaluated_events": null,
+      "checks_subtasks": 10,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops01_vita_native",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\native\\qwen3.5-9b-lmstudio-nothinking\\ops01_vita_native\\attempts\\a01",
+      "calls": 124,
+      "ok_calls": 124,
+      "error_calls": 0,
+      "prompt_tokens": 1394103,
+      "completion_tokens": 106876,
+      "reasoning_tokens": 44728,
+      "total_tokens": 1500979,
+      "elapsed_sec": 5220.9,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 77,
+        "tool_calls": 47
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 80,
+          "ok": 80,
+          "errors": 0,
+          "prompt_tokens": 1216475,
+          "completion_tokens": 41008,
+          "reasoning_tokens": 0,
+          "total_tokens": 1257483,
+          "elapsed_sec": 4466.8,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 21,
+          "ok": 21,
+          "errors": 0,
+          "prompt_tokens": 158890,
+          "completion_tokens": 65662,
+          "reasoning_tokens": 44728,
+          "total_tokens": 224552,
+          "elapsed_sec": 698.9,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 23,
+          "ok": 23,
+          "errors": 0,
+          "prompt_tokens": 18738,
+          "completion_tokens": 206,
+          "reasoning_tokens": 0,
+          "total_tokens": 18944,
+          "elapsed_sec": 55.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 124,
+      "checks_evaluated_events": null,
+      "checks_subtasks": 10,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "ours",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops18_vita_ours",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\ours\\qwen3.5-9b-lmstudio-nothinking\\ops18_vita_ours\\attempts\\a01",
+      "calls": 240,
+      "ok_calls": 240,
+      "error_calls": 0,
+      "prompt_tokens": 3940611,
+      "completion_tokens": 52017,
+      "reasoning_tokens": 9122,
+      "total_tokens": 3992628,
+      "elapsed_sec": 9870.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 240
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 229,
+          "ok": 229,
+          "errors": 0,
+          "prompt_tokens": 3897744,
+          "completion_tokens": 38665,
+          "reasoning_tokens": 0,
+          "total_tokens": 3936409,
+          "elapsed_sec": 9641.8,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 5,
+          "ok": 5,
+          "errors": 0,
+          "prompt_tokens": 38036,
+          "completion_tokens": 13283,
+          "reasoning_tokens": 9122,
+          "total_tokens": 51319,
+          "elapsed_sec": 151.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 4831,
+          "completion_tokens": 69,
+          "reasoning_tokens": 0,
+          "total_tokens": 4900,
+          "elapsed_sec": 77.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "running",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops08_vita_revoir",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\revoir\\qwen3.5-9b-lmstudio-nothinking\\ops08_vita_revoir\\attempts\\a01",
+      "calls": 159,
+      "ok_calls": 155,
+      "error_calls": 4,
+      "prompt_tokens": 2008051,
+      "completion_tokens": 20251,
+      "reasoning_tokens": 2020,
+      "total_tokens": 2028302,
+      "elapsed_sec": 3642.4,
+      "usage_missing": 4,
+      "finish_reasons": {
+        "stop": 155
+      },
+      "errors": {
+        "400": 4
+      },
+      "by_role": {
+        "actor": {
+          "calls": 155,
+          "ok": 151,
+          "errors": 4,
+          "prompt_tokens": 2002485,
+          "completion_tokens": 16185,
+          "reasoning_tokens": 0,
+          "total_tokens": 2018670,
+          "elapsed_sec": 3596.8,
+          "usage_missing": 4
+        },
+        "judge": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 4269,
+          "completion_tokens": 4036,
+          "reasoning_tokens": 2020,
+          "total_tokens": 8305,
+          "elapsed_sec": 40.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 1297,
+          "completion_tokens": 30,
+          "reasoning_tokens": 0,
+          "total_tokens": 1327,
+          "elapsed_sec": 5.1,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops12_vita_revoir",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\revoir\\qwen3.5-9b-lmstudio-nothinking\\ops12_vita_revoir\\attempts\\a01",
+      "calls": 62,
+      "ok_calls": 56,
+      "error_calls": 6,
+      "prompt_tokens": 450681,
+      "completion_tokens": 7002,
+      "reasoning_tokens": 0,
+      "total_tokens": 457683,
+      "elapsed_sec": 1000.1,
+      "usage_missing": 6,
+      "finish_reasons": {
+        "stop": 56
+      },
+      "errors": {
+        "400": 6
+      },
+      "by_role": {
+        "actor": {
+          "calls": 62,
+          "ok": 56,
+          "errors": 6,
+          "prompt_tokens": 450681,
+          "completion_tokens": 7002,
+          "reasoning_tokens": 0,
+          "total_tokens": 457683,
+          "elapsed_sec": 1000.1,
+          "usage_missing": 6
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops16_vita_revoir",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\revoir\\qwen3.5-9b-lmstudio-nothinking\\ops16_vita_revoir\\attempts\\a01",
+      "calls": 460,
+      "ok_calls": 460,
+      "error_calls": 0,
+      "prompt_tokens": 5276026,
+      "completion_tokens": 66345,
+      "reasoning_tokens": 18324,
+      "total_tokens": 5342371,
+      "elapsed_sec": 19485.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 459,
+        "length": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 448,
+          "ok": 448,
+          "errors": 0,
+          "prompt_tokens": 5255754,
+          "completion_tokens": 45662,
+          "reasoning_tokens": 0,
+          "total_tokens": 5301416,
+          "elapsed_sec": 19058.6,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 3,
+          "ok": 3,
+          "errors": 0,
+          "prompt_tokens": 13301,
+          "completion_tokens": 20583,
+          "reasoning_tokens": 18324,
+          "total_tokens": 33884,
+          "elapsed_sec": 217.6,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 9,
+          "ok": 9,
+          "errors": 0,
+          "prompt_tokens": 6971,
+          "completion_tokens": 100,
+          "reasoning_tokens": 0,
+          "total_tokens": 7071,
+          "elapsed_sec": 209.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops19_vita_revoir",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\revoir\\qwen3.5-9b-lmstudio-nothinking\\ops19_vita_revoir\\attempts\\a01",
+      "calls": 47,
+      "ok_calls": 46,
+      "error_calls": 1,
+      "prompt_tokens": 338785,
+      "completion_tokens": 8778,
+      "reasoning_tokens": 0,
+      "total_tokens": 347563,
+      "elapsed_sec": 1834.4,
+      "usage_missing": 1,
+      "finish_reasons": {
+        "stop": 45,
+        "length": 1
+      },
+      "errors": {
+        "400": 1
+      },
+      "by_role": {
+        "actor": {
+          "calls": 47,
+          "ok": 46,
+          "errors": 1,
+          "prompt_tokens": 338785,
+          "completion_tokens": 8778,
+          "reasoning_tokens": 0,
+          "total_tokens": 347563,
+          "elapsed_sec": 1834.4,
+          "usage_missing": 1
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "running",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "parallel01_vita_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\stateforge\\qwen3.5-9b-lmstudio\\parallel01_vita_stateforge\\attempts\\a01",
+      "calls": 2,
+      "ok_calls": 1,
+      "error_calls": 1,
+      "prompt_tokens": 16348,
+      "completion_tokens": 4096,
+      "reasoning_tokens": 3167,
+      "total_tokens": 20444,
+      "elapsed_sec": 231.8,
+      "usage_missing": 1,
+      "finish_reasons": {},
+      "errors": {
+        "400": 1
+      },
+      "by_role": {
+        "actor": {
+          "calls": 2,
+          "ok": 1,
+          "errors": 1,
+          "prompt_tokens": 16348,
+          "completion_tokens": 4096,
+          "reasoning_tokens": 3167,
+          "total_tokens": 20444,
+          "elapsed_sec": 231.8,
+          "usage_missing": 1
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "role02_vita_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\stateforge\\qwen3.5-9b-lmstudio\\role02_vita_stateforge\\attempts\\a01",
+      "calls": 7,
+      "ok_calls": 5,
+      "error_calls": 2,
+      "prompt_tokens": 34507,
+      "completion_tokens": 19365,
+      "reasoning_tokens": 16819,
+      "total_tokens": 53872,
+      "elapsed_sec": 1525.8,
+      "usage_missing": 2,
+      "finish_reasons": {
+        "stop": 4,
+        "length": 1
+      },
+      "errors": {
+        "400": 2
+      },
+      "by_role": {
+        "actor": {
+          "calls": 7,
+          "ok": 5,
+          "errors": 2,
+          "prompt_tokens": 34507,
+          "completion_tokens": 19365,
+          "reasoning_tokens": 16819,
+          "total_tokens": 53872,
+          "elapsed_sec": 1525.8,
+          "usage_missing": 2
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "sampled01_vita_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\stateforge\\qwen3.5-9b-lmstudio\\sampled01_vita_stateforge\\attempts\\a01",
+      "calls": 44,
+      "ok_calls": 44,
+      "error_calls": 0,
+      "prompt_tokens": 473933,
+      "completion_tokens": 73868,
+      "reasoning_tokens": 64429,
+      "total_tokens": 547801,
+      "elapsed_sec": 4807.8,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "length": 1,
+        "stop": 43
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 41,
+          "ok": 41,
+          "errors": 0,
+          "prompt_tokens": 471392,
+          "completion_tokens": 72475,
+          "reasoning_tokens": 63139,
+          "total_tokens": 543867,
+          "elapsed_sec": 4727.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 3,
+          "ok": 3,
+          "errors": 0,
+          "prompt_tokens": 2541,
+          "completion_tokens": 1393,
+          "reasoning_tokens": 1290,
+          "total_tokens": 3934,
+          "elapsed_sec": 80.3,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "schema01_vita_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\stateforge\\qwen3.5-9b-lmstudio\\schema01_vita_stateforge\\attempts\\a01",
+      "calls": 10,
+      "ok_calls": 10,
+      "error_calls": 0,
+      "prompt_tokens": 79221,
+      "completion_tokens": 20069,
+      "reasoning_tokens": 15128,
+      "total_tokens": 99290,
+      "elapsed_sec": 1313.5,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 10
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 10,
+          "ok": 10,
+          "errors": 0,
+          "prompt_tokens": 79221,
+          "completion_tokens": 20069,
+          "reasoning_tokens": 15128,
+          "total_tokens": 99290,
+          "elapsed_sec": 1313.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops01_vita_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\stateforge\\qwen3.5-9b-lmstudio-nothinking\\ops01_vita_stateforge\\attempts\\a01",
+      "calls": 385,
+      "ok_calls": 382,
+      "error_calls": 3,
+      "prompt_tokens": 3821105,
+      "completion_tokens": 119091,
+      "reasoning_tokens": 32706,
+      "total_tokens": 3940196,
+      "elapsed_sec": 8789.4,
+      "usage_missing": 3,
+      "finish_reasons": {
+        "stop": 382
+      },
+      "errors": {
+        "400": 3
+      },
+      "by_role": {
+        "actor": {
+          "calls": 336,
+          "ok": 333,
+          "errors": 3,
+          "prompt_tokens": 3658361,
+          "completion_tokens": 71245,
+          "reasoning_tokens": 0,
+          "total_tokens": 3729606,
+          "elapsed_sec": 8204.8,
+          "usage_missing": 3
+        },
+        "judge": {
+          "calls": 17,
+          "ok": 17,
+          "errors": 0,
+          "prompt_tokens": 139149,
+          "completion_tokens": 47517,
+          "reasoning_tokens": 32706,
+          "total_tokens": 186666,
+          "elapsed_sec": 510.2,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 32,
+          "ok": 32,
+          "errors": 0,
+          "prompt_tokens": 23595,
+          "completion_tokens": 329,
+          "reasoning_tokens": 0,
+          "total_tokens": 23924,
+          "elapsed_sec": 74.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops10_vita_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\stateforge\\qwen3.5-9b-lmstudio-nothinking\\ops10_vita_stateforge\\attempts\\a01",
+      "calls": 22,
+      "ok_calls": 15,
+      "error_calls": 7,
+      "prompt_tokens": 96893,
+      "completion_tokens": 2504,
+      "reasoning_tokens": 0,
+      "total_tokens": 99397,
+      "elapsed_sec": 981.5,
+      "usage_missing": 7,
+      "finish_reasons": {
+        "stop": 15
+      },
+      "errors": {
+        "400": 7
+      },
+      "by_role": {
+        "actor": {
+          "calls": 22,
+          "ok": 15,
+          "errors": 7,
+          "prompt_tokens": 96893,
+          "completion_tokens": 2504,
+          "reasoning_tokens": 0,
+          "total_tokens": 99397,
+          "elapsed_sec": 981.5,
+          "usage_missing": 7
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops14_vita_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\stateforge\\qwen3.5-9b-lmstudio-nothinking\\ops14_vita_stateforge\\attempts\\a01",
+      "calls": 250,
+      "ok_calls": 250,
+      "error_calls": 0,
+      "prompt_tokens": 2462274,
+      "completion_tokens": 102171,
+      "reasoning_tokens": 39664,
+      "total_tokens": 2564445,
+      "elapsed_sec": 11277.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 250
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 212,
+          "ok": 212,
+          "errors": 0,
+          "prompt_tokens": 2312828,
+          "completion_tokens": 49665,
+          "reasoning_tokens": 0,
+          "total_tokens": 2362493,
+          "elapsed_sec": 10192.2,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 15,
+          "ok": 15,
+          "errors": 0,
+          "prompt_tokens": 133591,
+          "completion_tokens": 52314,
+          "reasoning_tokens": 39664,
+          "total_tokens": 185905,
+          "elapsed_sec": 566.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 23,
+          "ok": 23,
+          "errors": 0,
+          "prompt_tokens": 15855,
+          "completion_tokens": 192,
+          "reasoning_tokens": 0,
+          "total_tokens": 16047,
+          "elapsed_sec": 518.9,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 250,
+      "checks_evaluated_events": null,
+      "checks_subtasks": 10,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stitch_official",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops09_vita_stitch_official",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\stitch_official\\qwen3.5-9b-lmstudio-nothinking\\ops09_vita_stitch_official\\attempts\\a01",
+      "calls": 67,
+      "ok_calls": 63,
+      "error_calls": 4,
+      "prompt_tokens": 80670,
+      "completion_tokens": 4365,
+      "reasoning_tokens": 0,
+      "total_tokens": 85035,
+      "elapsed_sec": 1546.9,
+      "usage_missing": 4,
+      "finish_reasons": {
+        "stop": 63
+      },
+      "errors": {
+        "400": 4
+      },
+      "by_role": {
+        "actor": {
+          "calls": 67,
+          "ok": 63,
+          "errors": 4,
+          "prompt_tokens": 80670,
+          "completion_tokens": 4365,
+          "reasoning_tokens": 0,
+          "total_tokens": 85035,
+          "elapsed_sec": 1546.9,
+          "usage_missing": 4
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stitch_official",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops13_vita_stitch_official",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\stitch_official\\qwen3.5-9b-lmstudio-nothinking\\ops13_vita_stitch_official\\attempts\\a01",
+      "calls": 24,
+      "ok_calls": 18,
+      "error_calls": 6,
+      "prompt_tokens": 35126,
+      "completion_tokens": 2253,
+      "reasoning_tokens": 0,
+      "total_tokens": 37379,
+      "elapsed_sec": 439.7,
+      "usage_missing": 6,
+      "finish_reasons": {
+        "stop": 18
+      },
+      "errors": {
+        "400": 6
+      },
+      "by_role": {
+        "actor": {
+          "calls": 24,
+          "ok": 18,
+          "errors": 6,
+          "prompt_tokens": 35126,
+          "completion_tokens": 2253,
+          "reasoning_tokens": 0,
+          "total_tokens": 37379,
+          "elapsed_sec": 439.7,
+          "usage_missing": 6
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stitch_official",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops17_vita_stitch_official",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\stitch_official\\qwen3.5-9b-lmstudio-nothinking\\ops17_vita_stitch_official\\attempts\\a01",
+      "calls": 552,
+      "ok_calls": 552,
+      "error_calls": 0,
+      "prompt_tokens": 1026292,
+      "completion_tokens": 89157,
+      "reasoning_tokens": 3486,
+      "total_tokens": 1115449,
+      "elapsed_sec": 22537.5,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 552
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 538,
+          "ok": 538,
+          "errors": 0,
+          "prompt_tokens": 992126,
+          "completion_tokens": 81153,
+          "reasoning_tokens": 0,
+          "total_tokens": 1073279,
+          "elapsed_sec": 22055.6,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 5,
+          "ok": 5,
+          "errors": 0,
+          "prompt_tokens": 28192,
+          "completion_tokens": 7881,
+          "reasoning_tokens": 3486,
+          "total_tokens": 36073,
+          "elapsed_sec": 82.2,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 9,
+          "ok": 9,
+          "errors": 0,
+          "prompt_tokens": 5974,
+          "completion_tokens": 123,
+          "reasoning_tokens": 0,
+          "total_tokens": 6097,
+          "elapsed_sec": 399.7,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "running",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "sampled01_vita_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\voi\\qwen3.5-9b-lmstudio\\sampled01_vita_voi\\attempts\\a01",
+      "calls": 23,
+      "ok_calls": 23,
+      "error_calls": 0,
+      "prompt_tokens": 181492,
+      "completion_tokens": 58539,
+      "reasoning_tokens": 54494,
+      "total_tokens": 240031,
+      "elapsed_sec": 3958.8,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 23
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 23,
+          "ok": 23,
+          "errors": 0,
+          "prompt_tokens": 181492,
+          "completion_tokens": 58539,
+          "reasoning_tokens": 54494,
+          "total_tokens": 240031,
+          "elapsed_sec": 3958.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio",
+      "run": "voi01_vita_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\backup\\I3Agent-Benchmarks\\results\\smoke\\vita\\voi\\qwen3.5-9b-lmstudio\\voi01_vita_voi\\attempts\\a01",
+      "calls": 2,
+      "ok_calls": 0,
+      "error_calls": 2,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "elapsed_sec": 371.5,
+      "usage_missing": 2,
+      "finish_reasons": {},
+      "errors": {
+        "400": 2
+      },
+      "by_role": {
+        "actor": {
+          "calls": 2,
+          "ok": 0,
+          "errors": 2,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 0,
+          "elapsed_sec": 371.5,
+          "usage_missing": 2
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops06_vita_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\voi\\qwen3.5-9b-lmstudio-nothinking\\ops06_vita_voi\\attempts\\a01",
+      "calls": 115,
+      "ok_calls": 111,
+      "error_calls": 4,
+      "prompt_tokens": 782788,
+      "completion_tokens": 30223,
+      "reasoning_tokens": 230,
+      "total_tokens": 813011,
+      "elapsed_sec": 4429.3,
+      "usage_missing": 4,
+      "finish_reasons": {
+        "stop": 110,
+        "length": 1
+      },
+      "errors": {
+        "400": 4
+      },
+      "by_role": {
+        "actor": {
+          "calls": 110,
+          "ok": 106,
+          "errors": 4,
+          "prompt_tokens": 778586,
+          "completion_tokens": 29293,
+          "reasoning_tokens": 0,
+          "total_tokens": 807879,
+          "elapsed_sec": 4412.6,
+          "usage_missing": 4
+        },
+        "judge": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 1970,
+          "completion_tokens": 898,
+          "reasoning_tokens": 230,
+          "total_tokens": 2868,
+          "elapsed_sec": 10.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 2232,
+          "completion_tokens": 32,
+          "reasoning_tokens": 0,
+          "total_tokens": 2264,
+          "elapsed_sec": 6.3,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops11_vita_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\voi\\qwen3.5-9b-lmstudio-nothinking\\ops11_vita_voi\\attempts\\a01",
+      "calls": 31,
+      "ok_calls": 25,
+      "error_calls": 6,
+      "prompt_tokens": 173137,
+      "completion_tokens": 4071,
+      "reasoning_tokens": 0,
+      "total_tokens": 177208,
+      "elapsed_sec": 720.7,
+      "usage_missing": 6,
+      "finish_reasons": {
+        "stop": 24,
+        "length": 1
+      },
+      "errors": {
+        "400": 6
+      },
+      "by_role": {
+        "actor": {
+          "calls": 31,
+          "ok": 25,
+          "errors": 6,
+          "prompt_tokens": 173137,
+          "completion_tokens": 4071,
+          "reasoning_tokens": 0,
+          "total_tokens": 177208,
+          "elapsed_sec": 720.7,
+          "usage_missing": 6
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "command_target": null
+    },
+    {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "run": "ops15_vita_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\results",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\smoke\\vita\\voi\\qwen3.5-9b-lmstudio-nothinking\\ops15_vita_voi\\attempts\\a01",
+      "calls": 386,
+      "ok_calls": 386,
+      "error_calls": 0,
+      "prompt_tokens": 6210350,
+      "completion_tokens": 115465,
+      "reasoning_tokens": 43001,
+      "total_tokens": 6325815,
+      "elapsed_sec": 16766.8,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 386
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 339,
+          "ok": 339,
+          "errors": 0,
+          "prompt_tokens": 6024535,
+          "completion_tokens": 55762,
+          "reasoning_tokens": 0,
+          "total_tokens": 6080297,
+          "elapsed_sec": 15442.3,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 20,
+          "ok": 20,
+          "errors": 0,
+          "prompt_tokens": 161775,
+          "completion_tokens": 59408,
+          "reasoning_tokens": 43001,
+          "total_tokens": 221183,
+          "elapsed_sec": 645.1,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 27,
+          "ok": 27,
+          "errors": 0,
+          "prompt_tokens": 24040,
+          "completion_tokens": 295,
+          "reasoning_tokens": 0,
+          "total_tokens": 24335,
+          "elapsed_sec": 679.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 386,
+      "checks_evaluated_events": null,
+      "checks_subtasks": 10,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "command_target": null
+    }
+  ],
+  "cells": {
+    "smoke/lifesim/native/qwen3.5-9b-lmstudio": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "runs": 5,
+      "valid_runs": 1,
+      "calls": 30,
+      "ok_calls": 29,
+      "error_calls": 1,
+      "prompt_tokens": 21424,
+      "completion_tokens": 98248,
+      "reasoning_tokens": 92333,
+      "total_tokens": 119672,
+      "elapsed_sec": 5247.4,
+      "usage_missing": 1,
+      "by_role": {
+        "actor": {
+          "calls": 11,
+          "prompt_tokens": 5706,
+          "completion_tokens": 39032,
+          "reasoning_tokens": 36795,
+          "total_tokens": 44738
+        },
+        "judge": {
+          "calls": 7,
+          "prompt_tokens": 6429,
+          "completion_tokens": 15327,
+          "reasoning_tokens": 13363,
+          "total_tokens": 21756
+        },
+        "user": {
+          "calls": 12,
+          "prompt_tokens": 9289,
+          "completion_tokens": 43889,
+          "reasoning_tokens": 42175,
+          "total_tokens": 53178
+        }
+      },
+      "run_ids": [
+        "fix02_lifesim_native",
+        "fix03_lifesim_native",
+        "fix04_lifesim_native",
+        "sampled01_lifesim_native",
+        "schema05_lifesim_native"
+      ]
+    },
+    "smoke/lifesim/native/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 32,
+      "ok_calls": 32,
+      "error_calls": 0,
+      "prompt_tokens": 28392,
+      "completion_tokens": 43465,
+      "reasoning_tokens": 36691,
+      "total_tokens": 71857,
+      "elapsed_sec": 771.3,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 10,
+          "prompt_tokens": 8134,
+          "completion_tokens": 2310,
+          "reasoning_tokens": 0,
+          "total_tokens": 10444
+        },
+        "judge": {
+          "calls": 14,
+          "prompt_tokens": 13362,
+          "completion_tokens": 40771,
+          "reasoning_tokens": 36691,
+          "total_tokens": 54133
+        },
+        "user": {
+          "calls": 8,
+          "prompt_tokens": 6896,
+          "completion_tokens": 384,
+          "reasoning_tokens": 0,
+          "total_tokens": 7280
+        }
+      },
+      "run_ids": [
+        "ops01_lifesim_native"
+      ]
+    },
+    "smoke/lifesim/ours/qwen3.5-9b-lmstudio": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "ours",
+      "model": "qwen3.5-9b-lmstudio",
+      "runs": 2,
+      "valid_runs": 0,
+      "calls": 2,
+      "ok_calls": 1,
+      "error_calls": 1,
+      "prompt_tokens": 811,
+      "completion_tokens": 16384,
+      "reasoning_tokens": 15689,
+      "total_tokens": 17195,
+      "elapsed_sec": 1996.1,
+      "usage_missing": 1,
+      "by_role": {
+        "user": {
+          "calls": 2,
+          "prompt_tokens": 811,
+          "completion_tokens": 16384,
+          "reasoning_tokens": 15689,
+          "total_tokens": 17195
+        }
+      },
+      "run_ids": [
+        "ours01_lifesim_ours",
+        "ours02_lifesim_ours"
+      ]
+    },
+    "smoke/lifesim/ours/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "ours",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 54,
+      "ok_calls": 54,
+      "error_calls": 0,
+      "prompt_tokens": 44940,
+      "completion_tokens": 51000,
+      "reasoning_tokens": 36843,
+      "total_tokens": 95940,
+      "elapsed_sec": 1594.9,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 32,
+          "prompt_tokens": 23318,
+          "completion_tokens": 9453,
+          "reasoning_tokens": 0,
+          "total_tokens": 32771
+        },
+        "judge": {
+          "calls": 14,
+          "prompt_tokens": 14187,
+          "completion_tokens": 40966,
+          "reasoning_tokens": 36843,
+          "total_tokens": 55153
+        },
+        "user": {
+          "calls": 8,
+          "prompt_tokens": 7435,
+          "completion_tokens": 581,
+          "reasoning_tokens": 0,
+          "total_tokens": 8016
+        }
+      },
+      "run_ids": [
+        "ops04_lifesim_ours"
+      ]
+    },
+    "smoke/lifesim/revoir/qwen3.5-9b-lmstudio": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 46,
+      "ok_calls": 46,
+      "error_calls": 0,
+      "prompt_tokens": 29554,
+      "completion_tokens": 106424,
+      "reasoning_tokens": 100040,
+      "total_tokens": 135978,
+      "elapsed_sec": 6346.5,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 42,
+          "prompt_tokens": 26104,
+          "completion_tokens": 91898,
+          "reasoning_tokens": 86069,
+          "total_tokens": 118002
+        },
+        "user": {
+          "calls": 4,
+          "prompt_tokens": 3450,
+          "completion_tokens": 14526,
+          "reasoning_tokens": 13971,
+          "total_tokens": 17976
+        }
+      },
+      "run_ids": [
+        "sampled01_lifesim_revoir"
+      ]
+    },
+    "smoke/lifesim/revoir/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 178,
+      "ok_calls": 178,
+      "error_calls": 0,
+      "prompt_tokens": 139006,
+      "completion_tokens": 54126,
+      "reasoning_tokens": 36978,
+      "total_tokens": 193132,
+      "elapsed_sec": 2244.4,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 155,
+          "prompt_tokens": 116535,
+          "completion_tokens": 12601,
+          "reasoning_tokens": 0,
+          "total_tokens": 129136
+        },
+        "judge": {
+          "calls": 14,
+          "prompt_tokens": 14348,
+          "completion_tokens": 41062,
+          "reasoning_tokens": 36978,
+          "total_tokens": 55410
+        },
+        "user": {
+          "calls": 9,
+          "prompt_tokens": 8123,
+          "completion_tokens": 463,
+          "reasoning_tokens": 0,
+          "total_tokens": 8586
+        }
+      },
+      "run_ids": [
+        "ops02_lifesim_revoir",
+        "ops03_lifesim_revoir"
+      ]
+    },
+    "smoke/lifesim/stateforge/qwen3.5-9b-lmstudio": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "runs": 3,
+      "valid_runs": 1,
+      "calls": 22,
+      "ok_calls": 21,
+      "error_calls": 1,
+      "prompt_tokens": 14216,
+      "completion_tokens": 57748,
+      "reasoning_tokens": 53636,
+      "total_tokens": 71964,
+      "elapsed_sec": 2241.9,
+      "usage_missing": 1,
+      "by_role": {
+        "actor": {
+          "calls": 9,
+          "prompt_tokens": 3995,
+          "completion_tokens": 25816,
+          "reasoning_tokens": 24019,
+          "total_tokens": 29811
+        },
+        "judge": {
+          "calls": 7,
+          "prompt_tokens": 6017,
+          "completion_tokens": 16774,
+          "reasoning_tokens": 15008,
+          "total_tokens": 22791
+        },
+        "user": {
+          "calls": 6,
+          "prompt_tokens": 4204,
+          "completion_tokens": 15158,
+          "reasoning_tokens": 14609,
+          "total_tokens": 19362
+        }
+      },
+      "run_ids": [
+        "fix02_lifesim_stateforge",
+        "sampled01_lifesim_stateforge",
+        "schema05_lifesim_stateforge"
+      ]
+    },
+    "smoke/lifesim/stateforge/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 44,
+      "ok_calls": 44,
+      "error_calls": 0,
+      "prompt_tokens": 30840,
+      "completion_tokens": 41225,
+      "reasoning_tokens": 33293,
+      "total_tokens": 72065,
+      "elapsed_sec": 856.6,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 22,
+          "prompt_tokens": 11752,
+          "completion_tokens": 3957,
+          "reasoning_tokens": 0,
+          "total_tokens": 15709
+        },
+        "judge": {
+          "calls": 14,
+          "prompt_tokens": 12446,
+          "completion_tokens": 36980,
+          "reasoning_tokens": 33293,
+          "total_tokens": 49426
+        },
+        "user": {
+          "calls": 8,
+          "prompt_tokens": 6642,
+          "completion_tokens": 288,
+          "reasoning_tokens": 0,
+          "total_tokens": 6930
+        }
+      },
+      "run_ids": [
+        "ops01_lifesim_stateforge"
+      ]
+    },
+    "smoke/lifesim/stitch_official/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "stitch_official",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 137,
+      "ok_calls": 137,
+      "error_calls": 0,
+      "prompt_tokens": 89606,
+      "completion_tokens": 69296,
+      "reasoning_tokens": 55558,
+      "total_tokens": 158902,
+      "elapsed_sec": 2059.9,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 111,
+          "prompt_tokens": 65769,
+          "completion_tokens": 9064,
+          "reasoning_tokens": 0,
+          "total_tokens": 74833
+        },
+        "judge": {
+          "calls": 14,
+          "prompt_tokens": 13474,
+          "completion_tokens": 59762,
+          "reasoning_tokens": 55558,
+          "total_tokens": 73236
+        },
+        "user": {
+          "calls": 12,
+          "prompt_tokens": 10363,
+          "completion_tokens": 470,
+          "reasoning_tokens": 0,
+          "total_tokens": 10833
+        }
+      },
+      "run_ids": [
+        "ops05_lifesim_stitch_official",
+        "ops07_lifesim_stitch_official"
+      ]
+    },
+    "smoke/lifesim/voi/qwen3.5-9b-lmstudio": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio",
+      "runs": 2,
+      "valid_runs": 0,
+      "calls": 28,
+      "ok_calls": 28,
+      "error_calls": 0,
+      "prompt_tokens": 13736,
+      "completion_tokens": 62117,
+      "reasoning_tokens": 58697,
+      "total_tokens": 75853,
+      "elapsed_sec": 4171.0,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 23,
+          "prompt_tokens": 9529,
+          "completion_tokens": 45303,
+          "reasoning_tokens": 42568,
+          "total_tokens": 54832
+        },
+        "user": {
+          "calls": 5,
+          "prompt_tokens": 4207,
+          "completion_tokens": 16814,
+          "reasoning_tokens": 16129,
+          "total_tokens": 21021
+        }
+      },
+      "run_ids": [
+        "candidate02_lifesim_voi",
+        "sampled01_lifesim_voi"
+      ]
+    },
+    "smoke/lifesim/voi/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 93,
+      "ok_calls": 93,
+      "error_calls": 0,
+      "prompt_tokens": 66915,
+      "completion_tokens": 50679,
+      "reasoning_tokens": 39350,
+      "total_tokens": 117594,
+      "elapsed_sec": 1521.1,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 70,
+          "prompt_tokens": 44032,
+          "completion_tokens": 6607,
+          "reasoning_tokens": 0,
+          "total_tokens": 50639
+        },
+        "judge": {
+          "calls": 14,
+          "prompt_tokens": 14782,
+          "completion_tokens": 43523,
+          "reasoning_tokens": 39350,
+          "total_tokens": 58305
+        },
+        "user": {
+          "calls": 9,
+          "prompt_tokens": 8101,
+          "completion_tokens": 549,
+          "reasoning_tokens": 0,
+          "total_tokens": 8650
+        }
+      },
+      "run_ids": [
+        "ops02_lifesim_voi",
+        "ops03_lifesim_voi"
+      ]
+    },
+    "smoke/vita/native/qwen3.5-9b-lmstudio": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio",
+      "runs": 3,
+      "valid_runs": 1,
+      "calls": 220,
+      "ok_calls": 218,
+      "error_calls": 2,
+      "prompt_tokens": 2701083,
+      "completion_tokens": 277021,
+      "reasoning_tokens": 211230,
+      "total_tokens": 2978104,
+      "elapsed_sec": 9391.6,
+      "usage_missing": 2,
+      "by_role": {
+        "actor": {
+          "calls": 153,
+          "prompt_tokens": 2414873,
+          "completion_tokens": 95903,
+          "reasoning_tokens": 59484,
+          "total_tokens": 2510776
+        },
+        "judge": {
+          "calls": 30,
+          "prompt_tokens": 253685,
+          "completion_tokens": 132711,
+          "reasoning_tokens": 105386,
+          "total_tokens": 386396
+        },
+        "user": {
+          "calls": 37,
+          "prompt_tokens": 32525,
+          "completion_tokens": 48407,
+          "reasoning_tokens": 46360,
+          "total_tokens": 80932
+        }
+      },
+      "run_ids": [
+        "fix02_vita_native",
+        "judge02_vita_native",
+        "sampled01_vita_native"
+      ]
+    },
+    "smoke/vita/native/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "native",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 124,
+      "ok_calls": 124,
+      "error_calls": 0,
+      "prompt_tokens": 1394103,
+      "completion_tokens": 106876,
+      "reasoning_tokens": 44728,
+      "total_tokens": 1500979,
+      "elapsed_sec": 5220.9,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 80,
+          "prompt_tokens": 1216475,
+          "completion_tokens": 41008,
+          "reasoning_tokens": 0,
+          "total_tokens": 1257483
+        },
+        "judge": {
+          "calls": 21,
+          "prompt_tokens": 158890,
+          "completion_tokens": 65662,
+          "reasoning_tokens": 44728,
+          "total_tokens": 224552
+        },
+        "user": {
+          "calls": 23,
+          "prompt_tokens": 18738,
+          "completion_tokens": 206,
+          "reasoning_tokens": 0,
+          "total_tokens": 18944
+        }
+      },
+      "run_ids": [
+        "ops01_vita_native"
+      ]
+    },
+    "smoke/vita/ours/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "ours",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 240,
+      "ok_calls": 240,
+      "error_calls": 0,
+      "prompt_tokens": 3940611,
+      "completion_tokens": 52017,
+      "reasoning_tokens": 9122,
+      "total_tokens": 3992628,
+      "elapsed_sec": 9870.7,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 229,
+          "prompt_tokens": 3897744,
+          "completion_tokens": 38665,
+          "reasoning_tokens": 0,
+          "total_tokens": 3936409
+        },
+        "judge": {
+          "calls": 5,
+          "prompt_tokens": 38036,
+          "completion_tokens": 13283,
+          "reasoning_tokens": 9122,
+          "total_tokens": 51319
+        },
+        "user": {
+          "calls": 6,
+          "prompt_tokens": 4831,
+          "completion_tokens": 69,
+          "reasoning_tokens": 0,
+          "total_tokens": 4900
+        }
+      },
+      "run_ids": [
+        "ops18_vita_ours"
+      ]
+    },
+    "smoke/vita/revoir/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 4,
+      "valid_runs": 0,
+      "calls": 728,
+      "ok_calls": 717,
+      "error_calls": 11,
+      "prompt_tokens": 8073543,
+      "completion_tokens": 102376,
+      "reasoning_tokens": 20344,
+      "total_tokens": 8175919,
+      "elapsed_sec": 25962.6,
+      "usage_missing": 11,
+      "by_role": {
+        "actor": {
+          "calls": 712,
+          "prompt_tokens": 8047705,
+          "completion_tokens": 77627,
+          "reasoning_tokens": 0,
+          "total_tokens": 8125332
+        },
+        "judge": {
+          "calls": 5,
+          "prompt_tokens": 17570,
+          "completion_tokens": 24619,
+          "reasoning_tokens": 20344,
+          "total_tokens": 42189
+        },
+        "user": {
+          "calls": 11,
+          "prompt_tokens": 8268,
+          "completion_tokens": 130,
+          "reasoning_tokens": 0,
+          "total_tokens": 8398
+        }
+      },
+      "run_ids": [
+        "ops08_vita_revoir",
+        "ops12_vita_revoir",
+        "ops16_vita_revoir",
+        "ops19_vita_revoir"
+      ]
+    },
+    "smoke/vita/stateforge/qwen3.5-9b-lmstudio": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio",
+      "runs": 4,
+      "valid_runs": 0,
+      "calls": 63,
+      "ok_calls": 60,
+      "error_calls": 3,
+      "prompt_tokens": 604009,
+      "completion_tokens": 117398,
+      "reasoning_tokens": 99543,
+      "total_tokens": 721407,
+      "elapsed_sec": 7878.9,
+      "usage_missing": 3,
+      "by_role": {
+        "actor": {
+          "calls": 60,
+          "prompt_tokens": 601468,
+          "completion_tokens": 116005,
+          "reasoning_tokens": 98253,
+          "total_tokens": 717473
+        },
+        "user": {
+          "calls": 3,
+          "prompt_tokens": 2541,
+          "completion_tokens": 1393,
+          "reasoning_tokens": 1290,
+          "total_tokens": 3934
+        }
+      },
+      "run_ids": [
+        "parallel01_vita_stateforge",
+        "role02_vita_stateforge",
+        "sampled01_vita_stateforge",
+        "schema01_vita_stateforge"
+      ]
+    },
+    "smoke/vita/stateforge/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 3,
+      "valid_runs": 1,
+      "calls": 657,
+      "ok_calls": 647,
+      "error_calls": 10,
+      "prompt_tokens": 6380272,
+      "completion_tokens": 223766,
+      "reasoning_tokens": 72370,
+      "total_tokens": 6604038,
+      "elapsed_sec": 21048.3,
+      "usage_missing": 10,
+      "by_role": {
+        "actor": {
+          "calls": 570,
+          "prompt_tokens": 6068082,
+          "completion_tokens": 123414,
+          "reasoning_tokens": 0,
+          "total_tokens": 6191496
+        },
+        "judge": {
+          "calls": 32,
+          "prompt_tokens": 272740,
+          "completion_tokens": 99831,
+          "reasoning_tokens": 72370,
+          "total_tokens": 372571
+        },
+        "user": {
+          "calls": 55,
+          "prompt_tokens": 39450,
+          "completion_tokens": 521,
+          "reasoning_tokens": 0,
+          "total_tokens": 39971
+        }
+      },
+      "run_ids": [
+        "ops01_vita_stateforge",
+        "ops10_vita_stateforge",
+        "ops14_vita_stateforge"
+      ]
+    },
+    "smoke/vita/stitch_official/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "stitch_official",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 3,
+      "valid_runs": 0,
+      "calls": 643,
+      "ok_calls": 633,
+      "error_calls": 10,
+      "prompt_tokens": 1142088,
+      "completion_tokens": 95775,
+      "reasoning_tokens": 3486,
+      "total_tokens": 1237863,
+      "elapsed_sec": 24524.1,
+      "usage_missing": 10,
+      "by_role": {
+        "actor": {
+          "calls": 629,
+          "prompt_tokens": 1107922,
+          "completion_tokens": 87771,
+          "reasoning_tokens": 0,
+          "total_tokens": 1195693
+        },
+        "judge": {
+          "calls": 5,
+          "prompt_tokens": 28192,
+          "completion_tokens": 7881,
+          "reasoning_tokens": 3486,
+          "total_tokens": 36073
+        },
+        "user": {
+          "calls": 9,
+          "prompt_tokens": 5974,
+          "completion_tokens": 123,
+          "reasoning_tokens": 0,
+          "total_tokens": 6097
+        }
+      },
+      "run_ids": [
+        "ops09_vita_stitch_official",
+        "ops13_vita_stitch_official",
+        "ops17_vita_stitch_official"
+      ]
+    },
+    "smoke/vita/voi/qwen3.5-9b-lmstudio": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio",
+      "runs": 2,
+      "valid_runs": 0,
+      "calls": 25,
+      "ok_calls": 23,
+      "error_calls": 2,
+      "prompt_tokens": 181492,
+      "completion_tokens": 58539,
+      "reasoning_tokens": 54494,
+      "total_tokens": 240031,
+      "elapsed_sec": 4330.3,
+      "usage_missing": 2,
+      "by_role": {
+        "actor": {
+          "calls": 25,
+          "prompt_tokens": 181492,
+          "completion_tokens": 58539,
+          "reasoning_tokens": 54494,
+          "total_tokens": 240031
+        }
+      },
+      "run_ids": [
+        "sampled01_vita_voi",
+        "voi01_vita_voi"
+      ]
+    },
+    "smoke/vita/voi/qwen3.5-9b-lmstudio-nothinking": {
+      "experiment": "smoke",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "qwen3.5-9b-lmstudio-nothinking",
+      "runs": 3,
+      "valid_runs": 1,
+      "calls": 532,
+      "ok_calls": 522,
+      "error_calls": 10,
+      "prompt_tokens": 7166275,
+      "completion_tokens": 149759,
+      "reasoning_tokens": 43231,
+      "total_tokens": 7316034,
+      "elapsed_sec": 21916.8,
+      "usage_missing": 10,
+      "by_role": {
+        "actor": {
+          "calls": 480,
+          "prompt_tokens": 6976258,
+          "completion_tokens": 89126,
+          "reasoning_tokens": 0,
+          "total_tokens": 7065384
+        },
+        "judge": {
+          "calls": 21,
+          "prompt_tokens": 163745,
+          "completion_tokens": 60306,
+          "reasoning_tokens": 43231,
+          "total_tokens": 224051
+        },
+        "user": {
+          "calls": 31,
+          "prompt_tokens": 26272,
+          "completion_tokens": 327,
+          "reasoning_tokens": 0,
+          "total_tokens": 26599
+        }
+      },
+      "run_ids": [
+        "ops06_vita_voi",
+        "ops11_vita_voi",
+        "ops15_vita_voi"
+      ]
+    }
+  },
+  "measured_units": {
+    "lifesim/native/sampled01_lifesim_native": {
+      "calls": 16,
+      "units": 1,
+      "unit_kind": "1 evaluated event(s)",
+      "calls_per_unit": 16.0,
+      "prompt_tokens": 13248,
+      "completion_tokens": 44542,
+      "reasoning_tokens": 40895,
+      "total_tokens": 57790,
+      "tokens_per_unit": 57790.0,
+      "elapsed_sec": 1618.2,
+      "by_role": {
+        "actor": {
+          "calls": 5,
+          "prompt": 670.6,
+          "completion": 3110.4,
+          "total": 3781.0
+        },
+        "judge": {
+          "calls": 7,
+          "prompt": 918.4,
+          "completion": 2189.6,
+          "total": 3108.0
+        },
+        "user": {
+          "calls": 4,
+          "prompt": 866.5,
+          "completion": 3415.8,
+          "total": 4282.2
+        }
+      }
+    },
+    "lifesim/native/ops01_lifesim_native": {
+      "calls": 32,
+      "units": 2,
+      "unit_kind": "2 evaluated event(s)",
+      "calls_per_unit": 16.0,
+      "prompt_tokens": 28392,
+      "completion_tokens": 43465,
+      "reasoning_tokens": 36691,
+      "total_tokens": 71857,
+      "tokens_per_unit": 35928.5,
+      "elapsed_sec": 771.3,
+      "by_role": {
+        "actor": {
+          "calls": 10,
+          "prompt": 813.4,
+          "completion": 231.0,
+          "total": 1044.4
+        },
+        "judge": {
+          "calls": 14,
+          "prompt": 954.4,
+          "completion": 2912.2,
+          "total": 3866.6
+        },
+        "user": {
+          "calls": 8,
+          "prompt": 862.0,
+          "completion": 48.0,
+          "total": 910.0
+        }
+      }
+    },
+    "lifesim/ours/ops04_lifesim_ours": {
+      "calls": 54,
+      "units": 2,
+      "unit_kind": "2 evaluated event(s)",
+      "calls_per_unit": 27.0,
+      "prompt_tokens": 44940,
+      "completion_tokens": 51000,
+      "reasoning_tokens": 36843,
+      "total_tokens": 95940,
+      "tokens_per_unit": 47970.0,
+      "elapsed_sec": 1594.9,
+      "by_role": {
+        "actor": {
+          "calls": 32,
+          "prompt": 728.7,
+          "completion": 295.4,
+          "total": 1024.1
+        },
+        "judge": {
+          "calls": 14,
+          "prompt": 1013.4,
+          "completion": 2926.1,
+          "total": 3939.5
+        },
+        "user": {
+          "calls": 8,
+          "prompt": 929.4,
+          "completion": 72.6,
+          "total": 1002.0
+        }
+      }
+    },
+    "lifesim/revoir/ops03_lifesim_revoir": {
+      "calls": 166,
+      "units": 2,
+      "unit_kind": "2 evaluated event(s)",
+      "calls_per_unit": 83.0,
+      "prompt_tokens": 132691,
+      "completion_tokens": 53472,
+      "reasoning_tokens": 36978,
+      "total_tokens": 186163,
+      "tokens_per_unit": 93081.5,
+      "elapsed_sec": 2131.7,
+      "by_role": {
+        "actor": {
+          "calls": 144,
+          "prompt": 771.1,
+          "completion": 83.3,
+          "total": 854.4
+        },
+        "judge": {
+          "calls": 14,
+          "prompt": 1024.9,
+          "completion": 2933.0,
+          "total": 3957.9
+        },
+        "user": {
+          "calls": 8,
+          "prompt": 913.8,
+          "completion": 51.8,
+          "total": 965.5
+        }
+      }
+    },
+    "lifesim/stateforge/sampled01_lifesim_stateforge": {
+      "calls": 20,
+      "units": 1,
+      "unit_kind": "1 evaluated event(s)",
+      "calls_per_unit": 20.0,
+      "prompt_tokens": 13405,
+      "completion_tokens": 53652,
+      "reasoning_tokens": 49634,
+      "total_tokens": 67057,
+      "tokens_per_unit": 67057.0,
+      "elapsed_sec": 1920.9,
+      "by_role": {
+        "actor": {
+          "calls": 9,
+          "prompt": 443.9,
+          "completion": 2868.4,
+          "total": 3312.3
+        },
+        "judge": {
+          "calls": 7,
+          "prompt": 859.6,
+          "completion": 2396.3,
+          "total": 3255.9
+        },
+        "user": {
+          "calls": 4,
+          "prompt": 848.2,
+          "completion": 2765.5,
+          "total": 3613.8
+        }
+      }
+    },
+    "lifesim/stateforge/ops01_lifesim_stateforge": {
+      "calls": 44,
+      "units": 2,
+      "unit_kind": "2 evaluated event(s)",
+      "calls_per_unit": 22.0,
+      "prompt_tokens": 30840,
+      "completion_tokens": 41225,
+      "reasoning_tokens": 33293,
+      "total_tokens": 72065,
+      "tokens_per_unit": 36032.5,
+      "elapsed_sec": 856.6,
+      "by_role": {
+        "actor": {
+          "calls": 22,
+          "prompt": 534.2,
+          "completion": 179.9,
+          "total": 714.0
+        },
+        "judge": {
+          "calls": 14,
+          "prompt": 889.0,
+          "completion": 2641.4,
+          "total": 3530.4
+        },
+        "user": {
+          "calls": 8,
+          "prompt": 830.2,
+          "completion": 36.0,
+          "total": 866.2
+        }
+      }
+    },
+    "lifesim/stitch_official/ops07_lifesim_stitch_official": {
+      "calls": 96,
+      "units": 2,
+      "unit_kind": "2 evaluated event(s)",
+      "calls_per_unit": 48.0,
+      "prompt_tokens": 65013,
+      "completion_tokens": 67087,
+      "reasoning_tokens": 55558,
+      "total_tokens": 132100,
+      "tokens_per_unit": 66050.0,
+      "elapsed_sec": 1856.2,
+      "by_role": {
+        "actor": {
+          "calls": 74,
+          "prompt": 600.5,
+          "completion": 93.9,
+          "total": 694.5
+        },
+        "judge": {
+          "calls": 14,
+          "prompt": 962.4,
+          "completion": 4268.7,
+          "total": 5231.1
+        },
+        "user": {
+          "calls": 8,
+          "prompt": 887.4,
+          "completion": 46.8,
+          "total": 934.1
+        }
+      }
+    },
+    "lifesim/voi/ops03_lifesim_voi": {
+      "calls": 88,
+      "units": 2,
+      "unit_kind": "2 evaluated event(s)",
+      "calls_per_unit": 44.0,
+      "prompt_tokens": 64487,
+      "completion_tokens": 50359,
+      "reasoning_tokens": 39350,
+      "total_tokens": 114846,
+      "tokens_per_unit": 57423.0,
+      "elapsed_sec": 1452.6,
+      "by_role": {
+        "actor": {
+          "calls": 66,
+          "prompt": 642.7,
+          "completion": 95.9,
+          "total": 738.5
+        },
+        "judge": {
+          "calls": 14,
+          "prompt": 1055.9,
+          "completion": 3108.8,
+          "total": 4164.6
+        },
+        "user": {
+          "calls": 8,
+          "prompt": 911.0,
+          "completion": 63.6,
+          "total": 974.6
+        }
+      }
+    },
+    "vita/native/sampled01_vita_native": {
+      "calls": 142,
+      "units": 10,
+      "unit_kind": "10 subtask(s) per user case",
+      "calls_per_unit": 14.2,
+      "prompt_tokens": 1673360,
+      "completion_tokens": 141861,
+      "reasoning_tokens": 100880,
+      "total_tokens": 1815221,
+      "tokens_per_unit": 181522.1,
+      "elapsed_sec": 5236.7,
+      "by_role": {
+        "actor": {
+          "calls": 100,
+          "prompt": 15208.1,
+          "completion": 617.8,
+          "total": 15825.9
+        },
+        "judge": {
+          "calls": 18,
+          "prompt": 7403.1,
+          "completion": 2372.7,
+          "total": 9775.8
+        },
+        "user": {
+          "calls": 24,
+          "prompt": 804.0,
+          "completion": 1557.3,
+          "total": 2361.3
+        }
+      }
+    },
+    "vita/native/ops01_vita_native": {
+      "calls": 124,
+      "units": 10,
+      "unit_kind": "10 subtask(s) per user case",
+      "calls_per_unit": 12.4,
+      "prompt_tokens": 1394103,
+      "completion_tokens": 106876,
+      "reasoning_tokens": 44728,
+      "total_tokens": 1500979,
+      "tokens_per_unit": 150097.9,
+      "elapsed_sec": 5220.9,
+      "by_role": {
+        "actor": {
+          "calls": 80,
+          "prompt": 15205.9,
+          "completion": 512.6,
+          "total": 15718.5
+        },
+        "judge": {
+          "calls": 21,
+          "prompt": 7566.2,
+          "completion": 3126.8,
+          "total": 10693.0
+        },
+        "user": {
+          "calls": 23,
+          "prompt": 814.7,
+          "completion": 9.0,
+          "total": 823.7
+        }
+      }
+    },
+    "vita/stateforge/ops14_vita_stateforge": {
+      "calls": 250,
+      "units": 10,
+      "unit_kind": "10 subtask(s) per user case",
+      "calls_per_unit": 25.0,
+      "prompt_tokens": 2462274,
+      "completion_tokens": 102171,
+      "reasoning_tokens": 39664,
+      "total_tokens": 2564445,
+      "tokens_per_unit": 256444.5,
+      "elapsed_sec": 11277.4,
+      "by_role": {
+        "actor": {
+          "calls": 212,
+          "prompt": 10909.6,
+          "completion": 234.3,
+          "total": 11143.8
+        },
+        "judge": {
+          "calls": 15,
+          "prompt": 8906.1,
+          "completion": 3487.6,
+          "total": 12393.7
+        },
+        "user": {
+          "calls": 23,
+          "prompt": 689.3,
+          "completion": 8.3,
+          "total": 697.7
+        }
+      }
+    },
+    "vita/voi/ops15_vita_voi": {
+      "calls": 386,
+      "units": 10,
+      "unit_kind": "10 subtask(s) per user case",
+      "calls_per_unit": 38.6,
+      "prompt_tokens": 6210350,
+      "completion_tokens": 115465,
+      "reasoning_tokens": 43001,
+      "total_tokens": 6325815,
+      "tokens_per_unit": 632581.5,
+      "elapsed_sec": 16766.8,
+      "by_role": {
+        "actor": {
+          "calls": 339,
+          "prompt": 17771.5,
+          "completion": 164.5,
+          "total": 17936.0
+        },
+        "judge": {
+          "calls": 20,
+          "prompt": 8088.8,
+          "completion": 2970.4,
+          "total": 11059.1
+        },
+        "user": {
+          "calls": 27,
+          "prompt": 890.4,
+          "completion": 10.9,
+          "total": 901.3
+        }
+      }
+    }
+  },
+  "forecast_note": "Forecast tables live in --forecast-out and AGENT/min_stat.md."
+}

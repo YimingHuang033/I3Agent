@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory=$true)][ValidateSet('pi','vita','mempa','lifesim')][string]$Benchmark,
     [string[]]$Methods = @('native','stateforge','voi','revoir','ours','stitch_official'),
     [string]$Prefix = (Get-Date -Format 'yyyyMMdd_HHmmss'),
-    [string]$ModelProfile = 'slai-pc'
+    [string]$ModelProfile = 'slai-pc',
+    [ValidateSet('smoke','smoke2')][string]$Experiment = 'smoke'
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
@@ -12,7 +13,7 @@ if (-not $env:JUDGE_API_KEY) {
     $env:JUDGE_API_KEY = [Net.NetworkCredential]::new('', $secure).Password
 }
 $python = ".venvs/$Benchmark/Scripts/python.exe"
-$logDir = "results/smoke/dispatch/$Prefix/$Benchmark"
+$logDir = "results/$Experiment/dispatch/$Prefix/$Benchmark"
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 $failed = 0
 foreach ($method in $Methods) {
@@ -21,7 +22,7 @@ foreach ($method in $Methods) {
     $err = Join-Path $logDir "$method.err"
     $controller = if ($method -eq 'stitch_official') { '.venvs/lifesim/Scripts/python.exe' } else { $python }
     $proc = Start-Process -Wait -PassThru -FilePath $controller -WorkingDirectory (Get-Location).Path -ArgumentList @(
-        'scripts/run_one.py','--experiment','smoke','--benchmark',$Benchmark,
+        'scripts/run_one.py','--experiment',$Experiment,'--benchmark',$Benchmark,
         '--method',$method,'--model',$ModelProfile,'--run-id',$runId,'--execute'
     ) -RedirectStandardOutput $out -RedirectStandardError $err
     [PSCustomObject]@{run_id=$runId;exit_code=$proc.ExitCode;ended=(Get-Date).ToString('o')} |

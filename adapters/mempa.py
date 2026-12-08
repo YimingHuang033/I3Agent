@@ -29,6 +29,33 @@ from .base import (
 )
 
 
+TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml", ".json", ".txt", ".jsonl", ".toml", ".cfg", ".ini"}
+
+
+def _normalize_text_encodings(native: Path) -> None:
+    """Re-encode legacy GBK fixtures in the disposable native copy to UTF-8."""
+    converted = 0
+    for path in native.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        raw = path.read_bytes()
+        try:
+            raw.decode("utf-8")
+            continue
+        except UnicodeDecodeError:
+            pass
+        for encoding in ("gbk", "gb18030"):
+            try:
+                text = raw.decode(encoding)
+            except UnicodeDecodeError:
+                continue
+            path.write_text(text, encoding="utf-8")
+            converted += 1
+            break
+    if converted:
+        print(f"normalized {converted} legacy text file(s) to UTF-8 under {native}")
+
+
 def _prepare(config: WorkerConfig) -> Path:
     source = config.native_root
     native = config.out_dir / "native" / "mempabench"
@@ -39,6 +66,10 @@ def _prepare(config: WorkerConfig) -> Path:
         native,
         ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", "workspace", "memory_raw_repos"),
     )
+    _normalize_text_encodings(native)
+    for junk in list(native.rglob("._*")) + list(native.rglob(".DS_Store")):
+        if junk.is_file():
+            junk.unlink()
     # Optional lazy imports: do not force mem0/memos when file memory is used.
     registry = native / "memory/registry.py"
     if registry.exists():
@@ -63,7 +94,12 @@ def _prepare(config: WorkerConfig) -> Path:
 
 def _rewrite_urls(native: Path, gateway_url: str) -> None:
     for path in native.rglob("*.py"):
-        text = path.read_text(encoding="utf-8")
+        raw = path.read_bytes()
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            # Some upstream fixtures are GBK; leave them byte-for-byte intact.
+            continue
         updated = text.replace("https://openrouter.ai/api/v1", gateway_url)
         updated = re.sub(r"http://127\.0\.0\.1:\d+/v1", gateway_url, updated)
         if updated != text:
@@ -189,6 +225,9 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
         )
         os.chdir(native)
         sys.path.insert(0, str(native))
+        shim = Path(__file__).resolve().parents[1] / "vendor" / "win_shims"
+        if os.name == "nt" and shim.exists():
+            sys.path.insert(0, str(shim))
         env = dict(os.environ)
         env.update(
             {
@@ -201,7 +240,7 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
                 "MEMPA_JUDGE_MODEL": str((config.settings.get("live_judge") or config.settings["judge"])["model"]),
                 "MEMPA_JUDGE_RETRIES": "0",
                 "MEMPA_JUDGE_POOL_ROUNDS": "1",
-                "PYTHONPATH": str(native) + os.pathsep + str(Path(__file__).resolve().parents[1]),
+                "PYTHONPATH": str(native) + os.pathsep + str(shim) + os.pathsep + str(Path(__file__).resolve().parents[1]),
             }
         )
         os.environ.update(env)

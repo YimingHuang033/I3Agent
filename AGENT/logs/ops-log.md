@@ -6,7 +6,7 @@
 - status before/after: not_started -> not_started
 - signal: repository initialized at `I3Agent/I3Agent`; worktree `DPSK` created at `I3Agent/DPSK`
 - action: wrote design.md, README.md, controller/worker scaffold, config, docs and agent_ops plan
-- evidence: `DPSK/design.md`, `DPSK/README.md`, `DPSK/agent_ops/ops_plan.md`
+- evidence: `DPSK/design.md`, `DPSK/README.md`, `DPSK/AGENT/ops_plan.md`
 - next: provision Python worker envs, Docker image, model credentials, embedding and STITCH vendor; run `python scripts/check_env.py`
 
 ## 2026-12-06 23:20 CST — No benchmark executed
@@ -82,7 +82,7 @@
 
 - Confirmed all four running cells now have successful real-model responses. Current gateway call counts are LifeSim REVOIR 22, Vita StateForge 10, repaired LifeSim VoI 1, Vita VoI 2; no recorded HTTP errors in these attempts. They remain running, not accepted results.
 - Official STITCH Python imported all six pipeline modules, and all five original config JSON files parsed. The local Qwen3-Embedding-0.6B model encoded one string offline on CPU into 1024 finite dimensions, norm 1.0000000922, in 9.797 seconds. Evidence is `results/smoke/preflight/stitch_embedding.json`, copied locally. This checks runtime dependencies, not the full STITCH benchmark integration.
-- Updated `agent_ops/runbook.md` with Windows paths, four-cell dispatch, native verification gates and new-attempt retry rules. Pi/MemPA remain pending the user-deferred Windows reboot.
+- Updated `AGENT/runbook.md` with Windows paths, four-cell dispatch, native verification gates and new-attempt retry rules. Pi/MemPA remain pending the user-deferred Windows reboot.
 
 ## 2026-12-07 22:14 CST — Folded-state relationship contract repaired
 
@@ -127,3 +127,12 @@
 - Therefore only Vita native currently satisfies the original complete E0 selection: 23 of 24 cells remain, plus one native MemPA full scoring run. AGENTS/AGENT_TEST.md lists all IDs, blocked environments, engineering gaps, monitoring, budgets and verification requirements. The opt-in no-thinking profile was not activated.
 - Local suite passed 31 tests after preparing the handoff. Selected Pi tasks and their dependencies and the two-event LifeSim source selection were checked against the original resources.
 - Deployment verified at 23:32: SLAI-PC independently cloned `Projects/I3Agent-Operator` from Git, branch `slai-pc/smoke`; stored Git auth successfully fetched again. Working tree clean, all six resource directories and local encrypted Judge credential present. All 19 old tasks disabled, zero queued/running tasks and zero smoke Python processes. Qwen remained loaded at context 65536. Both new PowerShell handoff scripts and the dispatcher passed the Windows AST parser; no smoke was restarted.
+
+## 2026-12-08 smoke2 review and repository organization
+
+- Scope: read existing SLAI-PC artifacts only; no tests, experiments, API calls, model reloads or scheduler starts.
+- Preserved operator commit 34a972e and its pending MemPA/JSON/VoI/Vita budget changes, plus min_stat and raw summaries. Imported changes remain untested at the user's request.
+- Current evidence: LifeSim 6 complete two-event methods, Vita 4 complete ten-subtask methods; 10/24 original E0 cells. Pi/MemPA remain unverified. Status entries named running are not live-process proof.
+- New plan: AGENT/smoke-test2.md; four-hour SLAI-PC window prioritizes Pi/MemPA native+ours, reuses historical passes, and lists long/remaining cells as four-GPU candidates. Current execution remains paused.
+- Moved agent_ops contents into AGENT; moved schema into AGENT; consolidated native integration notes into root modify.md without changing benchmark source directories or runtime results. monitor.py stays one directory below repository root.
+- Sync order: local review/edit, commit/push, then remote preserve pending work and fast-forward pull. Remote stash remains as recovery evidence; no jobs started.

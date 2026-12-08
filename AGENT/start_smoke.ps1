@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory=$true)][ValidateSet('pi','vita','mempa','lifesim')][string]$Benchmark,
     [Parameter(Mandatory=$true)][ValidateSet('native','stateforge','voi','revoir','ours','stitch_official')][string]$Method,
     [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Prefix,
-    [ValidateSet('slai-pc','slai-pc-nothinking')][string]$ModelProfile = 'slai-pc'
+    [ValidateSet('slai-pc','slai-pc-nothinking')][string]$ModelProfile = 'slai-pc',
+    [ValidateSet('smoke','smoke2')][string]$Experiment = 'smoke'
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -14,7 +15,7 @@ $active = @(Get-ScheduledTask -TaskName 'I3Agent*' -ErrorAction SilentlyContinue
 if ($active.Count -ge 4) { throw 'Four I3Agent tasks are already running; wait for a free slot.' }
 $name = "I3Agent-Ops-$Prefix-$Benchmark-$Method"
 if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) { throw "Task exists; use a new prefix: $name" }
-$argsLine = "-NoProfile -ExecutionPolicy Bypass -File `"$root/scripts/slai_smoke.ps1`" -Benchmark $Benchmark -Methods $Method -Prefix $Prefix -ModelProfile $ModelProfile"
+$argsLine = "-NoProfile -ExecutionPolicy Bypass -File `"$root/scripts/slai_smoke.ps1`" -Benchmark $Benchmark -Methods $Method -Prefix $Prefix -ModelProfile $ModelProfile -Experiment $Experiment"
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $argsLine -WorkingDirectory $root
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Days 7) -MultipleInstances IgnoreNew

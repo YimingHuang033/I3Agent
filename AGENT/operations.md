@@ -4,7 +4,7 @@ This folder is the operational layer for autonomous I3Agent runs. It is written
 for an agent (or a human operator acting like one) that launches, watches,
 recovers and reports experiment cells without changing the research protocol.
 
-**No benchmark has been executed by this folder yet.** The initialization log is
+Historical initialization text follows; current evidence and execution pause are in smoke-test2.md. The initialization log is
 in [`logs/ops-log.md`](logs/ops-log.md); it records setup only.
 
 ## Contents
@@ -20,7 +20,4 @@ in [`logs/ops-log.md`](logs/ops-log.md); it records setup only.
 
 ## Operating rule
 
-The agent may **observe, retry, resume, re-score and report**. It may not edit
-the research protocol, the benchmark data, the method definitions or the test
-case list. Any protocol change is a human decision recorded in the ops log with
-a reason and a new attempt ID.
+Operations may debug adapters, prompts, configuration and retries after execution resumes, recording commit/config/run IDs. Keep native evaluators and dependency order intact. The authorized reduced scope is defined in smoke-test2.md; it does not replace full E0. Current pause overrides all launch commands here.

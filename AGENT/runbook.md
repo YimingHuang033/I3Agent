@@ -1,5 +1,7 @@
 # Ops runbook
 
+> 历史命令参考；当前暂停运行。最新范围、WSL2 状态、单 slot 预算与四卡分流见 smoke-test2.md。
+
 All commands run from the active repository root. Start with a dry
 run: `run_one.py` defaults to plan-only and writes `manifest.json`,
 `worker_config.json` and `command.json` without starting a benchmark.
@@ -17,7 +19,7 @@ Do not launch a cell with a blocked dependency; write a `blocked` attempt.
 
 ### SLAI-PC (Windows)
 
-- Checkout: `$HOME/Projects/I3Agent-Benchmarks`, branch `slai-pc/smoke`.
+- Checkout: `$HOME/Projects/I3Agent`, branch `slai-pc/smoke`.
 - SSH uses password authentication. Model profile is `slai-pc`: local LM Studio
   Qwen3.5-9B, context 65536 and four concurrent experiment workers; judge remains
   the configured DeepSeek economy endpoint. Do not restart the machine or model.
@@ -37,9 +39,7 @@ Do not launch a cell with a blocked dependency; write a `blocked` attempt.
   `scripts/check_vita_smoke.py`. For older completed workers, run the matching
   verifier with `--attempt <attempt-directory>` using that benchmark's Python.
   Require native coverage and scores to match; retain truncation warnings.
-- Pi-Bench needs Linux Docker; MemPABench needs POSIX `fcntl`. WSL components
-  are installed but Windows requires a reboot, deferred by the user. Keep these
-  cells pending until the native runtimes are available.
+- Pi needs Linux Docker/AppWorld; MemPA needs POSIX execution. WSL2 Ubuntu is now Running, but end-to-end readiness is still unverified; follow smoke-test2.md.
 
 ## 1. Smoke
 

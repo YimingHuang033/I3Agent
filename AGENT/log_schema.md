@@ -2,8 +2,8 @@
 
 Two logs are used:
 
-1. a human-readable daily log: `agent_ops/logs/ops-log.md`;
-2. a machine-readable JSONL log: `agent_ops/logs/runtime/ops.jsonl` (gitignored).
+1. a human-readable daily log: `AGENT/logs/ops-log.md`;
+2. a machine-readable JSONL log: `AGENT/logs/runtime/ops.jsonl` (gitignored).
 
 ## Human entry
 

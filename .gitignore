@@ -19,7 +19,7 @@ vendor/
 # Runtime artifacts (templates and .gitkeep stay tracked)
 results/*
 !results/.gitkeep
-agent_ops/logs/runtime/
+AGENT/logs/runtime/
 *.log
 
 # Worktrees

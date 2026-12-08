@@ -3,7 +3,7 @@
 - **Owner of this plan**: agent operator (DPSK worktree)
 - **Created by**: Claude Code (current session model: DeepSeek-Flash)
 - **Created at**: 2026-12-06 23:20 CST
-- **Scope**: E0–E7 runs in `docs/schema.md` and `design.md`
+- **Scope**: E0–E7 runs in `AGENT/schema.md` and `design.md`
 - **Status**: plan only; no run has been started
 
 ---
@@ -178,7 +178,7 @@ Archive it and start a new attempt.
 | `usage.jsonl` | permanent | cost/audit |
 | `traces/` | permanent for reported cells | may contain user text |
 | `state/` | until report sign-off | RSI/probe audit |
-| `agent_ops/logs/runtime/` | 30 days | monitor snapshots |
+| `AGENT/logs/runtime/` | 30 days | monitor snapshots |
 | Temporary caches (`chroma`, `workspace`) | per attempt | delete only after archiving |
 
 ## 11. Daily report

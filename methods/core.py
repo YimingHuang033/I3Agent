@@ -251,18 +251,32 @@ class Model:
         response_format = {"type": "json_object"}
         if schema is not None:
             response_format = {"type": "json_schema", "json_schema": {"name": "response", "schema": schema}}
-        text = self.chat(
-            [
+        messages = [
+            {
+                "role": "system",
+                "content": instruction
+                + "\nReturn exactly one JSON object and nothing else.",
+            },
+            {"role": "user", "content": json.dumps(value, ensure_ascii=False, default=str)},
+        ]
+        try:
+            text = self.chat(messages, response_format=response_format, **kwargs)
+        except RuntimeError as error:
+            if "truncated" not in str(error):
+                raise
+            # One strict, short retry: some Qwen samples emit prose before the
+            # JSON object and hit the completion cap without a parseable prefix.
+            retry_kwargs = {**kwargs, "temperature": 0.2, "max_tokens": 1024}
+            strict = [
                 {
                     "role": "system",
-                    "content": instruction
-                    + "\nReturn exactly one JSON object and nothing else.",
+                    "content": "Output exactly one JSON object now. No analysis, no markdown, no prose.",
                 },
-                {"role": "user", "content": json.dumps(value, ensure_ascii=False, default=str)},
-            ],
-            response_format=response_format,
-            **kwargs,
-        )
+                *messages,
+            ]
+            text = self.chat(strict, response_format=response_format, **retry_kwargs)
+            if self.journal is not None:
+                self.journal.add("model_json_truncation_retry", role=self.role, stage=self.stage)
         try:
             return json.loads(text)
         except json.JSONDecodeError as error:

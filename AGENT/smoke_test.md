@@ -1,5 +1,7 @@
 # I3Agent：剩余 smoke 任务与接手规范
 
+> 已有新版 [smoke-test2.md](smoke-test2.md)：本文件为完整 E0 历史交接；2026-12-08 当前暂停运行要求及新版调度顺序优先。
+
 > 2026-12-08 用户更正：**禁止在 Mac 本地做实验；运维应在 SLAI-PC 实际运行 Qwen3.5-9B，看真实结果，并可自行 debug、调整和重跑。** 本助手负责维护和同步交接文档，实际运行由 SLAI-PC 运维执行。运维需要基于真实运行数据完成统计估算，生成 `Projects/I3Agent/AGENT/min_stat.md`。
 
 ### 运维执行授权与顺序
@@ -103,7 +105,7 @@ LifeSim 无独立测试目录，检查数据哈希、simulator/eval/metric 导�
 - 备选 `slai-pc-nothinking` 仅增加 actor/user 的 `reasoning_effort=none`，独立 model/result ID；此前仅预备、未切换。按用户最新授权，运维可自行选择并实跑思考/非思考配置，依据真实输出 debug，记录模式与变更，结果分开保存。
 - 已修：RPC 响应解码、Windows Python 路径/UTF-8、角色别名路由、原生完整输出来回日志、LifeSim memory 的字符串 `need_store`、评测前输入哈希、Vita AssistantMessage role、嵌套 action/source ID 类型、VoI 候选 actions 数组约束、fold 依赖字符串 ID、追问的 posterior intent、STITCH 原系统记忆保留。
 - 旧中断进程加载过较旧实现，重新运行要使用交接版代码。STITCH 仅完成依赖导入、离线 1024 维 CPU embedding、5 份实际配置加载器和输入读取预检；完整 pipeline 仍未验。
-- 细节见 `agent_ops/logs/ops-log.md`、`docs/integrations/*.md` 和 `config/upstream.lock.json`。没有跑完的机制/RSI/主实验不能借 smoke 的名字算作完成；MemPA RSI 当前另有 blocked 标记。
+- 细节见 `AGENT/logs/ops-log.md`、`modify.md` 和 `config/upstream.lock.json`。没有跑完的机制/RSI/主实验不能借 smoke 的名字算作完成；MemPA RSI 当前另有 blocked 标记。
 
 ## 6. clone 与运行
 
