@@ -83,11 +83,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--attempt-id", default="a01")
     parser.add_argument("--user", default=None, help="override config user/persona")
     parser.add_argument("--cases", default=None, help="override comma-separated case list")
+    parser.add_argument("--settings-json", type=json.loads, default={}, help="per-run worker settings (JSON object)")
+    parser.add_argument("--seed", type=int, help="set the experiment and actor sampling seed")
     parser.add_argument("--execute", action="store_true", help="spawn the worker; default is dry run")
     parser.add_argument("--timeout", type=int, default=None, help="worker timeout seconds")
     args = parser.parse_args(argv)
 
     config = load_layers(args.experiment, args.benchmark, args.method, args.model)
+    if not isinstance(args.settings_json, dict):
+        parser.error("--settings-json requires an object")
+    if args.settings_json:
+        config["experiment_settings"] = merge(config.get("experiment_settings") or {}, args.settings_json)
+    if args.seed is not None:
+        config["seed"] = args.seed
+        actor = config["roles"]["actor"]
+        actor.setdefault("extra_body", {})["seed"] = args.seed
     if args.user:
         config["user"] = args.user
     if args.cases:
@@ -170,9 +180,11 @@ def run_attempt(args, config, run_dir, attempt_dir):
             for role, role_config in upstream_roles.items()
             if role_config.get("model")
         }
+        limit = (config.get("experiment_settings") or {}).get("actor_calls_per_case")
         gateway = Gateway(
             routes, Journal(logs / "gateway.jsonl"),
             transcripts=Journal(logs / "transport.jsonl"),
+            case_budget=(attempt_dir / "active_case.txt", int(limit)) if limit is not None else None,
         )
         gateway.start()
         worker_roles = {

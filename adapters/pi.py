@@ -202,19 +202,21 @@ def _evaluate(config: WorkerConfig, root: Path, actor_config: dict[str, Any], ju
     proactive = int(result.get("proactiveness_evaluated_tasks") or 0)
     if proactive != len(config.cases):
         raise RuntimeError("Pi evaluator did not score proactiveness for all selected tasks")
-    if checklist != len(config.cases):
-        # Some original tasks (e.g. researcher_task_001) carry no checklist
-        # objectives. The native evaluator skips them deliberately; that is
-        # not a parse failure. Any task that does carry criteria must be scored.
-        not_applicable = []
-        for case in config.cases:
-            path = root / "data" / config.user / "tasks" / case / "task.yaml"
-            payload = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-            criteria = (payload.get("objectives") or {}).get("checklist") or []
-            if criteria or (payload.get("objectives") or {}).get("tools"):
-                raise RuntimeError(f"Pi evaluator did not score checklist task {case}")
-            not_applicable.append(case)
-        result["checklist_not_applicable"] = not_applicable
+    expected = set()
+    for case in config.cases:
+        path = root / "data" / config.user / "tasks" / case / "task.yaml"
+        payload = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        objectives = payload.get("objectives") or {}
+        has_criteria = any(str(item.get("criterion", "")).strip() for item in objectives.get("checklist") or [])
+        if has_criteria or objectives.get("tools_evaluation_path"):
+            expected.add(case)
+    tasks = [doc["task"] for doc in result["task_results"]]
+    scored = {task["task_id"] for task in tasks if task["checklist"] is not None}
+    proactive_ids = {task["task_id"] for task in tasks if task["proactiveness"] is not None}
+    if proactive_ids != set(config.cases) or scored != expected or checklist != len(expected):
+        raise RuntimeError(f"Pi score coverage differs from selection: checklist {scored ^ expected}, "
+                           f"proactiveness {proactive_ids ^ set(config.cases)}")
+    result["checklist_not_applicable"] = sorted(set(config.cases) - expected)
     write_json(config.out_dir / "scores.json", result)
     return result
 

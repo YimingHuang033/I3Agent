@@ -209,6 +209,17 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     sys.path.insert(0, str(root / "src"))
     os.chdir(root)
     settings = config.settings
+    if settings.get("actor_calls_per_case") is not None:
+        # Vita calls this hook once per subtask, before reading/updating memory.
+        from vita.memory.base import BaseMemory
+        marker = config.out_dir / "active_case.txt"
+
+        def set_location(memory, user, case):
+            temp = marker.with_suffix(".tmp")
+            temp.write_text(str(case), encoding="utf-8")
+            temp.replace(marker)
+
+        BaseMemory.set_current_location = set_location
     # The native SDK resolves every role through this official configuration hook.
     import yaml
     model_path = config.out_dir / "vita-models.yaml"
@@ -251,6 +262,8 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
         "--save-to",
         save_name,
     ]
+    if settings.get("native_seed") is not None:
+        argv.extend(["--seed", str(settings["native_seed"])])
     if settings.get("log_level"):
         argv.extend(["--log-level", str(settings["log_level"])])
     from vita.cli import main as vita_main
@@ -270,9 +283,34 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
         if {sub["subtask_id"] for sub in raw_selected} != set(selected_ids):
             raise ValueError("unknown smoke subtask IDs in selected users")
         write_json(config.out_dir / "selection.json", {
-            "scope": "single_subtask_smoke", "subtask_ids": selected_ids,
+            "scope": settings.get("selection_scope", "single_subtask_smoke"), "subtask_ids": selected_ids,
             "source_tasks_sha256": digest(source_tasks), "selected_subtasks_sha256": digest(raw_selected),
         })
+        compound = settings.get("compound")
+        if compound:
+            from .vita_scope import install
+            pair_user = next(task for task in source_tasks if task["id"] == config.user)
+            second = next(sub for sub in pair_user["subtasks"] if sub["subtask_id"] == compound["next"])
+            first = raw_selected[-1]
+            locations = [row["address"].strip() for row in first["environment"]["location"]]
+            profile = first["user_scenario"]["user_profile"]
+            field = "工作地址" if compound["default"] == "单位" else "常住住址"
+            default = profile[field].strip()
+            if default not in locations:
+                # Some native profiles omit a city qualifier; use the original target rubric.
+                candidates = [a for a in locations if any(a in rule for rule in first["rubric"])]
+                if len(candidates) != 1:
+                    raise ValueError("cannot resolve default delivery address from native case")
+                default = candidates[0]
+            other_field = "常住住址" if field == "工作地址" else "工作地址"
+            other = profile[other_field].strip()
+            location_pool = {r["address"].strip(): r for sub in raw_selected
+                             for r in sub["environment"].get("location", [])}
+            pair_locations = [location_pool[default], location_pool[other]]
+            variant = compound["variant"]
+            install({**compound, "addresses": [
+                default if variant == "keep" else other,
+                other if variant == "persistent" else default]}, config.out_dir)
         def smoke_get_tasks(*args, **kwargs):
             tasks = original_get_tasks(*args, **kwargs)
             selected = []
@@ -280,6 +318,25 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
                 subtasks = [sub for sub in task.subtasks if sub.subtask_id in selected_ids]
                 if not subtasks:
                     raise ValueError(f"no selected smoke subtask for {task.id}")
+                if compound:
+                    target = subtasks[-1].model_copy(deep=True)
+                    # Same fixed catalog for all three branches; retain both tasks' products.
+                    target.environment["location"] = pair_locations
+                    stores = target.environment["stores"]
+                    for key, value in second["environment"]["stores"].items():
+                        if key in stores and stores[key] != value:
+                            raise ValueError("incompatible adjacent delivery catalogs")
+                        stores[key] = value
+                    subtasks[-1] = target
+                change = settings.get("history_condition")
+                if change:
+                    target = subtasks[-1].model_copy(deep=True)
+                    target.interactions.append({
+                        "date": str(raw_selected[-1]["current_time"])[:10],
+                        "behavior": [],
+                        "dialogue": [{"role": "user", "content": change}],
+                    })
+                    subtasks[-1] = target
                 selected.append(task.model_copy(deep=True, update={"subtasks": subtasks}))
             return selected
         native_run.get_tasks = smoke_get_tasks

@@ -45,3 +45,7 @@
 - README 必须说明依赖安装、各环境、全部实验入口和未实现边界；AGENT.md 是简明约束；当前交接在 AGENT/，不重建重复 docs/agent_ops/handbook。
 - 本地改 → Git commit/push → SLAI-PC Projects/I3Agent pull；同仓库/分支/commit，环境、资源、凭据和运行产物允许本机差异。pull 不自动运行任何任务。
 - 文件默认保存在项目本地；明确要求上传才上传。本轮已授权 Git/SLAI-PC 同步；不把参考项目或大资源复制进 Git。
+
+## Qwen4 单基座 v1
+
+四张独立 H100 的 12 小时任务文件在 `AGENT/exp_v1_slai_qwen4/`。采用来自实验计划的论文最小面板，运行范围、开发冻结和人审见 README 的 Qwen4 v1。该目录替代旧 16 格 smoke 作为本轮任务入口。

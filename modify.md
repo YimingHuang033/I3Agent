@@ -206,3 +206,9 @@ the audited message boundary and must not be bypassed.
 - `methods/core.py` 新增 `normalize_messages`（仅在 `strict_chat_template: true` 的本机 profile 开启）：把迟到 system 合并到首条，并在没有 user turn 时补一条 “Continue the task.”，用于 MemPA/Pi 内部收尾调用；远程模型不受影响。
 - `adapters/vita.py` 新增 `native_stop_guard`，只在 `config/experiments/local-smoke2/vita.yaml` 开启：当动作是 respond、已有 tool 结果、文本足够长且不含问号时，自动补原生 `###STOP###`。这是本机 smoke 的协议完成保护，完整实验默认关闭；不改变原生 evaluator。
 - `tools/token_stats.py` 增加 per-run `wall_sec`/`wall_min`（来自 status.json），并支持 `--results-root logs/<experiment>` 只统计单个实验；预测表对缺失字段容错，不把 unknown 当 0 写入通过结论。
+
+### Qwen4 v1
+
+新增独立 FP8 模型、按卡分配的 12 小时窗口、原生种子与显式每组配置。Vita v1 在选择的子任务前切换助手调用计数，同时保留 tokens 台账；E2 在目标题公开历史加入指定用户发言，E3 仅在受控诊断合并相邻配送目录并在同一会话接续第二个请求，另存双步地址结果。常规主表沿用原生评分和工具，未启用 smoke 自动停止。实际 H100 吞吐、复合案例的双人语义核验及远程评分仍须在开发窗口验证。
+
+Pi 的同一用户序列可含有检查清单和无清单的任务。按原生逐题输出核对适用题号、评分脚本和主动性覆盖，保留原生分数。已核对原始格式，待 H100 开发批执行验证。

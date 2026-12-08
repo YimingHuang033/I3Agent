@@ -11,6 +11,7 @@ is rejected explicitly rather than silently downgraded.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import threading
 import time
 import urllib.error
@@ -30,10 +31,14 @@ class Gateway:
         *,
         embed: Callable[[list[str]], list[list[float]]] | None = None,
         transcripts: Journal | None = None,
+        case_budget: tuple[Path, int] | None = None,
         host: str = "127.0.0.1",
         port: int = 0,
     ):
         self.transcripts = transcripts
+        self.case_budget = case_budget
+        self.case_calls: dict[str, int] = {}
+        self.case_lock = threading.Lock()
         self.routes = dict(routes)
         self.journal = journal
         self.embed = embed
@@ -72,6 +77,22 @@ class Gateway:
         if len(candidates) == 1:
             return self.routes[candidates[0]]
         raise KeyError(f"no gateway route for model {model!r}")
+
+    def reserve_case_call(self, model: str) -> bool:
+        if self.case_budget is None or self.route(model)[1] != "actor":
+            return True
+        marker, limit = self.case_budget
+        case = marker.read_text(encoding="utf-8") if marker.exists() else "setup"
+        with self.case_lock:
+            used = self.case_calls.get(case, 0)
+            if used >= limit:
+                if self.journal:
+                    self.journal.add("case_budget_exhausted", case=case, calls=used, limit=limit)
+                return False
+            self.case_calls[case] = used + 1
+            if self.journal:
+                self.journal.add("case_call_reserved", case=case, ordinal=used + 1, limit=limit)
+            return True
 
     def _credential(self, config: dict[str, Any]) -> str:
         key_env = config.get("key_env")
@@ -137,6 +158,15 @@ class Gateway:
                     self._send(404, {"error": "not found"})
 
             def _chat(self, payload: dict[str, Any]) -> None:
+                if gateway.case_budget is not None:
+                    try:
+                        allowed = gateway.reserve_case_call(str(payload.get("model") or ""))
+                    except KeyError as error:
+                        self._send(404, {"error": str(error)})
+                        return
+                    if not allowed:
+                        self._send(403, {"error": "this case exhausted its actor call budget"})
+                        return
                 if payload.get("stream"):
                     self._chat_stream(payload)
                     return
