@@ -14,6 +14,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 stitch = ["sentence-transformers>=3.0"]
+rsi = ["tiktoken"]
 
 [tool.setuptools.packages.find]
 include = ["methods*", "adapters*", "tools*"]

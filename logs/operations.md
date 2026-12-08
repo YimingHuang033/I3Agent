@@ -160,3 +160,9 @@
 - scripts now contains shell entrypoints and windows PowerShell compatibility; Python implementations moved to tools. AGENT keeps only current tasks, matrix and report; merged conventions into root AGENT.md and design.md Part II.
 - New operational logs go to root logs; result artifacts stay under results. Historical attempts remain in place and readers support old logs. LifeSim native simulation logs remain evaluator input under results/native.
 - design.md Part I is concept/math/flow/model limits only; engineering, dependencies and future experiment engineering belong to Part II. No tests, scripts, experiments or model calls executed during this refactor; changes remain unverified at runtime.
+
+## 2026-12-08 single AGENT.md and dependency/run documentation
+
+- Removed the generated root AGENTS.md; AGENT.md is the sole project convention file requested by the user.
+- Added requirements.txt using pyproject editable core dependencies; documented independent upstream environments, STITCH and RSI/test extras. No installation or lock resolution performed.
+- README now documents current smoke, historical full E0, subset/main, mechanism/RSI/ablation status, validation/report/accounting, and explicit unimplemented boundaries. No tests, experiments or model calls executed.

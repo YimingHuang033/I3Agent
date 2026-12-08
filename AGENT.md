@@ -41,6 +41,7 @@
 ## 文档与同步
 
 - design.md 严格两大部分：IDEA 只写数学公式、概念流程图、概念及模型限定；工程规约写实现、目录、运行、验收与实验工程。
-- README 只负责导航和入口；AGENT.md 是简明约束；当前交接在 AGENT/，不重建重复 docs/agent_ops/handbook。
+- 根目录只保留 AGENT.md，不创建 AGENTS.md 或其他规则副本。
+- README 必须说明依赖安装、各环境、全部实验入口和未实现边界；AGENT.md 是简明约束；当前交接在 AGENT/，不重建重复 docs/agent_ops/handbook。
 - 本地改 → Git commit/push → SLAI-PC Projects/I3Agent pull；同仓库/分支/commit，环境、资源、凭据和运行产物允许本机差异。pull 不自动运行任何任务。
 - 文件默认保存在项目本地；明确要求上传才上传。本轮已授权 Git/SLAI-PC 同步；不把参考项目或大资源复制进 Git。
