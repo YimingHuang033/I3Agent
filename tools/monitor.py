@@ -8,6 +8,7 @@ watching the same files).
 
 from __future__ import annotations
 
+import sys
 import argparse
 import json
 import time
@@ -15,6 +16,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from methods.artifacts import attempt_logs, gateway_log
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -53,14 +56,14 @@ def scan(results_root: Path, stale_minutes: int) -> list[dict[str, Any]]:
         worker = stages.get("worker") or {}
         state = worker.get("status") or "not_started"
         activity_paths = [
-            status_path, attempt / "gateway.jsonl", attempt / "logs" / "worker.log",
-            attempt / "logs" / "controller.jsonl",
+            status_path, gateway_log(attempt), attempt_logs(attempt) / "worker.log",
+            attempt_logs(attempt) / "controller.jsonl",
         ]
         last_activity = max(path.stat().st_mtime for path in activity_paths if path.exists())
         age_min = (now - last_activity) / 60
         usage_path = attempt / "usage.jsonl"
         if not usage_path.exists():
-            usage_path = attempt / "gateway.jsonl"
+            usage_path = gateway_log(attempt)
         usage = read_usage(usage_path)
         scores = (attempt / "scores.json").exists()
         checks = (attempt / "checks.json").exists()

@@ -17,6 +17,7 @@ if __name__ == "__main__" and os.name == "nt" and not sys.flags.utf8_mode:
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from methods.artifacts import gateway_log, lifesim_native_logs
 from methods.core import digest, dump
 
 
@@ -43,7 +44,7 @@ def verify(attempt: Path):
     require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2"} and manifest["benchmark"] == "lifesim", "Expected a LifeSim smoke")
     require(result["status"] == "completed", "Worker did not complete")
     require(scores == recorded["scores"] == result["scores"], "Stored scores disagree")
-    inputs = native_eval.get_eval_dataset("run", str(attempt / "logs"))
+    inputs = native_eval.get_eval_dataset("run", str(lifesim_native_logs(attempt)))
     input_hash_scope = recorded.get("native_input_hash_scope", "pre_judge")
     if digest(inputs) != recorded["native_input_sha256"] and "native_input_hash_scope" not in recorded:
         # Older workers hashed after the original IR/IC runners added this field.
@@ -80,7 +81,7 @@ def verify(attempt: Path):
                      native_metric.compute_pa, native_metric.compute_ea, native_metric.compute_rr):
         recomputed.update(function(str(attempt / "eval_outputs"), "run", ["judge"]))
     require(recomputed == scores and all(math.isfinite(float(value)) for value in scores.values()), "Native score recomputation mismatch")
-    calls = [json.loads(line) for line in (attempt / "gateway.jsonl").read_text(encoding="utf-8").splitlines()]
+    calls = [json.loads(line) for line in gateway_log(attempt).read_text(encoding="utf-8").splitlines()]
     calls = [row for row in calls if row["kind"] == "gateway_call"]
     require(calls and all(row["status"] == 200 and "length" not in row.get("finish_reasons", []) for row in calls), "Failed or truncated model call")
     checks = {

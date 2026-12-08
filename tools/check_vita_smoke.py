@@ -16,6 +16,7 @@ if __name__ == "__main__" and os.name == "nt" and not sys.flags.utf8_mode:
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from methods.artifacts import attempt_logs, gateway_log
 from methods.core import digest, dump
 
 
@@ -73,9 +74,9 @@ def verify(attempt: Path):
         require(math.isclose(float(reward["reward"]), sum(values) / count, rel_tol=1e-9, abs_tol=1e-9), "Native average reward mismatch")
         coverage[run["task_id"]] = count
 
-    log = (attempt / "logs" / "worker.log").read_text(encoding="utf-8")
+    log = (attempt_logs(attempt) / "worker.log").read_text(encoding="utf-8")
     require("Failed to parse LLM response" not in log, "Native evaluator reported an unparsed judge response")
-    calls = [json.loads(line) for line in (attempt / "gateway.jsonl").read_text(encoding="utf-8").splitlines()]
+    calls = [json.loads(line) for line in gateway_log(attempt).read_text(encoding="utf-8").splitlines()]
     calls = [row for row in calls if row["kind"] == "gateway_call"]
     require(any(row["role"] == "judge" and row["status"] == 200 for row in calls), "No successful native judge call")
     warnings = [
@@ -84,7 +85,7 @@ def verify(attempt: Path):
         if row["status"] >= 400 or "length" in row.get("finish_reasons", [])
     ]
     native_retries = [line for line in log.splitlines() if "failed on attempt" in line]
-    controller_log = attempt / "logs" / "controller.jsonl"
+    controller_log = attempt_logs(attempt) / "controller.jsonl"
     rpc_errors = 0
     if controller_log.exists():
         rpc_errors = sum(

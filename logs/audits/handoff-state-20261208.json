@@ -134,7 +134,7 @@
   "latest_plan": "AGENT/smoke-test2.md",
   "latest_read_only_review": {
     "date": "2026-12-08",
-    "source": "AGENT/reviews/slai-results-20261208.jsonl",
+    "source": "logs/audits/slai-results-20261208.jsonl",
     "native_e0_coverage": 10,
     "native_e0_total": 24,
     "coverage_is_previous_run_evidence_not_current_commit_regression": true,

@@ -53,7 +53,7 @@ controller for `(intent, reply)` and lets the native `ConversationSimulator`,
 ## Smoke verification
 
 Run the worker environment Python with
-`scripts/check_lifesim_smoke.py --attempt <attempt-directory>`.
+`tools/check_lifesim_smoke.py --attempt <attempt-directory>`.
 The check uses the original parser and metric functions, verifies event coverage
 and native-input provenance, rejects failed/truncated calls, recomputes scores,
 and writes `checks.json` only after every check succeeds. Windows UTF-8 mode is
@@ -181,3 +181,10 @@ the audited message boundary and must not be bypassed.
   first-version hook has no session-boundary update accumulator.
 - `mem0`/`memos`/`simple_rag` require Docker services; the default is
   `nanobot_file_memory`.
+
+## Shell 入口、日志分离与文档结构（2026-12-08）
+
+- 仅 I3Agent 工程结构改变：Python 命令移 tools，公开入口为 scripts/*.sh；Windows PowerShell 位于 scripts/windows，原计划任务旧路径需后续重建。根 AGENT.md 定义规则，design.md 分 IDEA/工程规约，AGENT 仅保留当前任务/报告。参考 rad_gym_final 的组织方式，未复制其业务逻辑。
+- 新 worker/controller/transport/gateway/check 输出写根 logs；manifest 记录 logs_dir。原生结果、真实轨迹、评分和验收仍写 results。历史 attempt/logs 与 gateway 保持原位，读路径通过 methods/artifacts.py 兼容。
+- LifeSim 原 sim_log 属于原 evaluator 输入，移新 attempt 的 native/lifesim 原层级；仍调用原 get_eval_dataset/eval/metric，checker 对历史路径保留兼容。不改原 benchmark 源文件、算法、工具或评分定义。
+- 当前用户禁止运行：本次未执行测试、脚本、模型调用或真实 smoke。重构后的运行、WSL 环境与 Pi/MemPA 验收仍由后续运维验证；不得把本次静态修改称为跑通。

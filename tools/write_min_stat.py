@@ -2,8 +2,8 @@
 """Render AGENT/min_stat.md from the offline detail/forecast JSON.
 
 The report is generated, not hand-written, so every number in it is traceable
-to ``AGENT/min_stat_detail.json`` and ``AGENT/min_stat_forecast.json`` produced
-by ``scripts/token_stats.py``.
+to ``results/accounting/min_stat_detail.json`` and ``results/accounting/min_stat_forecast.json`` produced
+by ``tools/token_stats.py``.
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DETAIL = ROOT / "AGENT" / "min_stat_detail.json"
-FORECAST = ROOT / "AGENT" / "min_stat_forecast.json"
+DETAIL = ROOT / "results" / "accounting" / "min_stat_detail.json"
+FORECAST = ROOT / "results" / "accounting" / "min_stat_forecast.json"
 OUT = ROOT / "AGENT" / "min_stat.md"
 
 METHOD_LABEL = {
@@ -97,8 +97,8 @@ def main() -> int:
     md = f"""# I3Agent 最小与全部实验 token 统计（SLAI-PC 实测）
 
 生成时间：{forecast['generated_at']}（UTC）
-生成脚本：`scripts/token_stats.py` → `scripts/write_min_stat.py`
-机器可读明细：`AGENT/min_stat_detail.json`、`AGENT/min_stat_forecast.json`
+生成脚本：`tools/token_stats.py` → `tools/write_min_stat.py`
+机器可读明细：`results/accounting/min_stat_detail.json`、`results/accounting/min_stat_forecast.json`
 
 ## 1. 运行环境与覆盖
 
@@ -166,20 +166,20 @@ Vita 5 个非 native 方法仍在跑；其完成后从上表 Vita 剩余中扣�
 
 ```powershell
 Set-Location C:\\Users\\260010191\\Projects\\I3Agent
-.venvs\\lifesim\\Scripts\\python.exe scripts/token_stats.py `
-  --out AGENT/min_stat_detail.json --forecast-out AGENT/min_stat_forecast.json
-.venvs\\lifesim\\Scripts\\python.exe scripts/write_min_stat.py
+.venvs\\lifesim\\Scripts\\python.exe tools/token_stats.py `
+  --out results/accounting/min_stat_detail.json --forecast-out results/accounting/min_stat_forecast.json
+.venvs\\lifesim\\Scripts\\python.exe tools/write_min_stat.py
 ```
 
-统计只读 `results/**/gateway.jsonl`（本机新结果 + `backup/I3Agent-Benchmarks/results`），不调用模型、不启动 benchmark。输出：
+统计只读 `logs/**/gateway.jsonl` 及历史 `results/**/gateway.jsonl`（本机新结果 + `backup/I3Agent-Benchmarks/results`），不调用模型、不启动 benchmark。输出：
 
-- `AGENT/min_stat_detail.json`：逐 run 的 calls/prompt/completion/reasoning/total、role 拆分、checks/status。
-- `AGENT/min_stat_forecast.json`：per-benchmark×method 的 per-unit profile、scope 单元数、低/基准/高。
+- `results/accounting/min_stat_detail.json`：逐 run 的 calls/prompt/completion/reasoning/total、role 拆分、checks/status。
+- `results/accounting/min_stat_forecast.json`：per-benchmark×method 的 per-unit profile、scope 单元数、低/基准/高。
 - 本文件：`AGENT/min_stat.md`。
 
 代表日志（可直接追溯）：
 
-{chr(10).join(f"- `{r['attempt_dir']}/gateway.jsonl`" for r in sorted(valid, key=lambda x: (x['benchmark'], x['method']))[:12])}
+{chr(10).join(f"- `{r.get('gateway_log') or r['attempt_dir'] + '/gateway.jsonl'}`" for r in sorted(valid, key=lambda x: (x['benchmark'], x['method']))[:12])}
 
 ## 8. 结论
 

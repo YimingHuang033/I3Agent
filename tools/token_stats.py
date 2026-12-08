@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Offline token accounting for I3Agent smoke / experiment estimates.
 
-Reads only existing ``gateway.jsonl`` files under a results tree.  Never calls a
+Reads existing gateway logs under logs/ and legacy results/ trees.  Never calls a
 model, never starts a benchmark and never writes into a run directory.
 
 Usage (PowerShell, from the repo root):
-    python scripts/token_stats.py --results-root <results dir> ^
-        --out AGENT/min_stat_detail.json
-    python scripts/estimate_forecast.py --detail AGENT/min_stat_detail.json ^
-        --out AGENT/min_stat_forecast.json
+    python tools/token_stats.py --results-root <results dir> ^
+        --out results/accounting/min_stat_detail.json
+    bash scripts/token_stats.sh
 
 The gateway log line shape consumed here is the one already produced by the
 audited gateway:
@@ -47,9 +46,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--results-root", action="append", default=[],
                    help="results directory to scan (repeatable). Defaults to the archived clone.")
-    p.add_argument("--out", default="AGENT/min_stat_detail.json",
+    p.add_argument("--out", default="results/accounting/min_stat_detail.json",
                    help="machine-readable per-run detail JSON")
-    p.add_argument("--forecast-out", default="AGENT/min_stat_forecast.json",
+    p.add_argument("--forecast-out", default="results/accounting/min_stat_forecast.json",
                    help="machine-readable scope/extrapolation JSON")
     return p.parse_args(argv)
 
@@ -57,6 +56,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def default_roots() -> list[Path]:
     here = Path(__file__).resolve().parent.parent
     return [
+        here / "logs",
         here / "results",
         Path.home() / "Projects" / "backup" / "I3Agent-Benchmarks" / "results",
     ]
@@ -97,7 +97,7 @@ def scan(root: Path) -> tuple[list[dict], int]:
         if meta is None:
             continue
         files += 1
-        attempt_dir = gw.parent
+        attempt_dir = root.parent / "results" / gw.parent.relative_to(root) if root.name == "logs" else gw.parent
         role_acc: dict[str, dict] = defaultdict(lambda: {
             "calls": 0, "ok": 0, "errors": 0, "prompt_tokens": 0,
             "completion_tokens": 0, "reasoning_tokens": 0,
@@ -149,6 +149,7 @@ def scan(root: Path) -> tuple[list[dict], int]:
             **meta,
             "root": str(root),
             "attempt_dir": str(attempt_dir),
+            "gateway_log": str(gw),
             "calls": sum(a["calls"] for a in role_acc.values()),
             "ok_calls": sum(a["ok"] for a in role_acc.values()),
             "error_calls": sum(a["errors"] for a in role_acc.values()),
@@ -490,7 +491,7 @@ def build_forecast(detail: dict) -> dict:
             }
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "tool": "scripts/token_stats.py",
+        "tool": "tools/token_stats.py",
         "profiles": profiles,
         "unmeasured_profiles": {"pi": _unmeasured_profile("pi"), "mempa": _unmeasured_profile("mempa")},
         "scopes": plans,
@@ -517,7 +518,7 @@ def main(argv: list[str]) -> int:
     runs.sort(key=lambda r: (r["experiment"], r["benchmark"], r["method"], r["model"], r["run"], r["attempt"]))
     detail = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "tool": "scripts/token_stats.py",
+        "tool": "tools/token_stats.py",
         "mode": "offline; no model or benchmark calls",
         "source_roots": scanned,
         "gateway_files": sum(s["gateway_files"] for s in scanned),

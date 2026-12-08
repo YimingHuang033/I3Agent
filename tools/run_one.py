@@ -25,6 +25,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from methods.artifacts import attempt_logs
 from methods.core import Journal, digest, dump  # noqa: E402
 from methods.gateway import Gateway  # noqa: E402
 from methods.rpc import serve  # noqa: E402
@@ -116,6 +117,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def run_attempt(args, config, run_dir, attempt_dir):
+    logs = attempt_logs(attempt_dir)
+    logs.mkdir(parents=True, exist_ok=True)
     run_id = run_dir.name
     model_id = run_dir.parent.name
     native_root = ROOT / BENCHMARK_DIRS[args.benchmark]
@@ -168,8 +171,8 @@ def run_attempt(args, config, run_dir, attempt_dir):
             if role_config.get("model")
         }
         gateway = Gateway(
-            routes, Journal(attempt_dir / "gateway.jsonl"),
-            transcripts=Journal(attempt_dir / "logs" / "transport.jsonl"),
+            routes, Journal(logs / "gateway.jsonl"),
+            transcripts=Journal(logs / "transport.jsonl"),
         )
         gateway.start()
         worker_roles = {
@@ -225,6 +228,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
         "upstream_roles": upstream_roles,
         "gateway": {"url": gateway.url if gateway else None},
         "worker_config": str(worker_config_path),
+        "logs_dir": str(logs),
     }
     dump(run_dir / "manifest.json", manifest)
 
@@ -254,13 +258,13 @@ def run_attempt(args, config, run_dir, attempt_dir):
             method_id=args.method,
             method_config=config,
             model_config=actor,
-            journal=Journal(attempt_dir / "logs" / "controller.jsonl"),
+            journal=Journal(logs / "controller.jsonl"),
             theta=config.get("theta"),
             enable_rsi=bool(config.get("rsi_enabled")),
         )
     if args.method == "stitch_official" and gateway is not None:
         gateway.embed = controller.method._encode
-    log_path = attempt_dir / "logs" / "worker.log"
+    log_path = logs / "worker.log"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)
     for role_config in upstream_roles.values():
@@ -302,9 +306,9 @@ def run_attempt(args, config, run_dir, attempt_dir):
     if gateway is not None:
         gateway.stop()
     if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in {"lifesim", "vita"}:
-        with (attempt_dir / "logs" / "checks.log").open("w", encoding="utf-8") as check_log:
+        with (logs / "checks.log").open("w", encoding="utf-8") as check_log:
             verification = subprocess.run(
-                [str(worker_python), str(ROOT / "scripts" / f"check_{args.benchmark}_smoke.py"),
+                [str(worker_python), str(ROOT / "tools" / f"check_{args.benchmark}_smoke.py"),
                  "--attempt", str(attempt_dir)],
                 cwd=str(ROOT), env=env, stdout=check_log, stderr=subprocess.STDOUT,
             )

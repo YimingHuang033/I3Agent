@@ -257,7 +257,7 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
             },
         )
         dump(
-            config.out_dir / "logs" / "run" / "logs_0" / "sim_log.json",
+            config.out_dir / "native" / "lifesim" / "run" / "logs_0" / "sim_log.json",
             {
                 "event_sequence_info": simulator.life_event_engine.get_current_sequence_info(),
                 "dialogue_log": simulator.dialogue_log,
@@ -290,7 +290,7 @@ def _evaluate(
     import eval as native_eval
     import metric as native_metric
 
-    before = native_eval.get_eval_dataset("run", str(config.out_dir / "logs"))
+    before = native_eval.get_eval_dataset("run", str(config.out_dir / "native" / "lifesim"))
     native_input_sha256 = digest(before)
     conversation = before[2]
     if len(conversation) != int(settings.get("events", 1)):

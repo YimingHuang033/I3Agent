@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from methods.artifacts import attempt_logs
 from methods.rpc import RpcClient
 
 from .base import (
@@ -278,7 +279,7 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     target = native_out / Path(save_name).name
     target.write_bytes(native_file.read_bytes())
     result = json.loads(target.read_text(encoding="utf-8"))
-    worker_log = config.out_dir / "logs" / "worker.log"
+    worker_log = attempt_logs(config.out_dir) / "worker.log"
     if worker_log.exists() and "Failed to parse LLM response" in worker_log.read_text(encoding="utf-8"):
         raise RuntimeError("Vita evaluator could not parse a judge response; scores are incomplete")
     runs = result.get("simulations", [])

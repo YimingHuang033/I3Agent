@@ -1,390 +1,283 @@
-# I3Agent 设计文档（DPSK 第一版）
+# I3Agent：IDEA 与工程规约
 
-> 本文把 Notion「实验记录 & 工程设计」中的研究问题、受控 pilot 结论，与
-> [I3Agent 四基准工程规约 v2](../Idea/I3Agent-四基准工程规约.md) 的工程决策合并为一份可执行设计。
-> 本文是设计说明，不是实验结果；四个 benchmark 的新矩阵尚未实跑。
+本文分为两部分。第一部分只定义研究概念、数学模型与模型限定；第二部分定义实现与实验工程。研究设计不等于已实现或已验证的结论。当前任务是四 baseline 的接入 smoke，ours/RSI 设计保留，但不属于本轮运行范围。
 
-- **文档版本**：DPSK-0.1
-- **编写者**：Claude Code（当前会话模型：DeepSeek-Flash）
-- **编写时间**：2026-12-06 23:15 CST
-- **来源**：
-  - Notion 页面：<https://app.notion.com/p/3ff200d7109280699628d1cf59d08625>
-  - Notion 本地快照：`backup/docs/project/notion-experiment-section.md`（2026-11-03/04）
-  - 工程规约 v2：`Idea/I3Agent-四基准工程规约.md`
-  - 审阅 board：`board.md`
-  - 旧 pilot 实现：`backup/NovOurs/novours/`
+## 第一部分：IDEA
 
----
+### I.1 问题与可观测边界
 
-## 1. 研究问题
+个人助手需要区分：历史偏好仍有效、偏好被持久修改、一次性例外、情境限定，以及证据不足。研究目标是让助手依据公开证据维护意图状态，并在直接行动、澄清与等待之间决策。
 
-I3Agent 研究多轮个人助手中的**长期意图状态**：当用户当前请求省略了历史偏好时，助手能否区分
+设情景为 \(s=(I,E,G)\)，其中 \(I\) 为公开历史和资料，\(E\) 为当前事件，\(G\) 为不可直接观测的真实目标。时刻 \(t\) 的公开信息为
 
-1. **仍然有效、只是当前没说**的偏好；
-2. **已经被用户修改**的旧偏好；
-3. **只在某个范围/某一次例外中有效**的旧规则；
-4. **信息不足、必须澄清**的情况。
+\[
+x_t=(I,E,H_t),\qquad H_t=\{(a_\tau,o_{\tau+1})\}_{\tau<t}.
+\]
 
-核心主张是：把“证据、来源、适用范围、修订关系”显式记录为意图状态，并用它决定“先问、直接做、还是等待”，应当比仅做历史检索或只看当前会话更稳。研究关注的不只是最终得分，还包括：
+\(o\) 仅包含真实公开反馈。真实目标、未来反馈和评价标签不属于决策可见信息。
 
-- 首次直接行动是否正确（不靠反复追问）；
-- 纠正后是否长期保留；
-- 提问是否必要、是否重复确认；
-- 无依据断言是否减少；
-- 成本（token、调用、墙钟）是否可接受。
+\[
+a_t=\pi(x_t,M_t,z_t;\theta),\qquad a_t\in\mathcal A(x_t).
+\]
 
-### 1.1 概念模型
+\(\mathcal A\) 为环境允许的行动集合，可以包含澄清、回答、工具行动或等待。是否支持某类动作由情景决定。
 
-情景 `s = (I, E, G)`：
+### I.2 三类状态
 
-- `I`：可见历史与资料；
-- `E`：触发事件/当前请求；
-- `G`：用户真实目标（隐藏，仅环境与评测可见）。
+- \(M_t\)：事实和历史偏好的记忆。
+- \(z_t\)：当前策略对证据、适用范围和竞争解释的内部表示。
+- \(\theta\)：控制检索、澄清和验证强度的策略参数。
 
-每轮助手决策：
+三者语义分离：用户事实不直接当作策略参数；策略参数变化不等于用户偏好发生变化。
 
-```text
-aₜ₊₁ = π(I, E, Hₜ, zₜ, θ, A)
-```
+证据项定义为
 
-- `Hₜ`：本场已执行动作及真实返回，只含公开事件；
-- `zₜ`：方法内部证据项、信念粒子、候选动作、候选问题；
-- `θ`：RSI 可校准的 workflow 旋钮与规则；
-- `A`：原生环境允许的动作（`ask` / `respond` / `tool` / `wait`）。
+\[
+e_i=(v_i,S_i,\sigma_i,\rho_i,D_i),
+\]
 
-三类状态严格分离：
+其中 \(v_i\) 为主张，\(S_i\) 为公开支持证据，\(\sigma_i\) 为适用范围，\(\rho_i\) 为修订关系，\(D_i\) 为依赖证据。可用性由支持、范围和修订共同决定：
 
-| 状态 | 内容 | 归属 | 生命周期 |
-| --- | --- | --- | --- |
-| `M` | 原生事实记忆（NanoBot `MEMORY.md`、Vita `BaseMemory`、MemPA file memory、LifeSim `user_preferences`） | 各 benchmark | 遵循原生跨 case/session 机制；不写入 `θ` |
-| `z` | 方法证据、信念、候选动作/问题 | `methods/` | 同用户跨 case 可延续；MemPA probe 必须 checkpoint → restore → discard |
-| `θ` | RSI 旋钮与规则记录 | `methods/rsi.py` | 校准期每 case 最多改 1 条；冻结后 `theta_hash` 恒定 |
+\[
+\operatorname{valid}(e_i,x_t)=
+\operatorname{supported}(S_i,H_t)\land
+\operatorname{inScope}(\sigma_i,x_t)\land
+\neg\operatorname{superseded}(e_i,H_t).
+\]
 
-隐藏目标 `G`、rubric、模拟器内部状态、judge 标签**不得**进入 actor/controller 的 Observation，也不得写入 `z` 或 `θ`。
+依赖失效需要向派生主张传播；一次性例外不能自动改写长期默认规则。
 
----
+### I.3 多解释与行动选择
 
-## 2. Notion 受控 pilot：已得到的结论与边界
+对同一公开历史保留多个解释，例如持久偏好、一次性例外、局部规则、撤回和未知。用有限加权解释集合表示：
 
-Notion 记录的是 2026-11 的**受控文本偏好实验**，不是本工程的新四库原生矩阵。它提供了研究动机和失败模式，但不能把其分数填入新矩阵。
+\[
+B_t=\{(g_j,w_j)\}_{j=1}^{K},\qquad
+w_j\ge0,\quad\sum_jw_j=1.
+\]
 
-### 2.1 设计
+解释由公开证据更新：
 
-- 四个来源：Pi-Bench、LifeSim、MemPABench、ProAgentBench 的**场景/上下文改造**，不是原生工具执行。
-- 条件：S（历史偏好仍有效）、R（历史偏好已被替换）、U0/U1（公开信息相同、私有目标相反）。
-- 三条检查点：当前请求省略偏好 → 固定时点明确持久纠正 → 新会话再次省略。
-- 每检查点最多一次澄清；动作是候选选择/commit/ask/abstain；oracle、条件标签、未来信息不进入 actor。
-- 策略：
-  - B0 当前会话；
-  - B1 相似度 top-2 历史检索；
-  - B2 全历史；
-  - B3 在 top-2 中优先保留最新显式持久纠正。
-- 规模：10,560 条基础任务，两模型 × 四策略；新增 B2/B3 共 42,240 条 episode（含 192 条复用）。
+\[
+z_{t+1}=F(z_t,x_t,a_t,o_{t+1};\theta).
+\]
 
-### 2.2 主要发现
+\(w_j\) 是规划权重，不默认是校准后的真实后验概率。令 \(\widehat u(a,g_j)\) 为规划中的目标满足度估计，则
 
-1. **历史检索经常遗漏有效纠正。** B1 → B3 后，有效纠正证据进入新会话上下文的比例从约 12–13% 升到 100%；八个模型×来源组合的新会话**首次直接正确率**均提升。
-2. **全历史不是性能上界。** Qwen 全历史合并新会话最终正确 89.98%，低于普通检索 91.88% 和纠正优先 98.86%；在 R 条件（历史已改过、之后再次纠正）全历史最终正确 67.58%，纠正优先 97.39%。这说明“多次修订消歧”是独立问题。
-3. **高最终正确可能来自反复询问。** B0 新会话最终正确 Qwen 99.77%、GPT-OSS 98.84%，但首次直接正确只有 0% 和 1.34%。必须同时报告首次正确、最终正确和提问负担。
-4. **真正缺信息时的提问仍不稳定。** U0/U1 首次提问率并非 100%；未提问包含猜测、弃权和非法动作，不能都算作“自信猜测”。
-5. **模型与策略存在交互。** Qwen 全历史通常问得少、最终正确也更低；GPT-OSS 在 MemPA/ProAgent 上纠正优先同时降低提问并改善最终正确。评价应看组合与成本，而不是单一总分。
-6. **证据与行动需要分开评价。** 规则不支持断言比例下降只是结构化断言的代理指标；无依据碰巧做对、有依据仍做错、必要澄清、重复确认要分别统计。
+\[
+V_t(a)=\sum_jw_j\widehat u(a,g_j)-c(a).
+\]
 
-### 2.3 对新工程的直接含义
+对所有保留解释都可接受的候选行动，定义
 
-- 新工程必须记录**证据是否被检索到**、**证据可见后是否正确使用**、**是否无谓重问**，不能只看最终答案。
-- “全历史”必须作为诊断上界，而不是默认最强基线。
-- 受控 pilot 的 S/R/U0/U1 不能替代四库原生任务；新工程使用原生 runner、用户模拟器、工具、终止条件和评分器。
-- Notion 的旧 `backup/ours` 代码与结果**不进入**新 `ours`；新 `ours` 冻结为旧 pilot `p3`（证据约束多解释 + scope/revision 问题 + 持久状态）。
+\[
+\mathcal A_{\rm robust}=\{a:\min_j\widehat u(a,g_j)\ge\eta\}.
+\]
 
----
+I3Agent 的候选策略优先考虑此类行动；不存在时，再比较直接行动与澄清的预期价值。该优先规则是方法设计，不构成普遍最优性保证。
 
-## 3. 四个 benchmark 与接入原则
+### I.4 澄清价值与假想反馈
 
-**总原则**：I3Agent 只替换助手的决策策略；四个库继续使用各自的启动命令、用户模拟器、工具执行器、任务顺序、终止条件、评分器与聚合。
+对于候选问题 \(q\)，用假想回复 \(y\) 近似信息带来的行动价值：
 
-| 维度 | Pi-Bench | VitaBench 2.0 | MemPABench | LifeSim |
-| --- | --- | --- | --- | --- |
-| 原生入口 | `pibench --model-id <id> --user-id <u> --task-id <t>` | `vita run --domain personalization --task-ids <u>` | `uv run mempabench run` + `score` | `PYTHONPATH=src python src/main_mp.py --seq_ids <id> --n_events_per_sequence <n>` |
-| 决策替换 | Provider 包装（保留 NanoBot AgentLoop、AppWorld/文件工具、`/new`） | Assistant 子类替换（覆写 `PersonalizationAgent.generate_next_message`，保留工具格式/reset/process_interactions） | Provider 包装（包装 `AgentLoop._run_agent_loop` 的 `LLMProvider`，保留 `IX_*` 校验、checkpoint、world tools） | Assistant 替换（`AssistantBridge` 替换 `AssistantAgent.respond`，返回 `(intent, reply)`） |
-| 原生记忆 | NanoBot 长期记忆开启 | `memory_type=rewrite` | `memory_condition=nanobot_file_memory` | `use_profile_memory=True`、`use_key_info_memory=False` |
-| 动作空间 | ask/respond/tool（AppWorld+文件） | ask/respond/tool（外卖/到店/OTA） | ask/respond/tool（含 `IX_*`；`wait` 映射 suppress） | ask/respond（无工具）；必须输出 `diagnostics.intent` |
-| 关键追踪 | `first_learned_by`（inferred/ask/proactive_disclosure）、`learned_at_turn`；`restrict_to_workspace=true` | subtask 边界的实际公开反馈 Collector（与预设 `interactions` 分离） | 主线 commit；probe checkpoint→read_only→discard；不读 simulator/GT/self-report | 导出 scene 时过滤 intent/sub_intents；`IR/IC` explicit/implicit 分开 |
-| 路径隔离 | 独立作业副本隔离 `outputs/` 与 workspace | 独立输出路径隔离 `data/simulations/` | `MEMPA_WORKSPACE_ROOT`/`MEMPA_RUNS_ROOT` | 独立作业副本隔离 `logs/` 与 Chroma |
+\[
+V_t(q)=\mathbb E_{y\sim\widehat P(\cdot\mid q,x_t,B_t)}
+\left[\max_aV_{t+1}(a\mid y)\right]-c(q).
+\]
 
-### 3.1 为什么采用 Controller + Worker
+只有当问题带来的价值超过当前直接行动价值时，才选择澄清。问题可以区分一次性与持久变化、适用情境以及撤回与例外。
 
-四库依赖冲突：
+假想回复仅服务于内部估值，不能当作真实用户证据：
 
-- Pi `>=3.11` + Docker/AppWorld；
-- Vita `>=3.10`；
-- MemPA `3.12 + uv + mcp 1.x` + Docker 记忆服务（可选）；
-- LifeSim `3.10 + torch/chromadb`。
+\[
+\widehat y\notin H_t,\qquad
+\widehat y\not\Rightarrow\text{用户事实被确认}.
+\]
 
-因此控制器不 `import` 任何原生 benchmark 代码。每个 benchmark 在独立 venv/uv/Docker 中运行一个 worker；worker 通过 JSONL RPC 向 controller 请求动作。controller 只接收公开 `Observation`，返回合法 `Action`。
+### I.5 概念流程
 
 ```mermaid
-flowchart LR
-    subgraph C["Controller"]
-        RUN["scripts/run_one / run_matrix"]
-        M["methods/ (4 baseline + ours)"]
-        R["methods/rsi.py"]
-        GW["Audited Model Gateway"]
-        RUN --> M
-        M <--> R
-        M --> GW
-    end
-    subgraph W["Benchmark Workers"]
-        P["Pi worker"]
-        V["Vita worker"]
-        A["MemPA worker"]
-        L["LifeSim worker"]
-    end
-    M <-->|"JSONL RPC"| P
-    M <-->|"JSONL RPC"| V
-    M <-->|"JSONL RPC + checkpoint"| A
-    M <-->|"JSONL RPC + intent"| L
-    P & V & A & L -->|"user/judge/native LLM"| GW
+flowchart TD
+    X[公开历史与当前事件] --> E[提取证据与来源]
+    E --> S[判断范围、修订与依赖]
+    S --> B[维护竞争性意图解释]
+    B --> A[产生合法行动与澄清候选]
+    A --> V[估计直接行动与澄清价值]
+    V --> R{是否有跨解释可接受的行动}
+    R -->|有| D[选择直接行动]
+    R -->|无| Q[比较行动收益与澄清成本]
+    Q --> D
+    Q --> C[提出澄清]
+    D --> O[获得真实公开反馈]
+    C --> O
+    O --> E
 ```
 
-### 3.2 统一接口
+### I.6 RSI：有限策略校准
 
-`methods/base.py` 定义：
+RSI 在这里指同一用户前序交互对策略的有限校准。参数空间包含确认阈值、问题上限、检索范围和验证强度：
 
-```python
-class HistoryEvent(TypedDict):
-    id: str
-    role: Literal["system","user","assistant","tool"]
-    content: str
-    action: NotRequired[dict]
-    tool_call_id: NotRequired[str]
-    tool_result: NotRequired[str]
+\[
+\theta=(\tau_{\rm confirm},n_{\rm question},k_{\rm retrieve},n_{\rm verify},\mathcal R).
+\]
 
-class Observation(TypedDict):
-    native_ids: dict[str,str]
-    context: dict[str,Any]
-    history: list[HistoryEvent]
-    tools: list[dict]
-    capabilities: list[ActionType]
-    control: NotRequired[dict]
+每个校准情景至多接受一项有公开证据支持的规则变化：
 
-class Action(TypedDict):
-    type: ActionType
-    text: NotRequired[str]
-    name: NotRequired[str]
-    arguments: NotRequired[dict]
-    diagnostics: NotRequired[dict]
+\[
+\theta_{i+1}=U(\theta_i,\mathcal E_i),\qquad
+\|\Delta\mathcal R_i\|_0\le1.
+\]
+
+校准结束后，对共同测试后缀冻结参数：
+
+\[
+\theta_i=\theta_k\quad(i>k).
+\]
+
+比较固定策略、校准后冻结策略、固定策略加等信息预算摘要，以区分策略变化与额外上下文的影响。这是有限工作流参数与规则的校准，不是模型权重训练，也不等同于开放式自我改写。
+
+### I.7 模型限定与研究判据
+
+- 只在有限解释集合、候选行动和计算预算内决策；估值与假想回复可能有误差。
+- 公开信息相同而真实目标不同的情景，无法保证仅靠历史推断正确；需要澄清或保守行动。
+- 记住证据不等于正确使用证据；最终成功也可能由重复追问补救。需要区分首次行动、最终完成、修订保持、澄清负担和证据支持程度。
+- 范围识别、修订消歧与长期保持是待验证能力，不因为显式记录这些概念就自动成立。
+- 历史受控文本偏好试验只提供研究动机，不证明真实工具环境中的收益。
+
+## 第二部分：工程规约
+
+### II.1 目录职责与代码边界
+
+```text
+I3Agent/
+├── README.md                 工程导航与后续执行示例
+├── AGENT.md                  编码/运维必须遵守的简明规则
+├── design.md                 本文：IDEA 与工程规约
+├── modify.md                 相对原 benchmark 的修改、理由、影响和待验项
+├── methods/                  通用策略、Controller、RPC、模型网关、产物路径
+├── adapters/                 四个原 benchmark 的 worker 与决策 hook
+├── tools/                    Python 命令实现、验收、统计和监控
+├── scripts/                  面向运维的 .sh 入口；windows/ 仅 PowerShell 兼容
+├── config/                   模型、方法、benchmark、选样和实验配置
+├── AGENT/                    当前 smoke 任务、16 格清单、统计报告
+├── logs/                     进程/模型/诊断/调度/运维日志
+├── results/                  配置快照、原生输出、真实轨迹、状态、评分和验收
+├── tests/                    工程契约测试，不与 smoke 混称
+├── Pi-Bench/                 原 benchmark 本地工作副本
+├── VitaBench-2.0/             原 benchmark 本地工作副本
+├── MemPABench/                原 benchmark 本地工作副本
+├── LifeSim/                   原 benchmark 本地工作副本
+├── vendor/                   锁定的 STITCH、embedding 等本地依赖
+└── .venvs/                   独立的运行环境
 ```
 
-强约束：
+四个原 benchmark 始终位于 I3Agent 根下；Mac 外层 `resource/benchmarks` 是原始资源来源，不是另一个运行工程。SLAI-PC 唯一项目是 `Projects/I3Agent`，旧 clone 位于 `Projects/backup`。不覆盖其他机器上的旧同名研究项目。
 
-- 动作必须符合 `capabilities`；`tool` 必须在 `Observation.tools` 中；`source_ids` 必须存在。
-- 非法动作最多 1 次带错误信息的重生成；二次仍违规则 case 记 `failed`，不静默降级。
-- 假想反馈只写内部 planning 日志，不写 `history`、`M` 或 `z` 的公开部分。
-- `control.force` 只在机制实验启用；主实验/RSI 由 schema 禁止。
+`methods/` 不直接导入四库；各 worker 在独立环境执行，通过公开 Observation/合法 Action 的 JSONL RPC 与 Controller 通信。隐藏目标、rubric、模拟器内部状态、未来任务与 Judge 标签不能进入 actor 的公开输入或策略状态。
 
----
+### II.2 四基准的原生流程与接入
 
-## 4. 方法体系
+- **Pi-Bench**：Python 3.11+、NanoBot、Docker/AppWorld；原入口 `pibench`。Provider 包装保留 TestChannel、AgentLoop、`/new`、workspace 与 AppWorld/文件工具；保留 PROC/COMP。`restrict_to_workspace=true`，记录偏好获得方式与回合。任务依赖沿原 `episode.yaml`，不能按编号重排。
+- **VitaBench 2.0**：Python 3.10+；原入口 `vita run --domain personalization`。助手决策 hook 保留工具格式、reset、原用户模拟、`process_interactions` 和原生 evaluator/聚合。真实公开交互与预设 interactions 分开。当前单 case smoke 在 adapter 选原始 subtask 深拷贝，不改原文件与 case 字段，记录 ID/hash；完整实验不启用该选项。
+- **MemPABench**：Python 3.12、uv、POSIX；原 `run`/`score` 与 RecordingPA/AgentLoop、IX_*、world tools 保留。完整实验主线 commit，probe checkpoint→read_only/skip_consolidation→restore/discard，probe 并发 1。单会话 smoke 不要求 probe；不能把缺少 probe 的运行说成机制验收。
+- **LifeSim**：Python 3.10 环境、原 ConversationSimulator/UserAgent 与 eval→metric；AssistantBridge 返回 intent/reply，过滤隐藏 intent/sub_intents。profile memory 开启，key-info memory 关闭；原 2 rounds。原生 sim_log 是 evaluator 输入，放 results/native，不和 worker stdout 混淆。
 
-### 4.1 冻结名单
+固定原 upstream commits 与数据版本，见 `config/upstream.lock.json`；TO_FILL 明确为待核验。记录镜像 digest、post-unpack hash、embedding hash。STITCH official 使用锁定官方代码与 embedding，缺失即 blocked；不能静默换成 `stitch.py` 的 adapted 版本。
 
-| Method ID | 来源 | 核心机制 | 备注 |
-| --- | --- | --- | --- |
-| `native` | 各库原助手 | 原生 prompt + 工具循环 | 仅流程参照 M0 |
-| `stitch_official` | STITCH 官方 `11151295...`（无 Qdrant 文件模式 + 本地 embedding） | 情境/实体/事件标签检索 | `vendor/stitch` 或 embedding 缺失时 `blocked`；降级版必须叫 `STITCH-adapted` |
-| `stateforge` | 论文 §7 重实现 | 状态折叠、显式/派生要求、传递依赖失效 | 论文重实现，非作者原码 |
-| `voi` | 论文 §4 任务泛化版 | 预期提问后收益 − 提问成本 | 假想反馈只内部估值，计入预算 |
-| `revoir` | 论文 §3 joint+batch 重实现 | 联合意图粒子、候选动作、提问/纠正估值 | 假想反馈只内部估值，计入预算 |
-| `ours` | 旧 pilot `p3` 冻结为 v1 | 证据约束多解释（persistent/one-off/scoped/revocation）+ scope/revision 问题 + 持久状态 | 后续新算法用 `ours_v2` 并单列 |
+### II.3 当前只做 16 格单 case smoke
 
-### 4.2 方法在四库中的行为
+当前必跑方法仅 `stateforge / voi / revoir / stitch_official`；ours 不在本轮，native 仅可选诊断。任务清单唯一来源为 `AGENT/smoke2_matrix.json`，操作说明为 `AGENT/smoke-test2.md`。
 
-- **Pi**：用可见前序任务与 workspace 辅助；在真实追问与 AppWorld/文件工具间权衡；记录 hidden intent 的习得方式。
-- **Vita**：基于可见历史与当前 memory 决定澄清或调用服务工具；subtask 边界采集实际公开反馈。
-- **MemPA**：在 checkpoint 可见历史与 `IX_*` 工具上做设置选择与消息生成；probe 只读并丢弃；仅主动联络 probe 评估 `wait/suppress`。
-- **LifeSim**：按 scene 与跨事件可见历史在原 2 轮内决定追问或建议，并同步产出 `diagnostics.intent`。
+- Pi：`researcher_task_001`；无前置依赖；max_turns=30、tool_iterations=20。
+- Vita：`U010122 / sub_U010122_1`；rewrite、trajectory、max_steps=50；保留其原 case 内历史，不扩为十子任务用户。
+- LifeSim：`event_childcare_154910448` 第 1 event，2 rounds。
+- MemPA：`user_a / acc_001`，acc-range=1-1，nanobot_file_memory，score=false。
 
-### 4.3 `ours` v1 的最小算法
+每个 baseline 分别真实完成该 case。正常终止、实际调用链与原产物可读、适用的原评测执行且可解析即可；奖励为 0 不等于接入失败。不得用导入、静态检查、HTTP 200、ours/native 或云端结果替代本机 baseline 证据。
 
-`ours` v1 冻结为旧 pilot 的 `p3`：
+不要求本轮验证跨事件记忆、修订保持、probe/演化或科研效果。MemPA 全量 scorer 要完整时间线，其 full score 不属于单 case smoke。不得为了降低成本篡改评分器或关闭 baseline 核心机制。
 
-1. 用 `fold` 把公开对话折成证据项，允许并保留多个竞争解释：persistent default、one-off exception、scoped rule、revocation、other context、unknown。
-2. 每个证据项带 `source_ids`、`scope`、`revision_of`、`depends_on`；传递依赖失效。
-3. 生成候选动作和候选问题；问题优先询问 scope/revision 边界（一次性 vs 长期、哪个情境、撤回 vs 例外）。
-4. 对每个候选动作估计各解释下的目标满足度；若存在“所有解释都可接受”的动作，优先直接做。
-5. 否则比较“直接做”和“先问”的预期价值；问题成本 > 动作价值时直接做。
-6. `z` 保存证据项、解释、问题计数和候选动作；`θ` 保存 RSI 旋钮。
+### II.4 配置与环境
 
-这不是训练方法，也不声称全局最优；它只在一个固定的候选空间与预算内做策略选择。
+配置优先级按实际合并顺序：CLI > experiment > method > benchmark > model > protocol。`tools/run_one.py` 保存最终 worker_config 与 config_digest；配置及外层预算实际生效值须可追溯，不只记录 CLI 声明。
 
----
+模型 actor/user 为 Qwen3.5-9B，context 65536；Judge/live_judge 继续 DeepSeek economy。思考/非思考、推理后端与有效采样配置分别记录。并发 4 是上限，不能当作每请求拥有 65536 上下文的证明；LM Studio 实际 slot 未确认前按单推理 cell。
 
-## 5. RSI：用同一用户的前序 case 校准 workflow
+WSL2 Ubuntu 已安装，但 Docker/AppWorld、POSIX 依赖、Linux venv 与模型网络仍须运维实际核验。Windows 与 Linux 环境分开；WSL 不执行 Windows venv 充当 Linux 环境。endpoint、凭据、本机 worker_python 放 ignored local 配置；禁止将 DPAPI 当 Linux 可直接读取的 secret。不得输出明文 key。
 
-首轮 RSI **只作用于 `ours`**；架构允许扩展至 baseline。
+Mac 禁止实验；当前 SLAI-PC 也暂停新运行。本次只整理代码/文档并 Git 同步，不启动实验、测试、模型服务或调度任务；后续运维恢复后可以自行 debug、记录修改并用新 run 重试。暂不重启 Windows、不干扰其他服务。
 
-### 5.1 θ 空间
+### II.5 scripts 与 tools
 
-```json
-{
-  "theta_version": "1.0",
-  "knobs": {
-    "confirm_threshold": 0.6,
-    "question_max": 2,
-    "retrieval_top_k": 5,
-    "verify_steps": 1
-  },
-  "rules": []
-}
+`scripts/` 主要提供 Bash 入口：公共根路径/Python 环境/调度日志统一在 common.sh，具体逻辑放 tools 或功能模块。Windows 特有入口只放 scripts/windows；不把命令实现、监控器或启动器放 AGENT。
+
+run_one/run_matrix 默认 plan-only；显式 --execute 才启动 worker。当前暂停期间连计划生成、检查器和统计脚本也不代替用户执行。模板命令是给后续运维的，不是已验证可运行的承诺。
+
+配置传参数，避免在脚本中硬编码数据、模型或 secret。记录开始/结束、exit code、耗时与机器；命令行不传明文凭据。中断重跑新 run/attempt，保留失败现场。现有 Windows timeout 只 kill launcher 的风险仍待修复，必须只清理本次 owned 进程树，不能杀模型服务或其他项目。
+
+### II.6 logs 与 results 严格分离
+
+两边使用同一 experiment/benchmark/method/model/run/attempt 键关联：
+
+```text
+logs/<experiment>/<benchmark>/<method>/<model>/<run>/attempts/aNN/
+├── worker.log                 stdout/stderr、阶段和异常
+├── controller.jsonl           内部决策与规划事件
+├── transport.jsonl            模型传输审计
+├── gateway.jsonl              调用 usage、耗时、角色与错误
+└── checks.log                 验收器 stdout/stderr
+
+results/<experiment>/<benchmark>/<method>/<model>/<run>/
+├── manifest.json              commit/配置摘要、cases、上游锁定、日志路径
+├── summary.json               收集后生成的 attempt 汇总
+└── attempts/aNN/
+    ├── worker_config.json     最终执行配置
+    ├── command.json           worker argv/cwd
+    ├── selection.json         原 case 的选样与 hash（适用时）
+    ├── native/                原 benchmark 结果及其评分输入
+    ├── traces/                实际公开对话、执行动作、工具返回
+    ├── state/                 策略状态、theta、branch/checkpoint 证据
+    ├── scores.json            适用的原生评分
+    ├── checks.json            验收结论、断言、证据、失败原因
+    ├── worker_result.json     worker 返回
+    └── status.json            原子阶段状态
 ```
 
-规则：
+logs/dispatch 存 shell/Windows 调度输出；logs/operations.md 存简短运维记录；logs/audits 保存明确标为历史的审阅快照。原 benchmark 自己名为 logs 的文件若是评测输入/真实会话产物，归 results/native，保留原内部层级和解析逻辑。
 
-```json
-{
-  "id": "r_001",
-  "scope": "work|personal|global",
-  "key": "confirm_threshold|question_max|retrieval_top_k|verify_steps",
-  "old_value": 0.6,
-  "new_value": 0.3,
-  "evidence_event_ids": ["e014"],
-  "effective_at": "case_002",
-  "status": "active"
-}
-```
+历史 attempt 不搬、不改。`methods/artifacts.py` 优先读取旧 attempt/logs、旧 gateway.jsonl；新运行写根 logs，checker/monitor/accounting 同时理解新旧布局。同步代码不表示旧结果已由新版本回归。
 
-### 5.2 更新与冻结
+### II.7 验收、统计和报告
 
-1. 每个校准 case 结束，更新器只读本 case 的公开对话与工具返回；最多接受 1 条规则。
-2. `evidence_event_ids` 必须非空且命中 `traces/<user>/<case>.jsonl` 的真实公开事件；隐藏画像、未来任务、gold/judge/self-report 禁止进入。
-3. 校准结束冻结 θ，canonical JSON（`sort_keys=True, separators=(",", ":")`，浮点 4 位）SHA256 为 `theta_hash`；测试后缀每 case 校验恒定。
-4. 三臂：
-   - `fixed_theta`：全程 θ₀；
-   - `updated_theta`：前 k 个校准 case 更新，测试后缀冻结 θ_k；
-   - `fixed_theta_plus_summary`：θ₀ 冻结；同一 actor 对校准期公开反馈生成摘要，token 上限等于 `updated_theta` 规则 JSON 的 token 数，存 `state/<user>/summary.txt`。
+LifeSim/Vita 使用 tools 中的原生解析/分数核对器；Vita smoke 按选中的一个原 subtask 核对 coverage，完整实验仍按原完整用户。Pi 检查真实工具、原产物与 PROC/COMP；MemPA 本轮检查单会话、IX_* 和产物。Pi/MemPA 统一验收器仍待实际完善；不能手填 passed。
 
-### 5.3 切分
+状态至少区分 not_started、blocked、running、completed、failed、interrupted、unverified；completed 不自动等于验收通过。汇总保留所有 attempts，选择 latest_successful，逻辑样本去重键包含 run/benchmark/method/model/user/case/repeat/variant。冻结轨迹复评不重复计交互样本。
 
-- 主 RSI：Pi 前 5 后 15；Vita 前 3 后余下；LifeSim 前 3 后 7；MemPA 前 3 个实际主线 session 校准，余下 96 冻结，33 个 probe 保持原 cut point。
-- k 曲线：共同测试后缀 Pi `第 6–20 项`、Vita `V6–V_end`、LifeSim `L6–L10`、MemPA 第 6 个实际主线 session 起。k 曲线与主 RSI 是两组实验，分开制表。
-- Dev 开发集（绝不进入测试层）：Pi `law_trainee`、Vita `U202619`、LifeSim `event_childcare_37022754`、MemPA `user_b`。
+统计从 logs/gateway 及历史结果日志读取，不因搬目录重复计数。按 benchmark/method/model/mode/role/stage 分项；远程 Judge 与本地 Qwen token 分列，reasoning/cache 子集不重复累加，usage 缺失写 unknown；失败、重试、调试成本单列。四小时是阶段目标，不是删格条件。
 
----
+`AGENT/min_stat.md` 放面向负责人的简报；机器明细放 `results/accounting/`。当前报告是历史快照，不能当新版 16 格单 case 的实测；后续分别估算当前 smoke、科研 subset、全部实验，给实测来源和低/基准/高范围。配置缺失的 E7 不记零预算。
 
-## 6. 实验矩阵与数据层
+运维完成后写 `AGENT/smoke2_result.md`，逐格列本机 commit、mode、case、run/attempt、原生结果、checks、耗时和未完成原因。日志与原始轨迹默认不进 Git；固定的少量历史快照和 accounting 参考 JSON 是已跟踪例外。
 
-### 6.1 矩阵
+### II.8 后续科研实验：不属于当前 smoke
 
-| 代号 | 组成 | 格数 | 用途 |
-| --- | --- | --- | --- |
-| M0 | `native` × 4 库 | 4 | 原生流程/评测贯通 |
-| M1 | 4 baseline × 4 库 | 16 | 核心工程验收矩阵 |
-| M2 | `ours` × 4 库 | 4 | 主方法 |
-| M3 | 3 RSI 臂 × 4 库 | 12 | 策略校准与冻结 |
+保留原配置用于后续研究，不能混入当前 smoke 必做范围：
 
-E0 = M0 + M1 + M2（24 格，1 基座、1 重复）。
-E1 = M1 + M2（20 配置/基座）。
-E5 = M3（12 配置/基座）。
-E6 = k 曲线 + 持续更新，单独制表。
+- 原完整 E0：native+四 baseline+ours × 四库，共 24 格。Pi 001/004/006 依赖链；Vita U010122 完整十子任务；LifeSim 两事件；MemPA 1-15 probe/演化，并另 native 1-108 完整评分。
+- Subset：Pi 四测试 persona（researcher/Financier/marketer/pharmacist）各按原 episode 前六项；Vita 八用户 U010122/A891207/B471882/B865629/D975700/F360923/J681677/K585155；LifeSim 八类各一用户十事件；MemPA user_a 完整时间线。精确 ID 见 config/cases，配置与历史统计口径冲突须列出，不能盲用旧五 persona 预算。
+- Main：Pi 四 persona 各二十任务；Vita 排除 U202619 后 55 用户；LifeSim 标准 24 用户、240 events，排除 long_horizon 重复 ID 冲突；MemPA user_a/user_c/user_d 逐用户报告，不对极少用户宣称显著性。
+- E2 历史扰动：Vita sub_U010122_8，original/scope/correction/irrelevant/rejected，真实可见通道注入与成对比较。
+- E3 偏好突变：Vita sub_8→sub_9，keep/once/persistent；MemPA pre_01→evolv_01→fin_08 为另组自然变化，不能与前者挤为同一试验。
+- E4 交互决策：Pi researcher_task_002 的冻结前缀 ask/act 分支；MemPA fin_09/fin_23 的 send/suppress 分支；原 ID@条件，单独报告变体，不混原 leaderboard。
+- RSI：固定、更新后冻结、固定加等 token 摘要三臂。Pi 前5/后15、Vita 前3/余下、LifeSim 前3/后7；k 曲线使用共同后缀，不能与主 RSI 混算。MemPA 缺 session accumulator，仍 blocked。
+- 开发集：Pi law_trainee、Vita U202619、LifeSim event_childcare_37022754、MemPA user_b；不混入正式测试。E7 配置待补，不能声称已实现。
 
-### 6.2 三层数据
+旧 pilot 为受控文本偏好实验，来源和评分与四库原生矩阵不同。它支持研究动机，不填入新结果表。ours.py 是旧 p3 冻结实现，不代表 IDEA 全部已经落地。机制 fixtures、MemPA RSI、Pi/MemPA 验收与本机环境缺项均需保留待办证据。
 
-**Smoke（E0）**
+### II.9 变更与文档维护
 
-| 基准 | 选样 | 关键点 |
-| --- | --- | --- |
-| Pi | `researcher` 的 `researcher_task_001`、`_004`、`_006` | 含 001/004 → 006 依赖链，验 workspace 延续、AppWorld 工具、PROC/COMP |
-| Vita | `U010122`，10 subtasks，`memory_type=rewrite` | 跨 subtask 记忆、服务工具、simulation JSON、用户聚合 |
-| LifeSim | `event_childcare_154910448`，`--n_events_per_sequence 2` | 跨事件偏好记忆、每轮 `(intent, reply)`、eval→metric |
-| MemPA | 交互：`user_a --acc-range 1-15`；计分：`user_a --acc-range 1-108` + score | 交互验 `evolv_01` 提交与 `pre_01` 回滚；计分验 33 probe |
+基准 hook、选样、模型参数兼容与输出格式变化追加根 modify.md，说明原因、影响、是否改变原始语义、验证证据或尚未验证状态。复杂逻辑注释解释约束与原因，不复制函数逐行行为。
 
-**Subset**
+README 负责导航；design 是设计与详细规约；AGENT.md 是短规则入口；AGENT 只保留当前交接任务/结果，不建立重复 handbook/schema/runbook。旧文档从 Git 历史追溯，不在活跃目录反复留副本。
 
-- Pi：`researcher`、`Financier`、`marketer`、`pharmacist` 各取 `episode.yaml` 前 6 项（24 tasks；**严禁按编号排序**；`marketer` 前 5 是 005、011、015、004、001）。
-- Vita：`U010122`(10)、`A891207`(20)、`B471882`(14)、`B865629`(16)、`D975700`(11)、`F360923`(11)、`J681677`(16)、`K585155`(14)，共 8 users / 112 subtasks。
-- LifeSim：8 大场景各取第 1 条，共 8 users × 10 = 80 events：
-  `event_childcare_154910448`、`event_dining_26048991`、`event_education_201818308`、`event_elderlycare_15246257`、`event_entertainment_50094292`、`event_mental_health_310983391`、`event_sport_health_357218472`、`event_travel_314421839`。
-- MemPA：`user_a` 完整时间线（94 普通 + 5 forced + 33 probe）。
-
-**主实验**
-
-- Pi：4 persona × 20 = 80 tasks；单基座 1 重复起，正式 leaderboard 补 `--run 3`。
-- Vita：排除 `U202619` 后 55 users / 761 subtasks；`groundtruth` 仅 oracle。
-- LifeSim：8 类 ×3 条 = 24 users / 240 events（标准）；预算充足扩至 112 测试用户 / 1,120 events；**显式排除 `long_horizon`**（119 组重复 ID 冲突）。
-- MemPA：排除 `user_b` 后的 `user_a`、`user_c`、`user_d`，3 users / 297 主线 + 99 probe；样本仅 3–4 人，不做跨用户显著性，只逐用户列值。
-
-### 6.3 机制实验
-
-- **E2 历史扰动**：Vita `U010122/sub_U010122_8`；`@original`、`@scope`、`@correction`、`@irrelevant`、`@rejected`；注入点在 `PersonalizationAgent` 可见记忆/历史通道；先干跑确认原记忆读到。计分：两版动作均正确的对数 / 有效对数。
-- **E3 偏好突变**：Vita `sub_8 → sub_9`；`@keep` (A→A)、`@once` (B→A)、`@persistent` (B→B)；经原用户消息通道在执行前送达；V9 原历史冲突或接口无法送达则记 0 并登记阻点。另附 MemPA 自然变更 `pre_01 → evolv_01 → fin_08`。
-- **E4 交互决策**：Pi `researcher_task_002`，两个前缀各强制 ask/act 跑 4 条局部分支 + 开场自由/全程 act 2 条整场轨迹；MemPA `fin_09`/`fin_23` 各强制 send/suppress 共 4 条分支。冻结前缀时登记 turn/event_id 与 workspace 快照。
-
-所有机制变体标为 `原始 ID @ 条件`，不与原生 leaderboard 分数混报。
-
----
-
-## 7. 记录、预算与产物
-
-- **配置优先级**：CLI > experiment > benchmark > model > default。
-- **目录**：`results/<experiment>/<benchmark>/<method>/<model>/<run_id>/`，含 `manifest.json`、`attempts/<id>/{native,logs,traces,state,usage.jsonl,checks.json,status.json}`、`summary.json`。
-- **状态枚举**：`not_started | blocked | smoke_passed | formal_passed | failed | skipped`。
-- **Attempt 选择**：默认 `latest_successful`；manifest 保留全部 attempt。
-- **去重键**：`(run_id, benchmark, method, model, user, case, repeat, variant)`；评分失败重评不新增交互、只计一次。
-- **统计**：按用户 cluster bootstrap（1000 次）；MemPA 3–4 人不做用户级显著性，逐用户列值。
-- **预算**：首轮 `repeat_count=1`；`max_calls_per_case=100`、`max_tokens_per_case=120000`；超预算记 case 失败并写 usage/status。
-- **成本**：`usage.jsonl` 按 role/stage/call_id 记录 input/output tokens、耗时、retry、error；单独记 `summary`/`rsi_update`。
-
----
-
-## 8. 隔离与安全
-
-- 隐藏字段（gold、rubric、simulator interior、judge、future tasks）只留在原生归档；actor/controller 的 Observation 不含。
-- Pi `restrict_to_workspace=true`；simulator/evaluator 与 actor 尽量进程/权限隔离。
-- MemPA probe：主线 `commit`，probe `read_only + skip_consolidation + discard`；probe 前后主线状态哈希一致。
-- 假想反馈只写 planning 日志，不写 `Hₜ`、`M`、`z` 的公开历史。
-- 凭据只存环境变量名；日志不写明文 key。
-- 并发按 run 隔离 workspace、端口、数据库、输出；一个逻辑样本只计一次。
-
----
-
-## 9. 验收
-
-| 项 | 通过条件 |
-| --- | --- |
-| 原生流程贯通 M0 | 同一源码与原助手，直接运行与经项目脚本运行得到一致阶段、case 顺序、工具通道、评测入口；冻结轨迹可交原 evaluator。 |
-| M1 16 格 | 每格 `checks.json` 有“真实助手决定 → 原生返回 → 原生终止 → 原评测产物”闭环；工具环境至少 1 次真实工具返回；LifeSim 验 `intent/reply`。 |
-| 隔离与持久化 | 带标记隐藏字段 actor/controller 读不到；跨会话验单次例外到期与长期纠正；MemPA probe 前后主线哈希一致；重启恢复匹配。 |
-| RSI 与预算 | 规则证据命中真实 `event_id`；冻结后 `theta_hash` 恒定；等长摘要 token 可复查；评分失败重评只计一次。 |
-| 可追溯 | 从 `reports/index.json` 任一单元格反查 run/attempt/case/原生分数/对话/工具/脚本配置。 |
-
----
-
-## 10. 当前风险与 blocked 项
-
-| 项 | 状态 | 说明 |
-| --- | --- | --- |
-| Pi Docker 镜像 | 未拉取 | 需固定 `zzzhr97/pi-bench` digest |
-| Vita `models.yaml` | 只有 example | 需填 actor/user/evaluator 端点与 key |
-| MemPA OpenRouter/Docker | 未配置 | `nanobot_file_memory` 无服务；mem0/memos 另列 |
-| LifeSim embedding | 未下载 | `Qwen3-Embedding-0.6B` |
-| STITCH 官方上游/venv | 当前快照缺失 | `vendor/stitch` 需从锁定 commit 安装，否则 `blocked` |
-| 模型端点/凭据 | 未提供 | 需 `config/models/*.yaml` + 环境变量 |
-| 机制实验 fixtures | 待构造 | E2/E3/E4 的注入文本、预期动作、快照格式 |
-| MemPA 计分 smoke | 高成本 | 完整 99+33 中位数约 21.2h；交互 smoke 用 `1-15` |
-
-这些项不影响写代码，但影响 smoke/正式运行；缺失时 `scripts/check_env.py` 和 `checks.json` 记为 `blocked`。
-
----
-
-## 11. 参考
-
-- Notion：<https://app.notion.com/p/3ff200d7109280699628d1cf59d08625>
-- 工程规约 v2：`Idea/I3Agent-四基准工程规约.md`
-- 审阅 board：`board.md`
-- Pi-Bench：<https://github.com/Simplified-Reasoning/Pi-Bench>
-- VitaBench 2.0：<https://github.com/meituan-longcat/VitaBench-2.0>
-- MemPABench：<https://github.com/mempabench/mempabench>
-- LifeSim：<https://github.com/sii-research/lifesim>
-- 旧 pilot：`backup/NovOurs/`
-- 旧 Notion 快照：`backup/docs/project/notion-experiment-section.md`
+参考来源：既有 Notion 研究记录与原工程规约，以及本地参考项目 rad_gym_final 的 shell 启动/功能模块分离。参考其组织方式，不复制其训练、模型和评测参数。原项目来源与具体接入版本见 modify.md、config/upstream.lock.json。

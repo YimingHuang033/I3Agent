@@ -8,15 +8,15 @@ param(
 $ErrorActionPreference = 'Stop'
 if ($Experiment -eq 'smoke2' -and $Method -eq 'ours') { throw 'ours is outside the current baseline-only smoke2 scope.' }
 $ProgressPreference = 'SilentlyContinue'
-$root = Split-Path $PSScriptRoot
+$root = Split-Path (Split-Path $PSScriptRoot)
 Set-Location $root
-if (-not (Test-Path config/local/judge.dpapi)) { throw 'Create local user-bound judge.dpapi first; see smoke_test.md' }
+if (-not (Test-Path config/local/judge.dpapi)) { throw 'Create local user-bound judge.dpapi first; see AGENT.md and AGENT/smoke-test2.md' }
 if ($Benchmark -in @('pi','mempa')) { throw 'Use the Linux environment after its P0 checks; this launcher is Windows-only for LifeSim/Vita.' }
 $active = @(Get-ScheduledTask -TaskName 'I3Agent*' -ErrorAction SilentlyContinue | Where-Object {$_.State -in @('Running','Queued')})
 if ($active.Count -ge 4) { throw 'Four I3Agent tasks are already running; wait for a free slot.' }
 $name = "I3Agent-Ops-$Prefix-$Benchmark-$Method"
 if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) { throw "Task exists; use a new prefix: $name" }
-$argsLine = "-NoProfile -ExecutionPolicy Bypass -File `"$root/scripts/slai_smoke.ps1`" -Benchmark $Benchmark -Methods $Method -Prefix $Prefix -ModelProfile $ModelProfile -Experiment $Experiment"
+$argsLine = "-NoProfile -ExecutionPolicy Bypass -File `"$root/scripts/windows/slai_smoke.ps1`" -Benchmark $Benchmark -Methods $Method -Prefix $Prefix -ModelProfile $ModelProfile -Experiment $Experiment"
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $argsLine -WorkingDirectory $root
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Days 7) -MultipleInstances IgnoreNew

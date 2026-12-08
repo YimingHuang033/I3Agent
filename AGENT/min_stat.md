@@ -1,10 +1,10 @@
 # I3Agent 最小与全部实验 token 统计（SLAI-PC 实测）
 
-> 历史运维统计快照：部分状态/预算已过时，新增 smoke2 范围、最新 ours 通过记录及统计修正要求见 smoke-test2.md。本次只取回保存，未重新执行统计；不作为最终总量承诺。
+> 历史运维统计快照：部分状态/预算已过时，新增 smoke2 范围、最新 ours 通过记录及统计修正要求见 smoke-test2.md。本次仅迁移工具和明细文件位置，未重新执行统计；不作为最终总量承诺。
 
 生成时间：2026-12-08T02:02:52+00:00（UTC）
-生成脚本：`scripts/token_stats.py` → `scripts/write_min_stat.py`
-机器可读明细：`AGENT/min_stat_detail.json`、`AGENT/min_stat_forecast.json`
+生成脚本：`tools/token_stats.py` → `tools/write_min_stat.py`
+机器可读明细：`results/accounting/min_stat_detail.json`、`results/accounting/min_stat_forecast.json`
 
 ## 1. 运行环境与覆盖
 
@@ -123,15 +123,15 @@ Vita 5 个非 native 方法仍在跑；其完成后从上表 Vita 剩余中扣�
 
 ```powershell
 Set-Location C:\Users\260010191\Projects\I3Agent
-.venvs\lifesim\Scripts\python.exe scripts/token_stats.py `
-  --out AGENT/min_stat_detail.json --forecast-out AGENT/min_stat_forecast.json
-.venvs\lifesim\Scripts\python.exe scripts/write_min_stat.py
+.venvs\lifesim\Scripts\python.exe tools/token_stats.py `
+  --out results/accounting/min_stat_detail.json --forecast-out results/accounting/min_stat_forecast.json
+.venvs\lifesim\Scripts\python.exe tools/write_min_stat.py
 ```
 
 统计只读 `results/**/gateway.jsonl`（本机新结果 + `backup/I3Agent-Benchmarks/results`），不调用模型、不启动 benchmark。输出：
 
-- `AGENT/min_stat_detail.json`：逐 run 的 calls/prompt/completion/reasoning/total、role 拆分、checks/status。
-- `AGENT/min_stat_forecast.json`：per-benchmark×method 的 per-unit profile、scope 单元数、低/基准/高。
+- `results/accounting/min_stat_detail.json`：逐 run 的 calls/prompt/completion/reasoning/total、role 拆分、checks/status。
+- `results/accounting/min_stat_forecast.json`：per-benchmark×method 的 per-unit profile、scope 单元数、低/基准/高。
 - 本文件：`AGENT/min_stat.md`。
 
 代表日志（可直接追溯）：

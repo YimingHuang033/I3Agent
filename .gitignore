@@ -19,8 +19,24 @@ vendor/
 # Runtime artifacts (templates and .gitkeep stay tracked)
 results/*
 !results/.gitkeep
-AGENT/logs/runtime/
+logs/*
+!logs/.gitkeep
+!logs/operations.md
+!logs/templates/
+!logs/audits/
+logs/audits/*
+!logs/audits/slai-results-20261208.jsonl
+!logs/audits/handoff-state-20261208.json
+!results/accounting/
+results/accounting/*
+!results/accounting/min_stat_detail.json
+!results/accounting/min_stat_forecast.json
 *.log
 
 # Worktrees
 .worktrees/
+
+# Per-machine environments and overrides
+.venvs/
+config/models/local*.yaml
+config/experiments/local*/

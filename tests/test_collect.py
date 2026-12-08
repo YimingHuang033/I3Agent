@@ -1,6 +1,6 @@
 import json
 
-from scripts import collect
+from tools import collect
 
 
 def write(path, value):

@@ -1,5 +1,5 @@
 # Opt-in smoke profile. Keep separate from the existing thinking-mode runs.
-# SLAI-PC operators may select this profile under AGENT/smoke_test.md authorization.
+# SLAI-PC operators may select this profile under AGENT/smoke-test2.md authorization (execution is currently paused).
 model_id: qwen3.5-9b-lmstudio-nothinking
 roles:
   actor: &local

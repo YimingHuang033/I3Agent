@@ -3,7 +3,7 @@ import sys
 
 import pytest
 
-from scripts import check_lifesim_smoke
+from tools import check_lifesim_smoke
 
 
 def test_failed_recheck_replaces_old_pass(tmp_path, monkeypatch):

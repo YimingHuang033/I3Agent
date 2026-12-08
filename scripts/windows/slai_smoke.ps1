@@ -10,14 +10,14 @@ if ($Experiment -eq 'smoke2') {
     if (-not $PSBoundParameters.ContainsKey('Methods')) { $Methods = @('stateforge','voi','revoir','stitch_official') }
     if ($Methods -contains 'ours') { throw 'ours is outside the current baseline-only smoke2 scope.' }
 }
-Set-Location (Split-Path $PSScriptRoot)
+Set-Location (Split-Path (Split-Path $PSScriptRoot))
 $env:PYTHONUTF8 = '1'
 if (-not $env:JUDGE_API_KEY) {
     $secure = Get-Content config/local/judge.dpapi | ConvertTo-SecureString
     $env:JUDGE_API_KEY = [Net.NetworkCredential]::new('', $secure).Password
 }
 $python = ".venvs/$Benchmark/Scripts/python.exe"
-$logDir = "results/$Experiment/dispatch/$Prefix/$Benchmark"
+$logDir = "logs/dispatch/$Experiment/$Prefix/$Benchmark"
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 $failed = 0
 foreach ($method in $Methods) {
@@ -26,7 +26,7 @@ foreach ($method in $Methods) {
     $err = Join-Path $logDir "$method.err"
     $controller = if ($method -eq 'stitch_official') { '.venvs/lifesim/Scripts/python.exe' } else { $python }
     $proc = Start-Process -Wait -PassThru -FilePath $controller -WorkingDirectory (Get-Location).Path -ArgumentList @(
-        'scripts/run_one.py','--experiment',$Experiment,'--benchmark',$Benchmark,
+        'tools/run_one.py','--experiment',$Experiment,'--benchmark',$Benchmark,
         '--method',$method,'--model',$ModelProfile,'--run-id',$runId,'--execute'
     ) -RedirectStandardOutput $out -RedirectStandardError $err
     [PSCustomObject]@{run_id=$runId;exit_code=$proc.ExitCode;ended=(Get-Date).ToString('o')} |

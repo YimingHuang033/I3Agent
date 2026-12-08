@@ -7,7 +7,7 @@
 - signal: repository initialized at `I3Agent/I3Agent`; worktree `DPSK` created at `I3Agent/DPSK`
 - action: wrote design.md, README.md, controller/worker scaffold, config, docs and agent_ops plan
 - evidence: `DPSK/design.md`, `DPSK/README.md`, `DPSK/AGENT/ops_plan.md`
-- next: provision Python worker envs, Docker image, model credentials, embedding and STITCH vendor; run `python scripts/check_env.py`
+- next: provision Python worker envs, Docker image, model credentials, embedding and STITCH vendor; run `python tools/check_env.py`
 
 ## 2026-12-06 23:20 CST — No benchmark executed
 - actor: Claude Code
@@ -16,7 +16,7 @@
 - signal: user requested “不用运行, 只需编写”
 - action: no model call, no benchmark runner, no evaluator was started; no result file was created
 - evidence: `DPSK/results/` contains only `.gitkeep`
-- next: after environment provisioning, start with a dry run (`scripts/run_one.py` without `--execute`), then an interaction smoke
+- next: after environment provisioning, start with a dry run (`tools/run_one.py` without `--execute`), then an interaction smoke
 
 ## 2026-12-07 19:44 CST — SLAI-PC smoke debugging
 
@@ -42,7 +42,7 @@
 - Run `sampled01_lifesim_native` completed at 20:55:43 with exit 0. Independent verification completed at 21:02:05 with exit 0 and wrote attempt `checks.json`.
 - Covered `event_childcare_154910448`, one event, native two-round setting. All seven native judge outputs parsed, all 16 API calls succeeded without truncation, and recomputed native metrics exactly matched stored scores.
 - Native scores are IR/IC explicit and implicit 0, NAT 60, COH 60, PA 57.1, EA 80, RR 0. Zero IR/IC values were confirmed from all four sub-intent ratings using the native parser.
-- Verifier is `scripts/check_lifesim_smoke.py --attempt <attempt-directory>`, executed using the LifeSim worker Python.
+- Verifier is `tools/check_lifesim_smoke.py --attempt <attempt-directory>`, executed using the LifeSim worker Python.
 - The old input hash was computed after native IR/IC prompt mutation. Verification reconstructs that historical hash scope explicitly. Future workers hash before evaluation. Stored scores and judge outputs were preserved.
 - LifeSim StateForge and VitaBench native remain running. Other methods and the two Linux-dependent benchmarks remain pending.
 
@@ -93,7 +93,7 @@
 
 ## 2026-12-07 22:27 CST — Smoke summaries discover all runs and reconcile old liveness
 
-- Fixed `scripts/collect.py` to scan manifests instead of requiring a pre-existing summary. Live collection now discovers 32 historical smoke runs. Smoke completion is selected only with passing checks and a scores artifact; failed checks and unverified completion remain distinct.
+- Fixed `tools/collect.py` to scan manifests instead of requiring a pre-existing summary. Live collection now discovers 32 historical smoke runs. Smoke completion is selected only with passing checks and a scores artifact; failed checks and unverified completion remain distinct.
 - Two current controller/native-adapter process inventories, separated by two seconds, identified exactly the four active experiments and no old native adapter orphans. Ten old attempts still said `running` despite no matching process and over 30 minutes without artifact activity. Each was changed to `interrupted`, preserving the entire previous status and process evidence in its own `status-reconciliation.json`. No score or native trace was edited.
 - The protected live runs remain LifeSim REVOIR, repaired LifeSim VoI, Vita StateForge and Vita VoI. Rebuilt summaries distinguish three verified completed runs, four active runs, ten interrupted diagnostic runs and fifteen failed diagnostic runs.
 - Interrupted attempts now return a failure on repeated dispatch, preserving their evidence until a new run/attempt ID is chosen. Local suite passed 27 tests, including manifest discovery without summaries, verification failures, missing score artifacts and interrupted-attempt reuse.
@@ -153,3 +153,10 @@
 - User clarified smoke does not require a minimum viable research experiment. Supersedes prior requirements for full Vita users or MemPA first-probe coverage.
 - Vita selects original sub_U010122_1 via adapter-only native loader selection; source data and native execution/evaluation unchanged, selection hash recorded. MemPA acc-range 1-1; LifeSim first event; Pi task_001.
 - Four baselines x four benchmarks remain required. No tests, benchmark runs or model calls started; code changes are untested per pause request.
+
+## 2026-12-08 shell/logs/documentation layout
+
+- Referenced the extracted rad_gym_final project under TimRSI; no reference source/data copied into this repository.
+- scripts now contains shell entrypoints and windows PowerShell compatibility; Python implementations moved to tools. AGENT keeps only current tasks, matrix and report; merged conventions into root AGENT.md and design.md Part II.
+- New operational logs go to root logs; result artifacts stay under results. Historical attempts remain in place and readers support old logs. LifeSim native simulation logs remain evaluator input under results/native.
+- design.md Part I is concept/math/flow/model limits only; engineering, dependencies and future experiment engineering belong to Part II. No tests, scripts, experiments or model calls executed during this refactor; changes remain unverified at runtime.

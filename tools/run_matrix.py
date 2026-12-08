@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tools"))
 
 import run_one  # noqa: E402
 
@@ -35,14 +35,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--experiment", required=True)
     parser.add_argument("--benchmarks", default="pi,vita,mempa,lifesim")
-    parser.add_argument("--methods", default="native,stitch_official,stateforge,voi,revoir,ours")
+    parser.add_argument("--methods", default=None)
     parser.add_argument("--model", default="default")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--run-prefix", default=None)
     args = parser.parse_args(argv)
 
     benchmarks = [item.strip() for item in args.benchmarks.split(",") if item.strip()]
-    methods = [item.strip() for item in args.methods.split(",") if item.strip()]
+    default_methods = "stateforge,voi,revoir,stitch_official" if args.experiment in {"smoke2", "local-smoke2"} else "native,stitch_official,stateforge,voi,revoir,ours"
+    methods = [item.strip() for item in (args.methods or default_methods).split(",") if item.strip()]
+    if args.experiment in {"smoke2", "local-smoke2"} and "ours" in methods:
+        parser.error("ours is outside the current baseline-only smoke2 scope")
     cells = cells_from_config(args.experiment, benchmarks, methods, args.model)
     prefix = args.run_prefix or datetime.now().strftime("m%Y%m%d_%H%M%S")
     results = []

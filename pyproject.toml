@@ -16,7 +16,7 @@ dev = ["pytest>=8.0"]
 stitch = ["sentence-transformers>=3.0"]
 
 [tool.setuptools.packages.find]
-include = ["methods*", "adapters*"]
+include = ["methods*", "adapters*", "tools*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
