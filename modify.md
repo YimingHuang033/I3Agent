@@ -4,7 +4,7 @@
 
 ## 本次审阅与待验事项（2026-12-08）
 
-- smoke2 更正为 SLAI-PC 四基准×六方法全覆盖；原 `run_one.py` 和 LifeSim/Vita 验收器仅识别 experiment=smoke，本次静态扩展 experiment 白名单到 smoke2/local-smoke2，不改原覆盖、解析、评分或聚合逻辑。遵守暂停要求，未运行测试或实验。
+- smoke2 当前仅 SLAI-PC 四基准×四 baseline 16 格；ours 排除，native 仅可选诊断；原 `run_one.py` 和 LifeSim/Vita 验收器仅识别 experiment=smoke，本次静态扩展 experiment 白名单到 smoke2/local-smoke2，不改原覆盖、解析、评分或聚合逻辑。遵守暂停要求，未运行测试或实验。
 
 - 接收 SLAI-PC 提交 `34a972e` 及其工作区修复，保留真实运行证据。Vita 的原生 actor/user completion 上限为 4096；规划分阶段限制为 1024/2048/4096，JSON schema 约束数量；length 时仅抢救完整可解析 JSON 前缀并记录警告，必要时单次重试。这些属于 I3Agent/模型兼容调整，不能称为原 benchmark 默认参数。
 - STITCH 修复 UTF-8、embedding 编码及 intent 诊断，仍使用固定 upstream；可导入不等于端到端通过。

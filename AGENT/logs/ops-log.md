@@ -142,3 +142,8 @@
 - Supersedes the earlier four-new-cell dispatch plan: SLAI-PC must cover all 24 benchmark/method cells. Four hours is a target, never a reason to skip baselines or count cloud evidence as local.
 - Static source checks: Pi task_001 has no dependency; LifeSim permits first-event selection with native two rounds; shortest complete Vita user has 10 subtasks; MemPA pre_01/evolv_01 first occur at acc 15.
 - smoke2 LifeSim now uses one event for integration, retaining two-event E0 separately. Harness verification gates recognize smoke2/local-smoke2; native evaluators unchanged. No tests or experiments executed.
+
+## 2026-12-08 scope clarification: baselines only
+
+- Current smoke2 requires exactly 16 cells: stateforge/voi/revoir/stitch_official on pi/vita/mempa/lifesim. Ours excluded; native optional for diagnostics. Supersedes earlier 24-cell requirements for this smoke2 only.
+- Added AGENT/smoke2_matrix.json as explicit required list. Historical full E0/statistics remain historical; no tests or experiments started.

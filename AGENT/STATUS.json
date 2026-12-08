@@ -149,15 +149,17 @@
         "lifesim"
       ],
       "methods": [
-        "native",
         "stateforge",
         "voi",
         "revoir",
-        "ours",
         "stitch_official"
       ],
-      "cells": 24,
-      "four_hour_completion_guaranteed": false
-    }
+      "cells": 16,
+      "four_hour_completion_guaranteed": false,
+      "ours_in_scope": false,
+      "native_required": false
+    },
+    "baseline_evidence_coverage": 6,
+    "baseline_evidence_total": 16
   }
 }
