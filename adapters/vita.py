@@ -229,6 +229,35 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     if settings.get("log_level"):
         argv.extend(["--log-level", str(settings["log_level"])])
     from vita.cli import main as vita_main
+    # Smoke-only selection: keep each original subtask unchanged and let the
+    # native runner/user/tools/evaluator operate on the selected task normally.
+    import importlib
+    from methods.core import digest
+    native_run = importlib.import_module("vita.run")
+    original_get_tasks = native_run.get_tasks
+    selected_ids = settings.get("smoke_subtask_ids")
+    if selected_ids is not None:
+        if not isinstance(selected_ids, list) or not selected_ids or len(set(selected_ids)) != len(selected_ids):
+            raise ValueError("smoke_subtask_ids must be a nonempty unique list")
+        source_tasks = json.loads((root / "data/vita/domains/personalization/tasks.json").read_text(encoding="utf-8"))
+        raw_selected = [sub for task in source_tasks if task["id"] in config.cases
+                        for sub in task["subtasks"] if sub["subtask_id"] in selected_ids]
+        if {sub["subtask_id"] for sub in raw_selected} != set(selected_ids):
+            raise ValueError("unknown smoke subtask IDs in selected users")
+        write_json(config.out_dir / "selection.json", {
+            "scope": "single_subtask_smoke", "subtask_ids": selected_ids,
+            "source_tasks_sha256": digest(source_tasks), "selected_subtasks_sha256": digest(raw_selected),
+        })
+        def smoke_get_tasks(*args, **kwargs):
+            tasks = original_get_tasks(*args, **kwargs)
+            selected = []
+            for task in tasks:
+                subtasks = [sub for sub in task.subtasks if sub.subtask_id in selected_ids]
+                if not subtasks:
+                    raise ValueError(f"no selected smoke subtask for {task.id}")
+                selected.append(task.model_copy(deep=True, update={"subtasks": subtasks}))
+            return selected
+        native_run.get_tasks = smoke_get_tasks
 
     old_argv = sys.argv
     sys.argv = argv
@@ -239,6 +268,7 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
             raise
     finally:
         sys.argv = old_argv
+        native_run.get_tasks = original_get_tasks
 
     native_file = root / "data" / "simulations" / save_name
     if not native_file.exists():

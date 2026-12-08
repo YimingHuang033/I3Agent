@@ -5,6 +5,7 @@ cases:
 - U010122
 repeat_count: 1
 settings:
+  smoke_subtask_ids: [sub_U010122_1]
   memory_type: rewrite
   evaluation_type: trajectory
   max_steps: 50

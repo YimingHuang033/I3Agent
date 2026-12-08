@@ -80,5 +80,12 @@
   ],
   "required_count": 16,
   "ours_in_scope": false,
-  "native": "optional diagnosis only; not part of required matrix"
+  "native": "optional diagnosis only; not part of required matrix",
+  "scope": "one real native case per baseline per benchmark; integration smoke only",
+  "case_selection": {
+    "pi": "researcher_task_001",
+    "lifesim": "event_childcare_154910448 event 1, 2 rounds",
+    "vita": "sub_U010122_1",
+    "mempa": "user_a acc_001 (acc-range 1-1)"
+  }
 }

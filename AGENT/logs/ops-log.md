@@ -147,3 +147,9 @@
 
 - Current smoke2 requires exactly 16 cells: stateforge/voi/revoir/stitch_official on pi/vita/mempa/lifesim. Ours excluded; native optional for diagnostics. Supersedes earlier 24-cell requirements for this smoke2 only.
 - Added AGENT/smoke2_matrix.json as explicit required list. Historical full E0/statistics remain historical; no tests or experiments started.
+
+## 2026-12-08 clarification: integration smoke, one case only
+
+- User clarified smoke does not require a minimum viable research experiment. Supersedes prior requirements for full Vita users or MemPA first-probe coverage.
+- Vita selects original sub_U010122_1 via adapter-only native loader selection; source data and native execution/evaluation unchanged, selection hash recorded. MemPA acc-range 1-1; LifeSim first event; Pi task_001.
+- Four baselines x four benchmarks remain required. No tests, benchmark runs or model calls started; code changes are untested per pause request.

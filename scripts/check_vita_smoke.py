@@ -44,6 +44,18 @@ def verify(attempt: Path):
     Results.model_validate(native)
     tasks = read(source / "data/vita/domains/personalization/tasks.json")
     expected = {task["id"]: len(task["subtasks"]) for task in tasks}
+    selected_ids = (read(attempt / "worker_config.json").get("settings") or {}).get("smoke_subtask_ids")
+    if selected_ids is not None:
+        require(manifest["experiment"] in {"smoke2", "local-smoke2"}, "Subtask smoke selection outside smoke2")
+        require(isinstance(selected_ids, list) and len(selected_ids) == 1, "Expected exactly one smoke subtask")
+        selected = [sub for task in tasks if task["id"] in manifest["cases"]
+                    for sub in task["subtasks"] if sub["subtask_id"] in selected_ids]
+        require({sub["subtask_id"] for sub in selected} == set(selected_ids), "Unknown selected subtask")
+        selection = read(attempt / "selection.json")
+        require(selection["subtask_ids"] == selected_ids, "Recorded selection differs from config")
+        require(selection["source_tasks_sha256"] == digest(tasks), "Native source tasks changed")
+        require(selection["selected_subtasks_sha256"] == digest(selected), "Selected original subtask changed")
+        expected = {task["id"]: sum(sub["subtask_id"] in selected_ids for sub in task["subtasks"]) for task in tasks}
     simulations = native["simulations"]
     require(len(simulations) == len(manifest["cases"]), "Simulation count mismatch")
     require({run["task_id"] for run in simulations} == set(manifest["cases"]), "Selected users mismatch")

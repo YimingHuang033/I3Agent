@@ -14,38 +14,26 @@
 
 `AGENT/min_stat.md` 是运维历史交付，正文尚未包含最新 ours 完成记录，其 Pi/MemPA 仍为假设。不得将其粗估当作四小时保证；后续更新同时保留统计口径和原始明细。
 
-## 2. 更正后的硬要求：四基准均覆盖所有方法
+## 2. 当前 smoke：一个 case 跑通即可
 
-**当前必跑仅四个 baseline × 四个 benchmark = 14 格**：`stateforge / voi / revoir / stitch_official`。**ours 不属于本轮；native 仅为遇到接入故障时的可选诊断，不计入必跑矩阵。** 旧 24 格是过去完整 E0 范围，不能作为本轮任务清单。
+**只做四 baseline × 四 benchmark = 16 格接入 smoke**，方法为 `stateforge / voi / revoir / stitch_official`，清单见 `smoke2_matrix.json`。不跑 ours；native 仅可选故障诊断。每格一个真实 case、一次重复，保留该 case 的原生执行、用户模拟、工具、终止和评测。**不要求最小科研实验成立，也不要求跨事件记忆、偏好演化或 probe 闭环。**
 
-smoke2 缩的是每格数据，不能删方法、关闭规划机制、改 evaluator 或换成静态导入。每格 1 repeat，同一 Qwen3.5-9B 模式和 Judge。机器可读必跑清单见 `AGENT/smoke2_matrix.json`。它验证能否接入运行，不替代正式性能比较或原完整 E0。
+- **Pi**：`researcher_task_001`，无前置依赖，原 max_turns=30/tool_iterations=20 和 PROC/COMP 不改。
+- **LifeSim**：`event_childcare_154910448` 的第 1 event，原 2 rounds；保留该事件原七类评测。不要求第二事件。
+- **Vita**：仅 **`sub_U010122_1`**，属于 `U010122`。原 CLI 的 task-id 是用户 ID，因此 adapter 增加显式 `smoke_subtask_ids` 选样：只在内存副本中选这一个原始 subtask，原字段、原用户信息和原 case 内历史保留；不改 upstream 数据文件、runner、orchestrator 或 evaluator。原选样用户十子任务不是 smoke 的硬要求，上一版判断作废。继续 rewrite、trajectory、max_steps=50；只对选中 case 按原规则评测。
+- **MemPA**：`user_a / acc-range 1-1`，即原 `acc_001` 会话，`nanobot_file_memory / score=false / probe-concurrency=1`。只验原生 run、真实助手/IX_* 兼容和结果落盘；不要求 acc 15、evolv_01 或 pre_01。原完整 scorer 要全时间线，不属于这个单 case smoke；不把交互通过叫作完整评分通过。
 
-### 各基准的最小范围与边界
+**成功定义**：当前 baseline 实际产生决策，原生 case 完整运行并正常结束，输出/轨迹可读，适用的原生评测实际执行且结果可解析，无未解决异常。任务奖励为 0 不等于接入失败；但异常、超时、工具协议错误、评测解析失败不能算通过。导入/单元测试/仅 HTTP 200 不替代实际 case。
 
-- **Pi，4 格**：`researcher / researcher_task_001`。原 `episode.yaml` 明确 `depends_on: []`；保留原 TestChannel/NanoBot/AppWorld、工具、workspace、终止和 PROC/COMP 双评分。`max_turns=30 / tool_iterations=20` 不缩。原 E0 的 `001 → 004 → 006` 依赖链另做，单 `001` 仅证明接入。
-- **LifeSim，4 格**：`single_session / event_childcare_154910448 / user 154910448`，**第 1 event × 原 2 rounds**，profile memory 开启，继续原 simulator、UserAgent 和七类评测。单事件是接入 smoke；跨事件状态/记忆用前 2 events 做扩展检查，不混成单事件验收要求。四个 baseline 分别真实执行。
-- **Vita，4 格**：`personalization / U010122` 的 **10 个原 subtasks**，ID `sub_U010122_1` 至 `sub_U010122_10`；rewrite、trajectory、max_steps=50、原顺序与 memory update 均保留。静态枚举原 `tasks.json` 的 56 个用户，最少就是 10 subtasks，U010122 属于最短档。当前原生选样单位是用户，不能为省时编辑用户 JSON 或改 evaluator 截取子任务。这个最小性仅指子任务数，不代表实测最快用户。
-- **MemPA，4 格**：`user_a / acc-range 1-15 / nanobot_file_memory / score=false / probe-concurrency=1`。原 `pre_01.before_acc=15`，原 `evolv_01.source_acc_num=15`；**若要求从干净主线起保留首个 probe 与演化提交，前缀至少到 15**。保持原 run_plan 顺序、RecordingPA、IX_*、主线 commit、probe read_only + skip_consolidation、checkpoint/restore/discard。若只测 API 返回可缩到 1，但那不足以验这个 benchmark 的关键接入流程，不采用。
+Vita 会记录 `selection.json`（原数据 hash、选中 subtask ID/hash），验收器按一个选中 case 核对 coverage 和原生分数；未设置该选样字段的原 smoke/main 继续完整用户流程。代码仅静态修改，当前禁止运行，尚未实测确认。
 
-Pi/LifeSim 的选样、Vita 最少用户子任务数、MemPA 首个 probe/演化位置已静态核对；**尚未实跑新版矩阵，不能声称这 16 格均已可运行，或每格都是所有可行选样里的绝对耗时最小值。** Pi/MemPA 尚缺统一验收器，必须补真实 checks，不得手写 passed。
+历史结果只作为旧范围/旧提交的参考。若复用，必须列明选中 case 的完整轨迹、对应代码/有效配置与原评测；整用户总 reward 不能冒充该 case reward。四个 baseline 在四个 benchmark 均须有合格本机证据；不能用 ours/native 补格。
 
-MemPA 原完整 scorer 需要全时间线，因此 1-15 只验交互/probe；原完整评分任务另档保留，不放入本轮必跑清单；若后续需要，native `1-108 / score=true` 可验证完整 `99+33` 与 33 probes。若要求“每个方法都完成 MemPA 原完整评分”，四个 baseline 都必须跑完整时间线，不能把 1-15 称为评分通过。
+### 耗时与四小时目标
 
-### 旧证据复用与本机完成判定
+Vita VoI 的 4.66 小时是**完整用户 10 个子任务**，不是单 case。该次 386 次上游调用、约 632.6 万 tokens，覆盖规划、交互、记忆与 Judge；不能拿整用户耗时判断单 case。改成一个 case 后工作量会下降，但没有实测单 case 时间，不能承诺恰好降到十分之一。
 
-当前 baseline 旧证据共 6/16：LifeSim 四个 baseline、Vita StateForge/VoI。LifeSim 为两事件，Vita 为完整用户；native/ours 历史结果另列，不计当前覆盖。它们只作为**相应旧提交**的通过记录；新代码若改变相关执行路径/模型有效配置，必须复跑受影响格子。为四小时目标省略 baseline 不允许，拿云端结果填写本机矩阵也不允许。运维交付 16 格清单，列本机 run/attempt、commit、cases、模式和 checks；每格没有合格本机证据就保持未完成。
-
-### 四小时是目标，不是删格条件
-
-LifeSim 旧四 baseline 两事件合计约 106 分钟；单事件可能减少工作量，但不是严格一半耗时。Vita baseline 已测 StateForge 3.14 小时、VoI 4.66 小时。ours 5.82 小时属于历史旁支，不用于判断本轮耗时。**从零完成 16 格，当前无法承诺 SLAI-PC 四小时内完成。** Pi/MemPA 还没有通过吞吐样本，也不能虚报总时长。
-
-后续恢复执行时先补尚无本机证据的 Pi/MemPA 四个 baseline、Vita REVOIR/STITCH；方法间仍须逐格验收。四小时到点生成阶段报告并保留未完成项，后续继续本机接入调试，不能宣布完整通过。四卡仅分担后续完整 E0/评分/科研实验，或辅助诊断；若选择改为混合机器验收，必须明确报告未满足本机全覆盖。
-
-新版配置在 `config/experiments/smoke2/`。每格外层超时是独立运行保护，不代表 16 格总耗时；到全局四小时窗口不再提交新作业。只按 owned worker PID/进程组停止任务并保留 interrupted，不能杀 LM Studio/其他项目服务。原 Windows launcher 超时树清理问题仍须先修复。
-
-### 为什么 baseline 仍可能慢
-
-现有记录只足以确认 Vita VoI 用了 386 次上游调用、约 632.6 万 tokens，StateForge 用了 250 次、约 256.4 万 tokens；包含 actor、用户模拟、记忆与 judge，不能全算 baseline 规划。VoI/REVOIR 本身还有多候选/假设下的内部规划调用，完整 Vita 用户有 10 个子任务，均增加工作量。LM Studio 历史配置单 slot 会限制并行吞吐。**目前没有按 stage/生成速度/排队拆分实测，不能确定各因素占比，也不将 ours 的慢归因到 baseline。** 运维后续只读分解日志，报告生成、排队、规划、原生交互与评分时间，不通过关闭 baseline 机制来加速。
+四小时仍是 SLAI-PC 全 16 格的目标。恢复执行后按单 case 实测调用、生成/排队/评测时间估计剩余；四小时到点报告已通过与未完成格，不扩成科研验证。运维可自行 debug 接入问题，但不得关闭 baseline 核心机制或改评分来造通过。长任务的四卡辅助结果与本机结果分开记录。当前不执行以上作业。
 
 ## 3. 模型与 WSL 约束
 
@@ -60,9 +48,9 @@ LifeSim 旧四 baseline 两事件合计约 106 分钟；单事件可能减少工
 
 **用途更正**：SLAI-PC 的 16 格接入矩阵不能被预先分流掉。四卡候选用于原完整 E0、MemPA native full、机制/RSI/主实验及辅助诊断。云端成功与本机成功分开记录，不能相互冒充。MemPA native full 为独立长任务。
 
-- Vita 十个数据 ID：`sub_U010122_1` 至 `sub_U010122_10`，原顺序、rewrite、trajectory、max_steps=50。不要截前两个 subtasks或裁记忆让 smoke 变快；只改 native completion cap 的行为见根 `modify.md`。
+- 本轮 Vita 单 case 为 `sub_U010122_1`；完整用户十子任务属于后续实验，不是接入 smoke 验收条件。选样改动及原生评测边界见根 `modify.md`。
 - Pi 四卡完整 E0：`researcher_task_001 → researcher_task_004 → researcher_task_006`，保持依赖共享 workspace。smoke2 的单 `001` 不抵扣完整三任务格子。
-- MemPA baseline 交互仍为 `user_a/1-15`；full native 为 `user_a/1-108`。LifeSim 原完整 E0 为 `event_childcare_154910448` 前 2 events，每 event 2 rounds；smoke2 接入为第 1 event。
+- 本轮 MemPA baseline 为 `user_a/1-1`；1-15 probe/演化验证及 1-108 完整评分均为后续任务。LifeSim 原完整 E0 为 `event_childcare_154910448` 前 2 events，每 event 2 rounds；smoke2 接入为第 1 event。
 - 四卡指用户已有 **BBQCard2 候选资源**，本次未登录、不预设空闲/显存/调度目录/推理服务。届时新建独立 clone/分支，不能覆盖该节点旧 I3Agent 项目或复用其结果。运维先盘点，不影响其他项目；若采用其他四卡节点，按同样约束登记。
 - 四卡实际执行前使用与 SLAI-PC 相同 Git commit，原四基准版本/数据 hash，Qwen 权重、tokenizer、chat template、非思考模式、上下文至少 65536，Judge 与采样保持一致。记录推理后端差异和硬件；不同后端结果分组，不能视为严格同分布复用。
 - 依据实际显存选择每卡副本或 tensor parallel；**4 卡不代表一定可开 4 个 65536 slot**。先小样本实测再估耗时，保留重试/排队开销；目前不承诺云端完成时间。
@@ -87,7 +75,7 @@ Windows LifeSim/Vita 的四 baseline接入 smoke，可用 `AGENT/start_smoke.ps1
 ## 6. 验收、统计与交付
 
 - 每格记录机器、commit、upstream/data hash、case IDs、原生阶段、有效配置、模式/slot/context、run/attempt ID；原始失败/length/抢救/重试不能删除。真实消息、工具动作与返回、评分输入及结果必须闭环。
-- LifeSim/Vita 继续原有 `scripts/check_*_smoke.py` 与原聚合；Pi 要 PROC+COMP、实际工具/工作目录证据；MemPA 要主线/probe 前后状态 hash、只读/回滚/commit 证据。partial/blocked/interrupted/failed 与 full_pass 分开。
+- LifeSim/Vita 继续原有 `scripts/check_*_smoke.py` 与原聚合；Pi 要 PROC+COMP、实际工具/工作目录证据；MemPA 单 case 要原生会话、助手/工具返回和持久化产物；本轮不要求 probe/演化状态验证。partial/blocked/interrupted/failed 与 full_pass 分开。
 - 运行产物：`results/<experiment>/<benchmark>/<method>/<model_id>/<run>/attempts/aNN/`，保留 manifest、worker_config、command、native、logs、traces、state、gateway/usage、scores、checks、status。运行代码仍在 scripts/adapters/methods，运维说明/日志/审阅统一在 AGENT，原基准差异统一根 modify.md。
 - 运维完成后生成 `AGENT/smoke2_result.md`：完整 16 格逐项列本机新运行或可合法复用的证据；列真实墙钟、安装/调试开销、尚缺的 baseline 与完整 E0 覆盖；smoke2 接入覆盖与原完整 E0 覆盖分列，不能相互冒充。
 - 更新 `AGENT/min_stat.md` 及其机器明细：**新增 smoke2 全 16 格、四小时阶段实际量、原完整 E0、最小科研包、全部实验分开估算**；按 benchmark×method×模式×role/stage 去重实际调用，远程 Judge 和本地 Qwen tokens 分列，失败调试单列。原报告混合 thinking/nothinking profile、推断方法的 prompt+completion 不等 total、E7=0 但配置缺失等问题要明确修正；缺失写 unknown，不作为零成本。不能用总 token 粗减已完成 token 得到严格剩余 cell 预算。
