@@ -6,6 +6,7 @@ param(
     [ValidateSet('smoke','smoke2')][string]$Experiment = 'smoke'
 )
 $ErrorActionPreference = 'Stop'
+if ($Experiment -eq 'smoke2' -and $Method -eq 'ours') { throw 'ours is outside the current baseline-only smoke2 scope.' }
 $ProgressPreference = 'SilentlyContinue'
 $root = Split-Path $PSScriptRoot
 Set-Location $root

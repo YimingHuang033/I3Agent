@@ -6,6 +6,10 @@ param(
     [ValidateSet('smoke','smoke2')][string]$Experiment = 'smoke'
 )
 $ErrorActionPreference = 'Stop'
+if ($Experiment -eq 'smoke2') {
+    if (-not $PSBoundParameters.ContainsKey('Methods')) { $Methods = @('stateforge','voi','revoir','stitch_official') }
+    if ($Methods -contains 'ours') { throw 'ours is outside the current baseline-only smoke2 scope.' }
+}
 Set-Location (Split-Path $PSScriptRoot)
 $env:PYTHONUTF8 = '1'
 if (-not $env:JUDGE_API_KEY) {
