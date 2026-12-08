@@ -176,6 +176,8 @@ def _run_native(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
 
 
 def _evaluate(config: WorkerConfig, root: Path, actor_config: dict[str, Any], judge_config: dict[str, Any]) -> dict[str, Any]:
+    import yaml
+
     from src.evaluation.runner import TraceEvaluationRunner
 
     result = asyncio.run(
@@ -196,8 +198,23 @@ def _evaluate(config: WorkerConfig, root: Path, actor_config: dict[str, Any], ju
     result["task_results"] = [
         json.loads(Path(path).read_text()) for path in result.get("score_paths", [])
     ]
-    if not result["task_results"] or result["checklist_evaluated_tasks"] != len(config.cases) or result["proactiveness_evaluated_tasks"] != len(config.cases):
-        raise RuntimeError("Pi evaluator did not score all selected tasks")
+    checklist = int(result.get("checklist_evaluated_tasks") or 0)
+    proactive = int(result.get("proactiveness_evaluated_tasks") or 0)
+    if proactive != len(config.cases):
+        raise RuntimeError("Pi evaluator did not score proactiveness for all selected tasks")
+    if checklist != len(config.cases):
+        # Some original tasks (e.g. researcher_task_001) carry no checklist
+        # objectives. The native evaluator skips them deliberately; that is
+        # not a parse failure. Any task that does carry criteria must be scored.
+        not_applicable = []
+        for case in config.cases:
+            path = root / "data" / config.user / "tasks" / case / "task.yaml"
+            payload = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            criteria = (payload.get("objectives") or {}).get("checklist") or []
+            if criteria or (payload.get("objectives") or {}).get("tools"):
+                raise RuntimeError(f"Pi evaluator did not score checklist task {case}")
+            not_applicable.append(case)
+        result["checklist_not_applicable"] = not_applicable
     write_json(config.out_dir / "scores.json", result)
     return result
 

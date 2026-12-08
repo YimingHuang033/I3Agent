@@ -67,8 +67,15 @@ class VoiMethod(Method):
         selected = question if (question is not None and ask_value > act_value) else action
         if selected["type"] == "ask":
             state["questions"] = state.get("questions", 0) + 1
-            # LifeSim requires (estimated intent, reply), including questions.
-            selected["diagnostics"] = {"intent": max(belief, key=lambda item: item["weight"])["text"]}
+        # LifeSim requires (estimated intent, reply) on every assistant turn,
+        # including plain responses and questions. Keep a model-supplied intent
+        # only when it is a non-empty string.
+        diagnostics = selected.get("diagnostics")
+        if not isinstance(diagnostics, dict):
+            diagnostics = {}
+        if not str(diagnostics.get("intent") or "").strip() and belief:
+            diagnostics["intent"] = max(belief, key=lambda item: item["weight"])["text"]
+            selected["diagnostics"] = diagnostics
         state["last_decision"] = {
             "act_value": act_value,
             "ask_value": ask_value if math.isfinite(ask_value) else None,

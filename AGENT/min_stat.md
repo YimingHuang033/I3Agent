@@ -1,10 +1,34 @@
 # I3Agent 最小与全部实验 token 统计（SLAI-PC 实测）
 
-> 历史运维统计快照：部分状态/预算已过时，新增 smoke2 范围、最新 ours 通过记录及统计修正要求见 smoke-test2.md。本次仅迁移工具和明细文件位置，未重新执行统计；不作为最终总量承诺。
-
 生成时间：2026-12-08T02:02:52+00:00（UTC）
 生成脚本：`tools/token_stats.py` → `tools/write_min_stat.py`
 机器可读明细：`results/accounting/min_stat_detail.json`、`results/accounting/min_stat_forecast.json`
+
+> 本文件包含 2026-12-08 local-smoke2 本机实测（含墙钟）作为当前 smoke 口径；下方历史 24 格/E0 表保留为历史，不得冒充本轮。
+
+## 0. 当前 smoke2 本机实测（16 格，2026-12-08）
+
+来源：`results/accounting/smoke2_detail.json`，只读扫描 `logs/local-smoke2/**/gateway.jsonl`，不调用模型。16 个通过 attempt 的合计：
+
+| benchmark | 通过格 | calls | total | 远程 judge | 本机 Qwen | 墙钟 |
+|---|---:|---:|---:|---:|---:|---:|
+| lifesim | 4 | 204 | 172,030 | 61,988 | 110,042 | 957.1 s |
+| vita | 4 | 599 | 2,035,174 | 38,689 | 1,996,485 | 5,664.0 s |
+| mempa | 4 | 448 | 4,728,721 | 92,055 | 4,636,666 | 6,447.2 s |
+| pi | 4 | 485 | 1,222,367 | 0 | 1,222,367 | 2,086.8 s |
+| **合计** | **16** | **1,736** | **8,158,292** | **192,732** | **7,965,560** | **15,155.1 s ≈ 4 h 12.6 min** |
+
+- 墙钟来自每个 attempt 的 `status.json` worker.elapsed_sec，已写入 `smoke2_detail.json` 的 `wall_sec`/`wall_min`；不是上游调用 elapsed 之和。
+- 低/中/高预算：按实测 total 的 0.6×/1.0×/1.7× = **4,894,975 / 8,158,292 / 13,869,096 total tokens**；只是 smoke 规模估算，不是科研总量。
+- 失败/重试单列：36 个未通过 attempt，5,510 calls、39,886,377 tokens、墙钟 21,843.9 s（约 6 h 4 min）；包含 0.8B 跑飞、工具/契约失败和人为停止的 STITCH 长跑。它们不计入 16 格通过量，也不删除。
+- reasoning tokens 是 completion 的子集，没有再次加总；缺失 usage 记 unknown，不按 0 补。MemPA 的 judge role 是 `live_judge`；Pi 本轮原生评测没有 judge 调用（task_001 无 checklist），judge=0 是真实值。
+- 命令与退出码（全部在仓库根执行）：
+  - `python tools/run_one.py --experiment local-smoke2 --benchmark <b> --method <m> --model <q08|hybrid|v9> --run-id <id> --execute`：16 个有效 attempt 退出码 0；失败 attempt 退出码 1/2，均已保留。
+  - `python tools/check_{lifesim,vita,pi,mempa}_smoke.py --attempt <attempt>`：16 个通过格退出码 0。
+  - `python tools/collect.py --experiment local-smoke2`：退出码 0，collect 40 个 run。
+  - `python tools/token_stats.py --results-root logs/local-smoke2 --out results/accounting/smoke2_detail.json --forecast-out results/accounting/smoke2_forecast.json`：退出码 0。
+- 环境：LM Studio 0.8B `-c 131072 --parallel 2`（单请求 ≥50k 实测）；9B `-c 65536 --parallel 2`（单请求 32k）；远程 judge `deepseek-v4.1-flash-economy`，reasoning_effort=none。两个模型同时加载约 7.8 GB 显存。
+- 旧证据：下方 §2/§3 是旧版本/旧范围快照，不能抵扣本轮 16 格；本轮没有复用旧 attempt。
 
 ## 1. 运行环境与覆盖
 
@@ -128,7 +152,7 @@ Set-Location C:\Users\260010191\Projects\I3Agent
 .venvs\lifesim\Scripts\python.exe tools/write_min_stat.py
 ```
 
-统计只读 `results/**/gateway.jsonl`（本机新结果 + `backup/I3Agent-Benchmarks/results`），不调用模型、不启动 benchmark。输出：
+统计只读 `logs/**/gateway.jsonl` 及历史 `results/**/gateway.jsonl`（本机新结果 + `backup/I3Agent-Benchmarks/results`），不调用模型、不启动 benchmark。输出：
 
 - `results/accounting/min_stat_detail.json`：逐 run 的 calls/prompt/completion/reasoning/total、role 拆分、checks/status。
 - `results/accounting/min_stat_forecast.json`：per-benchmark×method 的 per-unit profile、scope 单元数、低/基准/高。

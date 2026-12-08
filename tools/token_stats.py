@@ -92,12 +92,16 @@ def scan(root: Path) -> tuple[list[dict], int]:
     files = 0
     if not root.exists():
         return runs, files
+    logs_root = root if root.name == "logs" else (root.parent if root.parent.name == "logs" else None)
     for gw in sorted(root.rglob("gateway.jsonl")):
-        meta = split_path(gw, root)
+        base = logs_root or root
+        meta = split_path(gw, base)
         if meta is None:
             continue
+        if logs_root is not None and root.name != "logs" and meta["experiment"] != root.name:
+            continue
         files += 1
-        attempt_dir = root.parent / "results" / gw.parent.relative_to(root) if root.name == "logs" else gw.parent
+        attempt_dir = base.parent / "results" / gw.parent.relative_to(base) if logs_root is not None else gw.parent
         role_acc: dict[str, dict] = defaultdict(lambda: {
             "calls": 0, "ok": 0, "errors": 0, "prompt_tokens": 0,
             "completion_tokens": 0, "reasoning_tokens": 0,
@@ -143,6 +147,7 @@ def scan(root: Path) -> tuple[list[dict], int]:
         checks = load_json(attempt_dir / "checks.json")
         manifest = load_json(attempt_dir.parent.parent / "manifest.json")
         status = load_json(attempt_dir / "status.json")
+        worker = (status.get("stages") or {}).get("worker") or {}
         command = load_json(attempt_dir / "command.json")
         cases = manifest.get("cases") or manifest.get("case_ids") or []
         run = {
@@ -168,8 +173,10 @@ def scan(root: Path) -> tuple[list[dict], int]:
             "checks_subtasks": sum((checks.get("subtask_coverage") or {}).values()) or None,
             "manifest_cases": cases,
             "manifest_settings": manifest.get("settings"),
-            "status_stage": (status.get("stages") or {}).get("worker", {}).get("status"),
-            "status_exit_code": (status.get("stages") or {}).get("worker", {}).get("exit_code"),
+            "status_stage": worker.get("status"),
+            "status_exit_code": worker.get("exit_code"),
+            "wall_sec": round(float(worker.get("elapsed_sec") or 0.0), 1),
+            "wall_min": round(float(worker.get("elapsed_sec") or 0.0) / 60.0, 2),
             "command_target": command.get("target") or command.get("benchmark") or command.get("args"),
         }
         runs.append(run)
@@ -406,7 +413,7 @@ def build_forecast(detail: dict) -> dict:
         if siblings:
             fields = ("calls_per_unit", "prompt_tokens_per_unit", "completion_tokens_per_unit",
                       "total_tokens_per_unit", "judge_tokens_per_unit")
-            return ({f: statistics.median(p[f] for p in siblings) for f in fields},
+            return ({f: statistics.median(p.get(f, 0.0) for p in siblings) for f in fields},
                     "inferred_from_benchmark")
         return _unmeasured_profile(bench), "assumed"
 
@@ -420,11 +427,11 @@ def build_forecast(detail: dict) -> dict:
                     cells.append({"benchmark": bench, "method": method, "units": 0,
                                   "status": "blocked_or_not_applicable", "source": source})
                     continue
-                calls = units * prof["calls_per_unit"]
-                prompt = units * prof["prompt_tokens_per_unit"]
-                completion = units * prof["completion_tokens_per_unit"]
-                total = units * prof["total_tokens_per_unit"]
-                judge = units * prof["judge_tokens_per_unit"]
+                calls = units * prof.get("calls_per_unit", 0.0)
+                prompt = units * prof.get("prompt_tokens_per_unit", 0.0)
+                completion = units * prof.get("completion_tokens_per_unit", 0.0)
+                total = units * prof.get("total_tokens_per_unit", 0.0)
+                judge = units * prof.get("judge_tokens_per_unit", 0.0)
                 local = max(0.0, total - judge)
                 cells.append({
                     "benchmark": bench, "method": method, "units": units,

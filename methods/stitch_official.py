@@ -16,7 +16,7 @@ from typing import Any
 
 from .core import digest, dump
 from .base import Action, BlockedError, Method, Observation, public_view
-from .policy import ACTION_SCHEMA
+from .policy import ACTION_SCHEMA, action_schema, stop_hint, tool_requirements
 
 
 class StitchOfficialMethod(Method):
@@ -214,8 +214,11 @@ class StitchOfficialMethod(Method):
         view, self.state = self.retrieve(public, self.state)
         action = self.model.json(  # type: ignore[return-value]
             "Execute the current request using the official STITCH retrieval result. Return one action. "
-            + ACTION_SCHEMA,
+            + ACTION_SCHEMA
+            + stop_hint(view)
+            + tool_requirements(view),
             view,
+            schema=action_schema(view),
         )
         if isinstance(action, dict):
             diagnostics = action.get("diagnostics")

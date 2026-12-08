@@ -183,6 +183,17 @@ def tool_names(observation: Observation) -> set[str]:
     return names
 
 
+def tool_parameters(observation: Observation, name: str) -> dict[str, Any] | None:
+    for tool in observation.get("tools") or []:
+        if not isinstance(tool, dict):
+            continue
+        function = tool.get("function") if tool.get("type") == "function" else tool
+        if isinstance(function, dict) and function.get("name") == name:
+            parameters = function.get("parameters")
+            return parameters if isinstance(parameters, dict) else None
+    return None
+
+
 def validate_action(
     action: Any,
     observation: Observation,
@@ -220,6 +231,20 @@ def validate_action(
         allowed = tool_names(observation)
         if name not in allowed:
             raise ContractError(f"tool {name!r} is not in Observation.tools ({sorted(allowed)!r})")
+        parameters = tool_parameters(observation, name) or {}
+        properties = parameters.get("properties")
+        if isinstance(properties, dict) and parameters.get("additionalProperties") is not True:
+            unknown = sorted(set(arguments) - set(properties))
+            if unknown:
+                raise ContractError(
+                    f"tool {name!r} does not accept arguments {unknown!r}"
+                )
+        missing = [
+            key for key in (parameters.get("required") or [])
+            if key not in arguments
+        ]
+        if missing:
+            raise ContractError(f"tool {name!r} requires arguments {missing!r}")
     if action_type == "wait":
         # Wait means "suppress this turn" only on a native branch that exposes it.
         if "wait" not in capabilities:

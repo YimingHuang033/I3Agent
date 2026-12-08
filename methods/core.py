@@ -97,6 +97,35 @@ def normalize_response_format(payload: dict[str, Any], config: dict[str, Any]) -
         }
 
 
+def normalize_tool_choice(payload: dict[str, Any], config: dict[str, Any]) -> None:
+    """LM Studio only accepts string tool_choice values, not forced-call objects."""
+    if config.get("tool_choice_as_required") and isinstance(payload.get("tool_choice"), dict):
+        payload["tool_choice"] = "required"
+
+
+def normalize_messages(payload: dict[str, Any], config: dict[str, Any]) -> None:
+    """Local Qwen templates reject a missing user turn or a late system turn.
+
+    Native harnesses sometimes send only tool/assistant messages for an
+    internal consolidation step. This shim keeps the request renderable; it
+    does not change benchmark data or scores.
+    """
+    if not config.get("strict_chat_template"):
+        return
+    messages = payload.get("messages")
+    if not isinstance(messages, list) or not messages:
+        return
+    system_indexes = [i for i, m in enumerate(messages) if isinstance(m, dict) and m.get("role") == "system"]
+    if system_indexes and system_indexes != [0]:
+        system = [messages[i] for i in system_indexes]
+        rest = [m for i, m in enumerate(messages) if i not in set(system_indexes)]
+        merged = dict(system[0])
+        merged["content"] = "\n".join(str(m.get("content") or "") for m in system)
+        messages[:] = [merged, *rest]
+    if not any(isinstance(m, dict) and m.get("role") == "user" for m in messages):
+        messages.append({"role": "user", "content": "Continue the task."})
+
+
 class Model:
     """OpenAI-compatible chat transport with explicit usage accounting.
 
@@ -264,16 +293,34 @@ class Model:
         except RuntimeError as error:
             if "truncated" not in str(error):
                 raise
-            # One strict, short retry: some Qwen samples emit prose before the
-            # JSON object and hit the completion cap without a parseable prefix.
-            retry_kwargs = {**kwargs, "temperature": 0.2, "max_tokens": 1024}
-            strict = [
-                {
-                    "role": "system",
-                    "content": "Output exactly one JSON object now. No analysis, no markdown, no prose.",
-                },
-                *messages,
-            ]
+            # One strict retry: some Qwen samples emit prose before the JSON
+            # object and hit the completion cap without a parseable prefix.
+            # A truncated structured answer needs more room, never less, so
+            # double the requested budget (bounded by the model profile).
+            requested = kwargs.get("max_tokens")
+            if requested is None:
+                requested = self.config.get("max_tokens", 4096)
+            retry_kwargs = {
+                **kwargs,
+                "temperature": 0.2,
+                "max_tokens": min(max(int(requested) * 4, 2048), 16384),
+            }
+            strict = copy.deepcopy(messages)
+            if strict and strict[0].get("role") == "system":
+                # Qwen's template rejects a second system message; merge the
+                # strict instruction into the existing leading system turn.
+                strict[0]["content"] = (
+                    "Output exactly one JSON object now. No analysis, no markdown, no prose.\n"
+                    + str(strict[0].get("content") or "")
+                )
+            else:
+                strict = [
+                    {
+                        "role": "system",
+                        "content": "Output exactly one JSON object now. No analysis, no markdown, no prose.",
+                    },
+                    *strict,
+                ]
             text = self.chat(strict, response_format=response_format, **retry_kwargs)
             if self.journal is not None:
                 self.journal.add("model_json_truncation_retry", role=self.role, stage=self.stage)

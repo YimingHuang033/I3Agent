@@ -188,3 +188,21 @@ the audited message boundary and must not be bypassed.
 - 新 worker/controller/transport/gateway/check 输出写根 logs；manifest 记录 logs_dir。原生结果、真实轨迹、评分和验收仍写 results。历史 attempt/logs 与 gateway 保持原位，读路径通过 methods/artifacts.py 兼容。
 - LifeSim 原 sim_log 属于原 evaluator 输入，移新 attempt 的 native/lifesim 原层级；仍调用原 get_eval_dataset/eval/metric，checker 对历史路径保留兼容。不改原 benchmark 源文件、算法、工具或评分定义。
 - 当前用户禁止运行：本次未执行测试、脚本、模型调用或真实 smoke。重构后的运行、WSL 环境与 Pi/MemPA 验收仍由后续运维验证；不得把本次静态修改称为跑通。
+
+## 本机单 case smoke 实跑后的接入修复（2026-12-08，local-smoke2）
+
+本轮按用户授权实际运行了本机 Qwen；以下修改由真实失败暴露，原 benchmark 数据、用户模拟器、评分定义与聚合未改。
+
+- `methods/policy.py`：StateForge/STITCH 的单动作生成改为 `json_schema` 枚举 `Observation.capabilities`，要求非空 `text`，LifeSim 下要求 `diagnostics.intent`。原因：0.8B 会输出未提供的 `wait` 或空文本，原一次修复仍重复同一错误。影响仅限动作格式约束；合法性检查仍在 `validate_action`。
+- `methods/voi.py`：`diagnostics.intent` 不再只给 ask，所有被选动作都补当前最高权重假设。原因：LifeSim 的原生 hook 对 respond 也要求 intent。REVOIR 继承同一路径。
+- `methods/policy.py` 的 ACTION_SCHEMA 追加“原生系统若有结束 token，且请求已满足时原样写入 text”。原因：Vita 只在 assistant 文本含 `###STOP###` 时以 agent_stop 结束；0.8B 会持续调用工具直到 max_steps（原生按 premature 给 0，且不触发 judge）。该句不指定具体 token。
+- `methods/core.py`：JSON 截断后的严格重试把指令并入已有首条 system，而不是再插一条 system。原因：Qwen chat template 拒绝第二条 system（HTTP 400）；真实暴露于 MemPA 与 Pi 的收尾记忆整理。
+- `methods/gateway.py`：新增 `/v1/models` 列表（MemPABench preflight 必须先确认模型被服务）与 SSE 流式转发（MemPABench judge 只走 streaming）；统一凭据解析。流式调用仍逐条写 `gateway_call`，含 usage/finish/错误。
+- `adapters/mempa.py`（仅 Windows 本机兼容，Linux 仍走原生）：用 Win32 `GetProcessTimes` 替代 POSIX `ps`；把 `httpx.Timeout` 桥接到 SDK 使用的 `httpx2.Timeout`；设置 `MEMPA_JUDGE_PIN` 说明固定网关；Windows 无法对目录 fsync，跳过热日志的父目录 fsync（文件本身仍 flush）。MemPA 的 ledger 才是通过依据，worker exit 0 不够。
+- `adapters/pi.py`：选择的任务在原始 `task.yaml` 中确无 checklist objectives 时，允许原生 evaluator 跳过 COMP 并记录 `checklist_not_applicable`；PROC 仍必须为每个选中任务产出结果，有 checklist 的任务缺失仍失败。原因：`researcher_task_001` 原始数据没有 objectives，原实现把它误判为评测缺失。
+- 新增 `tools/check_pi_smoke.py`、`tools/check_mempa_smoke.py`；`tools/run_one.py` 对 pi/mempa 也执行对应 checker。Pi checker 要求 native 任务非 ERROR/TIMEOUT、分数文件与轨迹可读、无 RPC/HTTP/截断错误；MemPA checker 要求 ledger 每步 completed、transcript 非空、judge 调用 200 且有 usage。
+- 未测/边界：9B 仅作 native user 角色或本机高难 case 的 actor，LM Studio 同时加载 0.8B(131072/parallel2) 与 9B(65536/parallel2)；Windows 长路径通过缩短 experiment run id 与 model id 规避，未改系统 LongPaths 注册表。MemPA 仍是 `nanobot_file_memory`、score=false，不声称 full score。
+- `methods/policy.py` 的动作 schema 进一步要求工具环境中的 `name` 属于 Observation.tools，并在 prompt 附上每个工具的 required 参数；`methods/base.py` 按工具 parameters 校验未知/缺失参数，失败进入一次 repair，避免把坏参数送进原生工具导致 TypeError。
+- `methods/core.py` 新增 `normalize_messages`（仅在 `strict_chat_template: true` 的本机 profile 开启）：把迟到 system 合并到首条，并在没有 user turn 时补一条 “Continue the task.”，用于 MemPA/Pi 内部收尾调用；远程模型不受影响。
+- `adapters/vita.py` 新增 `native_stop_guard`，只在 `config/experiments/local-smoke2/vita.yaml` 开启：当动作是 respond、已有 tool 结果、文本足够长且不含问号时，自动补原生 `###STOP###`。这是本机 smoke 的协议完成保护，完整实验默认关闭；不改变原生 evaluator。
+- `tools/token_stats.py` 增加 per-run `wall_sec`/`wall_min`（来自 status.json），并支持 `--results-root logs/<experiment>` 只统计单个实验；预测表对缺失字段容错，不把 unknown 当 0 写入通过结论。

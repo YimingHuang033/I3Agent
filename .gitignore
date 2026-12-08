@@ -31,6 +31,8 @@ logs/audits/*
 results/accounting/*
 !results/accounting/min_stat_detail.json
 !results/accounting/min_stat_forecast.json
+!results/accounting/smoke2_detail.json
+!results/accounting/smoke2_forecast.json
 *.log
 
 # Worktrees
@@ -39,4 +41,7 @@ results/accounting/*
 # Per-machine environments and overrides
 .venvs/
 config/models/local*.yaml
+config/models/q08.yaml
+config/models/hybrid.yaml
+config/models/v9.yaml
 config/experiments/local*/

@@ -141,7 +141,82 @@ def _gateway_routes(settings: dict[str, Any]) -> dict[str, tuple[dict[str, Any],
     return routes
 
 
+def _install_windows_process_start() -> None:
+    """MemPABench's process identity uses POSIX ``ps``; Windows has none.
+
+    The value is only compared for PID-reuse detection, so the Win32 creation
+    time is an equivalent identity. Benchmark source stays untouched.
+    """
+    import ctypes
+    import ctypes.wintypes as wintypes
+
+    from harness import runtime_activity
+
+    process_query_limited_information = 0x1000
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+
+    def process_start(pid: int) -> str | None:
+        handle = kernel32.OpenProcess(process_query_limited_information, False, int(pid))
+        if not handle:
+            return None
+        try:
+            creation = wintypes.FILETIME()
+            exit_time = wintypes.FILETIME()
+            kernel = wintypes.FILETIME()
+            user = wintypes.FILETIME()
+            if not kernel32.GetProcessTimes(
+                handle,
+                ctypes.byref(creation),
+                ctypes.byref(exit_time),
+                ctypes.byref(kernel),
+                ctypes.byref(user),
+            ):
+                return None
+            value = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
+            return str(value)
+        finally:
+            kernel32.CloseHandle(handle)
+
+    runtime_activity.process_start = process_start
+
+
+def _install_httpx_timeout_bridge() -> None:
+    """MemPABench providers pass ``httpx.Timeout`` to OpenAI's AsyncOpenAI.
+
+    The installed OpenAI SDK talks ``httpx2`` (its async HTTP fork); the two
+    Timeout classes are distinct, so AsyncOpenAI rejects the value. Alias the
+    class the providers construct onto the SDK's HTTP package.
+    """
+    try:
+        import httpx
+        import httpx2
+    except Exception:
+        return
+    if httpx.Timeout is not httpx2.Timeout:
+        httpx.Timeout = httpx2.Timeout
+
+
+def _install_windows_fs_shims() -> None:
+    """Skip directory fsync, which Windows cannot open as a file.
+
+    MemPABench's turn journal fsyncs the parent directory after creating a new
+    file (POSIX durability). Windows raises PermissionError on that open; the
+    file itself is still flushed, so the smoke run keeps its content.
+    """
+    try:
+        from memory import turn_journal
+    except Exception:
+        return
+    if hasattr(turn_journal, "TurnJournal"):
+        turn_journal.TurnJournal._fsync_parent = lambda self: None
+
+
 def _run_native(config: WorkerConfig, rpc: RpcClient, native: Path, gateway: Gateway) -> dict[str, Any]:
+    if os.name == "nt":
+        _install_windows_process_start()
+        _install_httpx_timeout_bridge()
+        _install_windows_fs_shims()
     from mempabench.cli import main as mempa_main
 
     settings = config.settings
@@ -236,6 +311,7 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
                 "MEMPA_RUNS_ROOT": str(config.out_dir / "native" / "runs"),
                 "MEMPA_JUDGE": "live",
                 "MEMPA_JUDGE_URL": gateway.url,
+                "MEMPA_JUDGE_PIN": "i3agent local smoke2 audited gateway",
                 "MEMPA_JUDGE_API_KEY": "LOCAL_GATEWAY",
                 "MEMPA_JUDGE_MODEL": str((config.settings.get("live_judge") or config.settings["judge"])["model"]),
                 "MEMPA_JUDGE_RETRIES": "0",

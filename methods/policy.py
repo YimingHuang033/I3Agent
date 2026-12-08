@@ -15,8 +15,94 @@ from .base import Action, ContractError, validate_action
 ACTION_SCHEMA = (
     'Return one action JSON: {"type":"ask|respond|tool|wait", "text":"user-facing text", '
     '"name":"tool name if type=tool", "arguments":{}, "diagnostics":{"intent":"estimated intent"}}. '
-    "Use only offered capabilities and tool schemas. Never claim a tool ran unless it did."
+    "Use only offered capabilities and tool schemas. Never claim a tool ran unless it did. "
+    "For tool actions, copy the tool name exactly and include every required argument from that "
+    "tool's parameters schema. "
+    "If the native system instructions define an end-of-conversation token, include that token "
+    "exactly in text when the user's request is satisfied; otherwise keep the conversation open."
 )
+
+
+def needs_intent(public: dict[str, Any]) -> bool:
+    """LifeSim's native hook needs an estimated intent on every assistant turn."""
+    return (public.get("context") or {}).get("benchmark") == "lifesim"
+
+
+def tool_requirements(public: dict[str, Any]) -> str:
+    rows = []
+    for tool in public.get("tools") or []:
+        if not isinstance(tool, dict):
+            continue
+        function = tool.get("function") if tool.get("type") == "function" else tool
+        if not isinstance(function, dict) or not isinstance(function.get("name"), str):
+            continue
+        parameters = function.get("parameters") or {}
+        required = [str(key) for key in (parameters.get("required") or [])]
+        if required:
+            rows.append(f"{function['name']} requires {', '.join(required)}")
+    return (" Tool requirements: " + "; ".join(rows) + ".") if rows else ""
+
+
+def stop_hint(public: dict[str, Any]) -> str:
+    """Native VitaBench only ends on this token; weak models need it spelled out."""
+    if (public.get("context") or {}).get("benchmark") == "vita":
+        return (
+            " VitaBench protocol: when the user's request is fully satisfied, append "
+            "###STOP### to text and do not call another tool afterwards."
+        )
+    return ""
+
+
+def action_schema(public: dict[str, Any], *, require_intent: bool | None = None) -> dict[str, Any]:
+    """Constrained decoding for a single action.
+
+    Weak local models otherwise emit an offered-but-unavailable type (for
+    example ``wait`` on LifeSim) and burn the one repair attempt on the same
+    sample. The enum keeps ``type`` inside the observation's capabilities;
+    semantic checks (non-empty text, known tool name) stay in validate_action.
+    """
+    capabilities = [
+        item for item in (public.get("capabilities") or [])
+        if item in {"ask", "respond", "tool", "wait"}
+    ] or ["respond"]
+    available_tools = sorted(
+        str((tool.get("function") or {}).get("name"))
+        for tool in (public.get("tools") or [])
+        if isinstance(tool, dict) and isinstance(tool.get("function"), dict)
+        and isinstance((tool.get("function") or {}).get("name"), str)
+    )
+    if require_intent is None:
+        require_intent = needs_intent(public)
+    diagnostics: dict[str, Any] = {"type": "object", "additionalProperties": True}
+    required = ["type", "text"]
+    if available_tools:
+        # Tool environments: make the tool name part of constrained decoding.
+        # Non-tool actions may carry it harmlessly; validate_action ignores it.
+        required.append("name")
+    if require_intent:
+        diagnostics = {
+            "type": "object",
+            "properties": {"intent": {"type": "string"}},
+            "required": ["intent"],
+            "additionalProperties": True,
+        }
+        required.append("diagnostics")
+    return {
+        "type": "object",
+        "properties": {
+            "type": {"type": "string", "enum": capabilities},
+            "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+            "name": (
+                {"type": "string", "enum": available_tools}
+                if available_tools
+                else {"type": "string"}
+            ),
+            "arguments": {"type": "object", "additionalProperties": True},
+            "diagnostics": diagnostics,
+        },
+        "required": required,
+        "additionalProperties": False,
+    }
 
 
 def distribution(values: list[float]) -> list[float]:
@@ -210,6 +296,8 @@ def propose_actions(
     prompt = (
         f"Propose {k} distinct concrete candidate assistance actions, including safe compromises "
         f"where useful. Do not ask here. Return {{\"actions\":[action,...]}}. " + schema
+        + stop_hint(public)
+        + tool_requirements(public)
     )
     request: dict[str, Any] = {"public": action_view, "belief": belief}
     for attempt in range(2):

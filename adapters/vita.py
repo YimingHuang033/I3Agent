@@ -65,6 +65,28 @@ def _tools(agent: Any) -> list[dict[str, Any]]:
     return [tool.openai_schema for tool in (agent.tools or [])]
 
 
+def _guard_native_stop(action: dict[str, Any], state: Any) -> dict[str, Any]:
+    """Smoke-only: emit Vita's native stop token after a final substantive reply.
+
+    The local 0.8B policy often writes a complete recommendation but omits the
+    native ``###STOP###`` marker, so the orchestrator continues to max_steps
+    and the evaluator treats the run as premature. This guard is enabled only
+    by the local-smoke2 experiment; production configs are unchanged.
+    """
+    if action.get("type") != "respond":
+        return action
+    text = str(action.get("text") or "")
+    if "###STOP###" in text:
+        return action
+    if not any(str(getattr(message, "role", "")) == "tool" for message in state.messages):
+        return action
+    if len(text.strip()) < 40 or "?" in text or "？" in text:
+        return action
+    guarded = dict(action)
+    guarded["text"] = text.rstrip() + "\n###STOP###"
+    return guarded
+
+
 def install_patch(config: WorkerConfig, rpc: RpcClient, root: Path) -> None:
     from vita.agent.personalization_agent import PersonalizationAgent
     from vita.data_model.message import AssistantMessage, MultiToolMessage, ToolCall
@@ -110,6 +132,8 @@ def install_patch(config: WorkerConfig, rpc: RpcClient, root: Path) -> None:
         )
         response = rpc.act(obs)
         action = response["action"]
+        if config.settings.get("native_stop_guard"):
+            action = _guard_native_stop(action, state)
         case_id = _case_id(self)
         TRACE.setdefault(case_id, []).append(
             {

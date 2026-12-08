@@ -305,7 +305,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
             log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
     if gateway is not None:
         gateway.stop()
-    if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in {"lifesim", "vita"}:
+    if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in {"lifesim", "vita", "pi", "mempa"}:
         with (logs / "checks.log").open("w", encoding="utf-8") as check_log:
             verification = subprocess.run(
                 [str(worker_python), str(ROOT / "tools" / f"check_{args.benchmark}_smoke.py"),

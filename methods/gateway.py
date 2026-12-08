@@ -19,7 +19,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
 
-from .core import Journal, normalize_response_format
+from .core import Journal, normalize_messages, normalize_response_format, normalize_tool_choice
 
 
 class Gateway:
@@ -73,6 +73,17 @@ class Gateway:
             return self.routes[candidates[0]]
         raise KeyError(f"no gateway route for model {model!r}")
 
+    def _credential(self, config: dict[str, Any]) -> str:
+        key_env = config.get("key_env")
+        api_key = config.get("api_key") or ("EMPTY" if not key_env else None)
+        if key_env:
+            import os
+
+            api_key = os.environ.get(str(key_env))
+            if not api_key:
+                raise RuntimeError(f"missing credential environment variable {key_env}")
+        return str(api_key)
+
     def _handler_class(self) -> type[BaseHTTPRequestHandler]:
         gateway = self
 
@@ -91,8 +102,22 @@ class Gateway:
                 self.wfile.write(body)
 
             def do_GET(self) -> None:  # noqa: N802
-                if self.path.rstrip("/") in {"/health", "/v1/health"}:
+                path = self.path.rstrip("/")
+                if path in {"/health", "/v1/health"}:
                     self._send(200, {"status": "ok", "routes": sorted(gateway.routes)})
+                elif path in {"/models", "/v1/models"}:
+                    # Native harnesses (e.g. MemPABench preflight) verify that
+                    # the named model is served before any scored call.
+                    self._send(
+                        200,
+                        {
+                            "object": "list",
+                            "data": [
+                                {"id": model, "object": "model", "owned_by": "i3agent"}
+                                for model in sorted(gateway.routes)
+                            ],
+                        },
+                    )
                 else:
                     self._send(404, {"error": "not found"})
 
@@ -113,7 +138,7 @@ class Gateway:
 
             def _chat(self, payload: dict[str, Any]) -> None:
                 if payload.get("stream"):
-                    self._send(400, {"error": "streaming is not supported by the audited gateway"})
+                    self._chat_stream(payload)
                     return
                 model = str(payload.get("model") or "")
                 try:
@@ -125,6 +150,8 @@ class Gateway:
                 upstream_payload["model"] = config["model"]
                 upstream_payload.update(config.get("extra_body") or {})
                 normalize_response_format(upstream_payload, config)
+                normalize_tool_choice(upstream_payload, config)
+                normalize_messages(upstream_payload, config)
                 started = time.monotonic()
                 call_id = uuid.uuid4().hex
                 status, data = gateway._forward(config, "/chat/completions", upstream_payload)
@@ -148,6 +175,91 @@ class Gateway:
                         error=None if status < 400 else (data or {}).get("error"),
                     )
                 self._send(status, data if isinstance(data, dict) else {"error": "invalid upstream response"})
+
+            def _chat_stream(self, payload: dict[str, Any]) -> None:
+                """Relay SSE frames unchanged; MemPABench's judge only streams."""
+                model = str(payload.get("model") or "")
+                try:
+                    config, role = gateway.route(model)
+                except KeyError as error:
+                    self._send(404, {"error": str(error)})
+                    return
+                upstream_payload = dict(payload)
+                upstream_payload["model"] = config["model"]
+                upstream_payload.update(config.get("extra_body") or {})
+                normalize_response_format(upstream_payload, config)
+                normalize_tool_choice(upstream_payload, config)
+                normalize_messages(upstream_payload, config)
+                started = time.monotonic()
+                call_id = uuid.uuid4().hex
+                usage = None
+                finish_reasons: list[Any] = []
+                status = 200
+                error: Any = None
+                try:
+                    request = urllib.request.Request(
+                        str(config.get("base_url") or "").rstrip("/") + "/chat/completions",
+                        data=json.dumps(upstream_payload, ensure_ascii=False).encode("utf-8"),
+                        headers={
+                            "Content-Type": "application/json",
+                            "Authorization": f"Bearer {gateway._credential(config)}",
+                        },
+                    )
+                    with urllib.request.urlopen(request, timeout=config.get("timeout", 180)) as response:
+                        status = response.status
+                        self.send_response(status)
+                        self.send_header("Content-Type", "text/event-stream")
+                        self.send_header("Cache-Control", "no-cache")
+                        self.send_header("Connection", "close")
+                        self.end_headers()
+                        self.close_connection = True
+                        for raw in response:
+                            self.wfile.write(raw)
+                            self.wfile.flush()
+                            line = raw.decode("utf-8", "replace").strip()
+                            if not line.startswith("data:"):
+                                continue
+                            data_line = line[5:].strip()
+                            if not data_line or data_line == "[DONE]":
+                                continue
+                            try:
+                                frame = json.loads(data_line)
+                            except json.JSONDecodeError:
+                                continue
+                            if isinstance(frame, dict) and frame.get("usage"):
+                                usage = frame["usage"]
+                            for choice in (frame.get("choices") or []) if isinstance(frame, dict) else []:
+                                if choice.get("finish_reason"):
+                                    finish_reasons.append(choice["finish_reason"])
+                except urllib.error.HTTPError as http_error:
+                    status = http_error.code
+                    try:
+                        error = json.loads(http_error.read().decode("utf-8", "replace"))
+                    except Exception:
+                        error = f"upstream HTTP {status}"
+                    self._send(status, {"error": error})
+                except Exception as exception:  # noqa: BLE001
+                    status = 500
+                    error = f"{type(exception).__name__}: {exception}"
+                    try:
+                        self._send(500, {"error": error})
+                    except Exception:
+                        pass
+                finally:
+                    if gateway.journal is not None:
+                        gateway.journal.add(
+                            "gateway_call",
+                            call_id=call_id,
+                            role=role,
+                            model=model,
+                            upstream_model=config["model"],
+                            status=status,
+                            elapsed=time.monotonic() - started,
+                            finish_reasons=finish_reasons,
+                            usage=usage,
+                            error=error,
+                            streamed=True,
+                        )
 
             def _embeddings(self, payload: dict[str, Any]) -> None:
                 model = str(payload.get("model") or "")
