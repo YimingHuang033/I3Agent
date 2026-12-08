@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     attempt_dir.mkdir(parents=True, exist_ok=True)
 
     with attempt_lock(attempt_dir):
-        if args.execute and args.experiment == "smoke" and args.benchmark in {"lifesim", "vita"}:
+        if args.execute and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in {"lifesim", "vita"}:
             previous = terminal_smoke_exit(attempt_dir)
             if previous is not None:
                 print(json.dumps({"status": "reused_terminal_attempt", "exit_code": previous, "run_dir": str(run_dir)}))
@@ -301,7 +301,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
             log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
     if gateway is not None:
         gateway.stop()
-    if code == 0 and args.experiment == "smoke" and args.benchmark in {"lifesim", "vita"}:
+    if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in {"lifesim", "vita"}:
         with (attempt_dir / "logs" / "checks.log").open("w", encoding="utf-8") as check_log:
             verification = subprocess.run(
                 [str(worker_python), str(ROOT / "scripts" / f"check_{args.benchmark}_smoke.py"),

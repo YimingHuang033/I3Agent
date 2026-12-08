@@ -29,7 +29,7 @@ def verify(attempt: Path):
         return json.loads(path.read_text(encoding="utf-8"))
 
     manifest = read(attempt.parent.parent / "manifest.json")
-    require(manifest["experiment"] == "smoke" and manifest["benchmark"] == "vita", "Expected a VitaBench smoke")
+    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2"} and manifest["benchmark"] == "vita", "Expected a VitaBench smoke")
     worker = read(attempt / "worker_result.json")
     require(worker["status"] == "completed", "Worker did not complete")
     filename = worker["native"].replace("\\", "/").rsplit("/", 1)[-1]

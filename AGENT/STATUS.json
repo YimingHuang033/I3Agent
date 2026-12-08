@@ -140,12 +140,24 @@
     "coverage_is_previous_run_evidence_not_current_commit_regression": true,
     "wsl": "Ubuntu-24.04 Running WSL2",
     "target_slai_wall_seconds": 14400,
-    "local_new_cells": [
-      "pi/native",
-      "pi/ours",
-      "mempa/native",
-      "mempa/ours"
-    ],
-    "pending_full_e0_cells": 14
+    "pending_full_e0_cells": 14,
+    "required_local_matrix": {
+      "benchmarks": [
+        "pi",
+        "vita",
+        "mempa",
+        "lifesim"
+      ],
+      "methods": [
+        "native",
+        "stateforge",
+        "voi",
+        "revoir",
+        "ours",
+        "stitch_official"
+      ],
+      "cells": 24,
+      "four_hour_completion_guaranteed": false
+    }
   }
 }

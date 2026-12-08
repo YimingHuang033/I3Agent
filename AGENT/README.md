@@ -22,4 +22,4 @@
 
 可交给接手 agent 的指令：
 
-> 先读 AGENT/smoke-test2.md。目前禁止启动任何运行；负责人恢复后，按四小时预算补 Pi/MemPA native+ours，复用并注明旧证据；长任务按四卡候选队列处理。运维可自行 debug，保持原生 eval，更新 smoke2_result.md 与 min_stat.md。Mac 禁止实验。
+> 先读 AGENT/smoke-test2.md。目前禁止启动任何运行；负责人恢复后，在 SLAI-PC 完成四基准×六方法 24 格最小接入矩阵；可复用未受改动影响的旧证据，但不得省略 baseline 或用四卡结果代替本机覆盖。四小时是目标，不是删格条件。运维可自行 debug，保持原生 eval，更新 smoke2_result.md 与 min_stat.md。Mac 禁止实验。

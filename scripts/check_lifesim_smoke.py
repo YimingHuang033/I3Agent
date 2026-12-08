@@ -40,7 +40,7 @@ def verify(attempt: Path):
     selection = read("selection.json")
     recorded = read("eval_input.json")
     manifest = json.loads((attempt.parent.parent / "manifest.json").read_text(encoding="utf-8"))
-    require(manifest["experiment"] == "smoke" and manifest["benchmark"] == "lifesim", "Expected a LifeSim smoke")
+    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2"} and manifest["benchmark"] == "lifesim", "Expected a LifeSim smoke")
     require(result["status"] == "completed", "Worker did not complete")
     require(scores == recorded["scores"] == result["scores"], "Stored scores disagree")
     inputs = native_eval.get_eval_dataset("run", str(attempt / "logs"))

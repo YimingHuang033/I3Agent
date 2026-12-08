@@ -1,4 +1,4 @@
-# I3Agent smoke-test2：四小时优先贯通与四卡分流
+# I3Agent smoke-test2：所有方法 × 所有基准的最小接入矩阵
 
 > 2026-12-08。**当前只整理和同步，禁止启动任何实验、测试、模型调用或调度任务。** 下述命令是运维后续执行清单。Mac 始终不做实验；“本地四小时”指 SLAI-PC。运维恢复执行后可自行 debug、调整并用新 run 重试，保留证据；不要重启机器或现有模型服务。
 
@@ -14,27 +14,34 @@
 
 `AGENT/min_stat.md` 是运维历史交付，正文尚未包含最新 ours 完成记录，其 Pi/MemPA 仍为假设。不得将其粗估当作四小时保证；后续更新同时保留统计口径和原始明细。
 
-## 2. 新版范围：先补缺，不全量重跑
+## 2. 更正后的硬要求：四基准均覆盖所有方法
 
-smoke2 是**工程快速贯通**，独立于原 `smoke` 24 格和 `smoke_full`，不替代主实验、机制实验或 RSI。原 24 格目标和原配置保留，不把缩小范围标成完整 E0。
+**SLAI-PC 必须能实际执行完整 4 × 6 = 24 格**：每个 benchmark 分别跑 `native / stateforge / voi / revoir / ours / stitch_official`。四个 baseline 是 StateForge、VoI、REVOIR、STITCH；native 和 ours 同时保留作接入对照。上一版只安排 Pi/MemPA native+ours 的“四小时四格包”作废，不能用四卡上的 baseline 代替 SLAI-PC 的本机接入证据。
 
-### SLAI-PC 四小时窗口：已有证据复用 + 4 个新 cell
+smoke2 缩的是每格数据，不能删方法、关闭规划机制、改 evaluator 或换成静态导入。每格 1 repeat，同一 Qwen3.5-9B 模式和 Judge。它验证能否接入运行，不替代正式性能比较或原完整 E0。
 
-1. 复用上述 LifeSim 六方法、Vita 四方法通过证据，逐项列明原 commit、模式、范围和 config hash；这是旧版本证据，不能声称新提交已回归通过。若相关接口改动必须新跑，先以 LifeSim native/ours 作回归，计入同一四小时预算并相应分流其余 cell。
-2. **Pi：native、ours 各 1 cell**。persona `researcher`，数据 ID **`researcher_task_001`**，它在原三任务依赖链中最先执行；不选依赖 `001/004` 的 `006` 单独跑。保留原 NanoBot/TestChannel/AppWorld、`/new`、workspace、工具格式和 PROC/COMP 双评分，`max_turns=30`、tool iterations 20 不缩短。
-3. **MemPA：native、ours 各 1 cell**。`user_a / acc-range 1-15 / nanobot_file_memory / score=false / probe-concurrency=1`，保留原顺序、`evolv_01` 主线提交、`pre_01` probe 与 checkpoint/restore/discard，主线 read_write、probe read_only + skip_consolidation。原 run_plan 为实际 step ID/数量依据；先导出清单，若 1-15 未覆盖上述边界，标为部分覆盖并转完整任务，不删前置记录凑范围。**不再缩成纯导入或单条对话**。
-4. MemPA 此窗口验真实 IX_* 和 probe 隔离，不宣称 full 原评分已通过；全量 `99+33` 与 33 probes 另排。Pi/MemPA 必须生成可追溯 checks；目前统一验收器不完整，运维先补齐并记录真实命令，不得手写 `passed`。
+### 各基准的最小范围与边界
 
-新版配置在 `config/experiments/smoke2/{pi,mempa,lifesim,vita}.yaml`。LifeSim/Vita 保持完整事件/子任务配置作为回归/四卡入口；SLAI-PC 不默认对这两项提交全方法矩阵。新结果写 `results/smoke2/`，禁止与旧 smoke 结果混算。
+- **Pi，6 格**：`researcher / researcher_task_001`。原 `episode.yaml` 明确 `depends_on: []`；保留原 TestChannel/NanoBot/AppWorld、工具、workspace、终止和 PROC/COMP 双评分。`max_turns=30 / tool_iterations=20` 不缩。原 E0 的 `001 → 004 → 006` 依赖链另做，单 `001` 仅证明接入。
+- **LifeSim，6 格**：`single_session / event_childcare_154910448 / user 154910448`，**第 1 event × 原 2 rounds**，profile memory 开启，继续原 simulator、UserAgent 和七类评测。单事件是接入 smoke；跨事件状态/记忆用前 2 events 做扩展检查，不混成单事件验收要求。六方法分别真实执行，不只 native/ours。
+- **Vita，6 格**：`personalization / U010122` 的 **10 个原 subtasks**，ID `sub_U010122_1` 至 `sub_U010122_10`；rewrite、trajectory、max_steps=50、原顺序与 memory update 均保留。静态枚举原 `tasks.json` 的 56 个用户，最少就是 10 subtasks，U010122 属于最短档。当前原生选样单位是用户，不能为省时编辑用户 JSON 或改 evaluator 截取子任务。这个最小性仅指子任务数，不代表实测最快用户。
+- **MemPA，6 格**：`user_a / acc-range 1-15 / nanobot_file_memory / score=false / probe-concurrency=1`。原 `pre_01.before_acc=15`，原 `evolv_01.source_acc_num=15`；**若要求从干净主线起保留首个 probe 与演化提交，前缀至少到 15**。保持原 run_plan 顺序、RecordingPA、IX_*、主线 commit、probe read_only + skip_consolidation、checkpoint/restore/discard。若只测 API 返回可缩到 1，但那不足以验这个 benchmark 的关键接入流程，不采用。
 
-### 四小时预算（总墙钟，不是每项四小时）
+Pi/LifeSim 的选样、Vita 最少用户子任务数、MemPA 首个 probe/演化位置已静态核对；**尚未实跑新版矩阵，不能声称这 24 格均已可运行，或每格都是所有可行选样里的绝对耗时最小值。** Pi/MemPA 尚缺统一验收器，必须补真实 checks，不得手写 passed。
 
-- WSL 环境、网络、凭据与 native 工具准备：最多 **30 分钟**。
-- Pi native/ours：各最多 **35 分钟**，合计 70 分钟。
-- MemPA native/ours：各最多 **45 分钟**，合计 90 分钟。
-- debug/一次针对性重试预留 **30 分钟**；整理产物 **20 分钟**。合计 **240 分钟**。
+MemPA 原完整 scorer 需要全时间线，因此 1-15 只验交互/probe；另保留一次 native `1-108 / score=true` 验完整 `99+33` 与 33 probes。若要求“每个方法都完成 MemPA 原完整评分”，六方法都必须跑完整时间线，不能把 1-15 称为评分通过。
 
-这是调度预算，Pi/MemPA 尚无实测吞吐，**不是完成时间保证**。准备超过 30 分钟、任一 cell 超额或需额外回归时，记录 blocker 并将剩余 cell 转四卡队列，不靠压低 turns/steps、截断上下文或跳过 evaluator 强行通过。阶段到点不再提交新任务；运行中的任务只在安全边界停止，超时按 owned worker PID 清理进程树，保留日志与 interrupted 状态，不能杀 LM Studio/其他项目服务。外层强制停止须先修复当前 Windows 只 kill launcher 的问题；WSL 用独立进程组。
+### 旧证据复用与本机完成判定
+
+现有 LifeSim 6 格为两事件，可覆盖更小的接入范围；Vita 4 格为完整用户。它们只作为**相应旧提交**的通过记录；新代码若改变相关执行路径/模型有效配置，必须复跑受影响格子。为四小时目标省略 baseline 不允许，拿云端结果填写本机矩阵也不允许。运维交付 24 格清单，列本机 run/attempt、commit、cases、模式和 checks；每格没有合格本机证据就保持未完成。
+
+### 四小时是目标，不是删格条件
+
+LifeSim 旧六格两事件合计约 146 分钟；单事件可能减少工作量，但不是严格一半耗时。Vita 最短完整用户的 ours 已测 5.82 小时，VoI 已测 4.66 小时。**从零完成 24 格，当前无法承诺 SLAI-PC 四小时内完成。** Pi/MemPA 还没有通过吞吐样本，也不能虚报总时长。
+
+后续恢复执行时先补尚无本机证据的 Pi/MemPA 六方法、Vita REVOIR/STITCH；方法间仍须逐格验收。四小时到点生成阶段报告并保留未完成项，后续继续本机接入调试，不能宣布完整通过。四卡仅分担后续完整 E0/评分/科研实验，或辅助诊断；若选择改为混合机器验收，必须明确报告未满足本机全覆盖。
+
+新版配置在 `config/experiments/smoke2/`。每格外层超时是独立运行保护，不代表 24 格总耗时；到全局四小时窗口不再提交新作业。只按 owned worker PID/进程组停止任务并保留 interrupted，不能杀 LM Studio/其他项目服务。原 Windows launcher 超时树清理问题仍须先修复。
 
 ## 3. 模型与 WSL 约束
 
@@ -47,11 +54,11 @@ smoke2 是**工程快速贯通**，独立于原 `smoke` 24 格和 `smoke_full`�
 
 ## 4. 四卡分流：先排队，当前不提交
 
-**优先队列**：Vita REVOIR/STITCH，各完整 `U010122`；其后 Pi/MemPA 四个 baseline（StateForge、VoI、REVOIR、STITCH），以及 SLAI-PC 四小时未完成的 native/ours。即使单任务能跑，整体预计超出剩余窗口也应转移。MemPA native full 单独长任务，`user_a/1-108/score=true`，不能挤入四小时窗口。
+**用途更正**：SLAI-PC 的 24 格接入矩阵不能被预先分流掉。四卡候选用于原完整 E0、MemPA native full、机制/RSI/主实验及辅助诊断。云端成功与本机成功分开记录，不能相互冒充。MemPA native full 为独立长任务。
 
 - Vita 十个数据 ID：`sub_U010122_1` 至 `sub_U010122_10`，原顺序、rewrite、trajectory、max_steps=50。不要截前两个 subtasks或裁记忆让 smoke 变快；只改 native completion cap 的行为见根 `modify.md`。
 - Pi 四卡完整 E0：`researcher_task_001 → researcher_task_004 → researcher_task_006`，保持依赖共享 workspace。smoke2 的单 `001` 不抵扣完整三任务格子。
-- MemPA baseline 交互仍为 `user_a/1-15`；full native 为 `user_a/1-108`。LifeSim 若回归为 `event_childcare_154910448` 前 2 events，每 event 2 rounds。
+- MemPA baseline 交互仍为 `user_a/1-15`；full native 为 `user_a/1-108`。LifeSim 原完整 E0 为 `event_childcare_154910448` 前 2 events，每 event 2 rounds；smoke2 接入为第 1 event。
 - 四卡指用户已有 **BBQCard2 候选资源**，本次未登录、不预设空闲/显存/调度目录/推理服务。届时新建独立 clone/分支，不能覆盖该节点旧 I3Agent 项目或复用其结果。运维先盘点，不影响其他项目；若采用其他四卡节点，按同样约束登记。
 - 四卡实际执行前使用与 SLAI-PC 相同 Git commit，原四基准版本/数据 hash，Qwen 权重、tokenizer、chat template、非思考模式、上下文至少 65536，Judge 与采样保持一致。记录推理后端差异和硬件；不同后端结果分组，不能视为严格同分布复用。
 - 依据实际显存选择每卡副本或 tensor parallel；**4 卡不代表一定可开 4 个 65536 slot**。先小样本实测再估耗时，保留重试/排队开销；目前不承诺云端完成时间。
@@ -66,20 +73,20 @@ WSL 在正确 Linux controller 环境、模型配置与 worker 路径准备后�
 .venvs/linux/controller/bin/python scripts/run_one.py \
   --experiment local-smoke2 --benchmark pi --method native \
   --model local-wsl --run-id smoke2_pi_native_YYYYMMDD --execute
-# 再 pi/ours、mempa/native、mempa/ours；每项使用新的 run-id
+# 对四个 benchmark 逐一遍历 native,stateforge,voi,revoir,ours,stitch_official；每项新 run-id
 ```
 
 因 CLI 的 experiment 同时决定结果目录，上述输出实际在 `results/local-smoke2/`；运维需在报告显式登记为 smoke2 的 machine-local 配置变体，汇总同时扫描两目录。不要只移动目录破坏绝对产物引用；若改用共享配置 `--experiment smoke2`，须先使 worker_python/endpoint 分层支持 Linux，并记录改动。
 
-Windows LifeSim/Vita 如后续需要回归，可用 `AGENT/start_smoke.ps1 -Experiment smoke2 -Benchmark lifesim -Method native -Prefix <new> -ModelProfile slai-pc-nothinking`；它仍只适用于 Windows 两基准，**不会启动 WSL Pi/MemPA**。旧启动器默认 smoke，不能整批重新启用历史计划任务。
+Windows LifeSim/Vita 的六方法接入 smoke，可用 `AGENT/start_smoke.ps1 -Experiment smoke2 -Benchmark lifesim -Method native -Prefix <new> -ModelProfile slai-pc-nothinking`；它仍只适用于 Windows 两基准，**不会启动 WSL Pi/MemPA**。旧启动器默认 smoke，不能整批重新启用历史计划任务。
 
 ## 6. 验收、统计与交付
 
 - 每格记录机器、commit、upstream/data hash、case IDs、原生阶段、有效配置、模式/slot/context、run/attempt ID；原始失败/length/抢救/重试不能删除。真实消息、工具动作与返回、评分输入及结果必须闭环。
 - LifeSim/Vita 继续原有 `scripts/check_*_smoke.py` 与原聚合；Pi 要 PROC+COMP、实际工具/工作目录证据；MemPA 要主线/probe 前后状态 hash、只读/回滚/commit 证据。partial/blocked/interrupted/failed 与 full_pass 分开。
 - 运行产物：`results/<experiment>/<benchmark>/<method>/<model_id>/<run>/attempts/aNN/`，保留 manifest、worker_config、command、native、logs、traces、state、gateway/usage、scores、checks、status。运行代码仍在 scripts/adapters/methods，运维说明/日志/审阅统一在 AGENT，原基准差异统一根 modify.md。
-- 运维完成后生成 `AGENT/smoke2_result.md`：新 4 格和复用 10 格逐项列结果；列真实墙钟、安装/调试开销、尚缺的 baseline 与完整 E0 覆盖；不能将快速贯通的 4 格算作原完整格全部通过。
-- 更新 `AGENT/min_stat.md` 及其机器明细：**新增 smoke2 四小时包、原完整 E0、最小科研包、全部实验分开估算**；按 benchmark×method×模式×role/stage 去重实际调用，远程 Judge 和本地 Qwen tokens 分列，失败调试单列。原报告混合 thinking/nothinking profile、推断方法的 prompt+completion 不等 total、E7=0 但配置缺失等问题要明确修正；缺失写 unknown，不作为零成本。不能用总 token 粗减已完成 token 得到严格剩余 cell 预算。
+- 运维完成后生成 `AGENT/smoke2_result.md`：完整 24 格逐项列本机新运行或可合法复用的证据；列真实墙钟、安装/调试开销、尚缺的 baseline 与完整 E0 覆盖；smoke2 接入覆盖与原完整 E0 覆盖分列，不能相互冒充。
+- 更新 `AGENT/min_stat.md` 及其机器明细：**新增 smoke2 全 24 格、四小时阶段实际量、原完整 E0、最小科研包、全部实验分开估算**；按 benchmark×method×模式×role/stage 去重实际调用，远程 Judge 和本地 Qwen tokens 分列，失败调试单列。原报告混合 thinking/nothinking profile、推断方法的 prompt+completion 不等 total、E7=0 但配置缺失等问题要明确修正；缺失写 unknown，不作为零成本。不能用总 token 粗减已完成 token 得到严格剩余 cell 预算。
 - 工程修复与现有通过证据的版本差异写 `AGENT/logs/ops-log.md`；基准相对修改追加根 `modify.md`。不靠改 evaluator、丢弃 dependencies、减少方法内部关键分支制造通过。
 
 ## 7. 本次交付状态

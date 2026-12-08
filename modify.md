@@ -4,10 +4,12 @@
 
 ## 本次审阅与待验事项（2026-12-08）
 
+- smoke2 更正为 SLAI-PC 四基准×六方法全覆盖；原 `run_one.py` 和 LifeSim/Vita 验收器仅识别 experiment=smoke，本次静态扩展 experiment 白名单到 smoke2/local-smoke2，不改原覆盖、解析、评分或聚合逻辑。遵守暂停要求，未运行测试或实验。
+
 - 接收 SLAI-PC 提交 `34a972e` 及其工作区修复，保留真实运行证据。Vita 的原生 actor/user completion 上限为 4096；规划分阶段限制为 1024/2048/4096，JSON schema 约束数量；length 时仅抢救完整可解析 JSON 前缀并记录警告，必要时单次重试。这些属于 I3Agent/模型兼容调整，不能称为原 benchmark 默认参数。
 - STITCH 修复 UTF-8、embedding 编码及 intent 诊断，仍使用固定 upstream；可导入不等于端到端通过。
 - MemPA 运维修复会在 disposable native 副本中把非 UTF-8 文本按 GBK/GB18030 解码，并删除 AppleDouble/.DS_Store。该转换尚无通过证据：WSL 优先使用原始 UTF-8 upstream；需要转换时必须列出文件、编码及转换前后哈希并证明内容一致，禁止把这批失败尝试当通过。Windows shim 位于未跟踪 vendor/win_shims，不能成为 Linux 必需依赖。
-- smoke2 仅缩小 Pi 选样到无前置依赖的 researcher_task_001，MemPA 保留 1-15 的主线/probe；不改原生 evaluator。Vita 不切断同用户 10 个 subtasks；LifeSim 不取消两事件记忆链。详见 AGENT/smoke-test2.md。
+- smoke2 仅缩小 Pi 选样到无前置依赖的 researcher_task_001，MemPA 保留 1-15 的主线/probe；不改原生 evaluator。Vita 不切断同用户 10 个 subtasks；LifeSim smoke2 接入缩为第 1 event × 2 rounds；两事件记忆链仍为原 E0/扩展检查，不能声称单事件验证了跨事件持久化。详见 AGENT/smoke-test2.md。
 - Pi/MemPA 标准 checks/scores、WSL 环境、原工具链仍待运维实际验收；本次没有执行测试或实验。
 
 # LifeSim integration

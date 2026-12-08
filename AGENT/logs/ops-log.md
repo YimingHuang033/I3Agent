@@ -136,3 +136,9 @@
 - New plan: AGENT/smoke-test2.md; four-hour SLAI-PC window prioritizes Pi/MemPA native+ours, reuses historical passes, and lists long/remaining cells as four-GPU candidates. Current execution remains paused.
 - Moved agent_ops contents into AGENT; moved schema into AGENT; consolidated native integration notes into root modify.md without changing benchmark source directories or runtime results. monitor.py stays one directory below repository root.
 - Sync order: local review/edit, commit/push, then remote preserve pending work and fast-forward pull. Remote stash remains as recovery evidence; no jobs started.
+
+## 2026-12-08 correction: all baselines on every local benchmark
+
+- Supersedes the earlier four-new-cell dispatch plan: SLAI-PC must cover all 24 benchmark/method cells. Four hours is a target, never a reason to skip baselines or count cloud evidence as local.
+- Static source checks: Pi task_001 has no dependency; LifeSim permits first-event selection with native two rounds; shortest complete Vita user has 10 subtasks; MemPA pre_01/evolv_01 first occur at acc 15.
+- smoke2 LifeSim now uses one event for integration, retaining two-event E0 separately. Harness verification gates recognize smoke2/local-smoke2; native evaluators unchanged. No tests or experiments executed.
