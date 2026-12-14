@@ -1,0 +1,10 @@
+cells:
+- benchmark: pi
+  user: law_trainee
+  cases:
+  - law_trainee_task_001
+  - law_trainee_task_002
+  - law_trainee_task_003
+  - law_trainee_task_004
+  - law_trainee_task_005
+  - law_trainee_task_006

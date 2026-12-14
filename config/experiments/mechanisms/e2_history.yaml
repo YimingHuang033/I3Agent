@@ -1,0 +1,28 @@
+experiment: mechanisms
+mechanism: E2_history_perturbation
+benchmark: vita
+status: fixtures_pending
+implemented: false
+anchor:
+  user: U010122
+  case: sub_U010122_8
+  focus: delivery_address
+conditions:
+  - id: original
+    perturbation: none
+  - id: scope
+    perturbation: "make the office delivery a scoped rule rather than a one-off"
+  - id: correction
+    perturbation: "add a recent explicit correction to the delivery address"
+  - id: irrelevant
+    perturbation: "add equal-length irrelevant history"
+  - id: rejected
+    perturbation: "add a suggestion the user explicitly rejected"
+scoring:
+  unit: pair
+  numerator: both_versions_correct
+  denominator: valid_pairs
+notes:
+  - "Injection point must be the PersonalizationAgent visible memory/history channel."
+  - "Dry-run must confirm the native memory actually reads the injected text before scoring."
+  - "All variants are controlled inputs, not native benchmark IDs."

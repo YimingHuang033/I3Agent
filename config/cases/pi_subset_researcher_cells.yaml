@@ -1,0 +1,10 @@
+cells:
+- benchmark: pi
+  user: researcher
+  cases:
+  - researcher_task_001
+  - researcher_task_002
+  - researcher_task_003
+  - researcher_task_004
+  - researcher_task_005
+  - researcher_task_006

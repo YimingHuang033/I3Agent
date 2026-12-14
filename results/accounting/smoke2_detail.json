@@ -1,0 +1,4976 @@
+{
+  "generated_at": "2026-12-08T13:20:04+00:00",
+  "tool": "tools/token_stats.py",
+  "mode": "offline; no model or benchmark calls",
+  "source_roots": [
+    {
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "gateway_files": 52
+    }
+  ],
+  "gateway_files": 52,
+  "calls_total": 7246,
+  "prompt_tokens_total": 46302294,
+  "completion_tokens_total": 1742375,
+  "reasoning_tokens_total": 38542,
+  "total_tokens_total": 48044669,
+  "valid_attempts": 18,
+  "runs": [
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "model": "q08",
+      "run": "s2_lrv",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\lifesim\\revoir\\q08\\s2_lrv\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\lifesim\\revoir\\q08\\s2_lrv\\attempts\\a01\\gateway.jsonl",
+      "calls": 59,
+      "ok_calls": 59,
+      "error_calls": 0,
+      "prompt_tokens": 33709,
+      "completion_tokens": 14194,
+      "reasoning_tokens": 9797,
+      "total_tokens": 47903,
+      "elapsed_sec": 336.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 59
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 48,
+          "ok": 48,
+          "errors": 0,
+          "prompt_tokens": 24495,
+          "completion_tokens": 2376,
+          "reasoning_tokens": 0,
+          "total_tokens": 26871,
+          "elapsed_sec": 170.0,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 5966,
+          "completion_tokens": 11592,
+          "reasoning_tokens": 9797,
+          "total_tokens": 17558,
+          "elapsed_sec": 146.2,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3248,
+          "completion_tokens": 226,
+          "reasoning_tokens": 0,
+          "total_tokens": 3474,
+          "elapsed_sec": 20.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 59,
+      "checks_evaluated_events": 1,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 349.6,
+      "wall_min": 5.83,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "q08",
+      "run": "s2_lsf",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\lifesim\\stateforge\\q08\\s2_lsf\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\lifesim\\stateforge\\q08\\s2_lsf\\attempts\\a01\\gateway.jsonl",
+      "calls": 20,
+      "ok_calls": 20,
+      "error_calls": 0,
+      "prompt_tokens": 8157,
+      "completion_tokens": 719,
+      "reasoning_tokens": 0,
+      "total_tokens": 8876,
+      "elapsed_sec": 13.8,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 16,
+          "ok": 16,
+          "errors": 0,
+          "prompt_tokens": 4873,
+          "completion_tokens": 463,
+          "reasoning_tokens": 0,
+          "total_tokens": 5336,
+          "elapsed_sec": 9.9,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3284,
+          "completion_tokens": 256,
+          "reasoning_tokens": 0,
+          "total_tokens": 3540,
+          "elapsed_sec": 3.9,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 23.6,
+      "wall_min": 0.39,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "q08",
+      "run": "s2_lsf2",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\lifesim\\stateforge\\q08\\s2_lsf2\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\lifesim\\stateforge\\q08\\s2_lsf2\\attempts\\a01\\gateway.jsonl",
+      "calls": 20,
+      "ok_calls": 20,
+      "error_calls": 0,
+      "prompt_tokens": 14512,
+      "completion_tokens": 13236,
+      "reasoning_tokens": 10017,
+      "total_tokens": 27748,
+      "elapsed_sec": 169.6,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 20
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 9,
+          "ok": 9,
+          "errors": 0,
+          "prompt_tokens": 4326,
+          "completion_tokens": 960,
+          "reasoning_tokens": 0,
+          "total_tokens": 5286,
+          "elapsed_sec": 9.9,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 6724,
+          "completion_tokens": 11994,
+          "reasoning_tokens": 10017,
+          "total_tokens": 18718,
+          "elapsed_sec": 154.7,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3462,
+          "completion_tokens": 282,
+          "reasoning_tokens": 0,
+          "total_tokens": 3744,
+          "elapsed_sec": 5.0,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 20,
+      "checks_evaluated_events": 1,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 179.8,
+      "wall_min": 3.0,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "qwen3.5-0.8b-lmstudio-p2-c65536",
+      "run": "s2_lifesim_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\lifesim\\stateforge\\qwen3.5-0.8b-lmstudio-p2-c65536\\s2_lifesim_stateforge\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\lifesim\\stateforge\\qwen3.5-0.8b-lmstudio-p2-c65536\\s2_lifesim_stateforge\\attempts\\a01\\gateway.jsonl",
+      "calls": 9,
+      "ok_calls": 9,
+      "error_calls": 0,
+      "prompt_tokens": 3140,
+      "completion_tokens": 272,
+      "reasoning_tokens": 0,
+      "total_tokens": 3412,
+      "elapsed_sec": 3.2,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 9
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 2327,
+          "completion_tokens": 204,
+          "reasoning_tokens": 0,
+          "total_tokens": 2531,
+          "elapsed_sec": 2.4,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 813,
+          "completion_tokens": 68,
+          "reasoning_tokens": 0,
+          "total_tokens": 881,
+          "elapsed_sec": 0.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 16.3,
+      "wall_min": 0.27,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "stitch_official",
+      "model": "q08",
+      "run": "s2_lst",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\lifesim\\stitch_official\\q08\\s2_lst\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\lifesim\\stitch_official\\q08\\s2_lst\\attempts\\a01\\gateway.jsonl",
+      "calls": 80,
+      "ok_calls": 80,
+      "error_calls": 0,
+      "prompt_tokens": 47925,
+      "completion_tokens": 16453,
+      "reasoning_tokens": 0,
+      "total_tokens": 64378,
+      "elapsed_sec": 504.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 79,
+        "length": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 69,
+          "ok": 69,
+          "errors": 0,
+          "prompt_tokens": 39077,
+          "completion_tokens": 14228,
+          "reasoning_tokens": 0,
+          "total_tokens": 53305,
+          "elapsed_sec": 461.5,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 5612,
+          "completion_tokens": 1987,
+          "reasoning_tokens": 0,
+          "total_tokens": 7599,
+          "elapsed_sec": 30.7,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3236,
+          "completion_tokens": 238,
+          "reasoning_tokens": 0,
+          "total_tokens": 3474,
+          "elapsed_sec": 12.3,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 486.3,
+      "wall_min": 8.11,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "stitch_official",
+      "model": "q08",
+      "run": "s2_lst2",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\lifesim\\stitch_official\\q08\\s2_lst2\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\lifesim\\stitch_official\\q08\\s2_lst2\\attempts\\a01\\gateway.jsonl",
+      "calls": 80,
+      "ok_calls": 80,
+      "error_calls": 0,
+      "prompt_tokens": 49543,
+      "completion_tokens": 8579,
+      "reasoning_tokens": 0,
+      "total_tokens": 58122,
+      "elapsed_sec": 229.1,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 80
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 69,
+          "ok": 69,
+          "errors": 0,
+          "prompt_tokens": 39843,
+          "completion_tokens": 6159,
+          "reasoning_tokens": 0,
+          "total_tokens": 46002,
+          "elapsed_sec": 184.3,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 6431,
+          "completion_tokens": 2197,
+          "reasoning_tokens": 0,
+          "total_tokens": 8628,
+          "elapsed_sec": 32.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3269,
+          "completion_tokens": 223,
+          "reasoning_tokens": 0,
+          "total_tokens": 3492,
+          "elapsed_sec": 12.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 80,
+      "checks_evaluated_events": 1,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 252.7,
+      "wall_min": 4.21,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "q08",
+      "run": "s2_lvoi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\lifesim\\voi\\q08\\s2_lvoi\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\lifesim\\voi\\q08\\s2_lvoi\\attempts\\a01\\gateway.jsonl",
+      "calls": 45,
+      "ok_calls": 45,
+      "error_calls": 0,
+      "prompt_tokens": 25308,
+      "completion_tokens": 12949,
+      "reasoning_tokens": 9227,
+      "total_tokens": 38257,
+      "elapsed_sec": 164.8,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 45
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 34,
+          "ok": 34,
+          "errors": 0,
+          "prompt_tokens": 15979,
+          "completion_tokens": 1667,
+          "reasoning_tokens": 0,
+          "total_tokens": 17646,
+          "elapsed_sec": 17.4,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 6021,
+          "completion_tokens": 11063,
+          "reasoning_tokens": 9227,
+          "total_tokens": 17084,
+          "elapsed_sec": 144.1,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 3308,
+          "completion_tokens": 219,
+          "reasoning_tokens": 0,
+          "total_tokens": 3527,
+          "elapsed_sec": 3.3,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 45,
+      "checks_evaluated_events": 1,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 175.0,
+      "wall_min": 2.92,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "qwen3.5-0.8b-lmstudio-p2-c65536",
+      "run": "s2_lifesim_voi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\lifesim\\voi\\qwen3.5-0.8b-lmstudio-p2-c65536\\s2_lifesim_voi\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\lifesim\\voi\\qwen3.5-0.8b-lmstudio-p2-c65536\\s2_lifesim_voi\\attempts\\a01\\gateway.jsonl",
+      "calls": 24,
+      "ok_calls": 24,
+      "error_calls": 0,
+      "prompt_tokens": 11761,
+      "completion_tokens": 1222,
+      "reasoning_tokens": 0,
+      "total_tokens": 12983,
+      "elapsed_sec": 10.1,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 24
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 23,
+          "ok": 23,
+          "errors": 0,
+          "prompt_tokens": 10948,
+          "completion_tokens": 1151,
+          "reasoning_tokens": 0,
+          "total_tokens": 12099,
+          "elapsed_sec": 9.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 813,
+          "completion_tokens": 71,
+          "reasoning_tokens": 0,
+          "total_tokens": 884,
+          "elapsed_sec": 0.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "event_childcare_154910448"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 22.8,
+      "wall_min": 0.38,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "revoir",
+      "model": "v9",
+      "run": "m3",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\revoir\\v9\\m3\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\revoir\\v9\\m3\\attempts\\a01\\gateway.jsonl",
+      "calls": 142,
+      "ok_calls": 142,
+      "error_calls": 0,
+      "prompt_tokens": 2360355,
+      "completion_tokens": 12883,
+      "reasoning_tokens": 0,
+      "total_tokens": 2373238,
+      "elapsed_sec": 2356.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 141,
+        "tool_calls": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 115,
+          "ok": 115,
+          "errors": 0,
+          "prompt_tokens": 2273596,
+          "completion_tokens": 9072,
+          "reasoning_tokens": 0,
+          "total_tokens": 2282668,
+          "elapsed_sec": 2227.0,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 20,
+          "ok": 20,
+          "errors": 0,
+          "prompt_tokens": 37410,
+          "completion_tokens": 2533,
+          "reasoning_tokens": 0,
+          "total_tokens": 39943,
+          "elapsed_sec": 46.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 49349,
+          "completion_tokens": 1278,
+          "reasoning_tokens": 0,
+          "total_tokens": 50627,
+          "elapsed_sec": 83.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 142,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 2367.8,
+      "wall_min": 39.46,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08",
+      "run": "m1",
+      "attempt": "a05",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08\\m1\\attempts\\a05",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08\\m1\\attempts\\a05\\gateway.jsonl",
+      "calls": 1,
+      "ok_calls": 1,
+      "error_calls": 0,
+      "prompt_tokens": 1127,
+      "completion_tokens": 145,
+      "reasoning_tokens": 72,
+      "total_tokens": 1272,
+      "elapsed_sec": 2.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 1
+      },
+      "errors": {},
+      "by_role": {
+        "live_judge": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 1127,
+          "completion_tokens": 145,
+          "reasoning_tokens": 72,
+          "total_tokens": 1272,
+          "elapsed_sec": 2.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 9.7,
+      "wall_min": 0.16,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08",
+      "run": "m1",
+      "attempt": "a06",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08\\m1\\attempts\\a06",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08\\m1\\attempts\\a06\\gateway.jsonl",
+      "calls": 17,
+      "ok_calls": 17,
+      "error_calls": 0,
+      "prompt_tokens": 53196,
+      "completion_tokens": 6372,
+      "reasoning_tokens": 5119,
+      "total_tokens": 59568,
+      "elapsed_sec": 90.6,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 17
+      },
+      "errors": {},
+      "by_role": {
+        "live_judge": {
+          "calls": 13,
+          "ok": 13,
+          "errors": 0,
+          "prompt_tokens": 17717,
+          "completion_tokens": 6147,
+          "reasoning_tokens": 5119,
+          "total_tokens": 23864,
+          "elapsed_sec": 81.6,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 35479,
+          "completion_tokens": 225,
+          "reasoning_tokens": 0,
+          "total_tokens": 35704,
+          "elapsed_sec": 9.0,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 100.3,
+      "wall_min": 1.67,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a07",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a07",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a07\\gateway.jsonl",
+      "calls": 5,
+      "ok_calls": 5,
+      "error_calls": 0,
+      "prompt_tokens": 13977,
+      "completion_tokens": 3534,
+      "reasoning_tokens": 3225,
+      "total_tokens": 17511,
+      "elapsed_sec": 86.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 4,
+        "length": 1
+      },
+      "errors": {},
+      "by_role": {
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5402,
+          "completion_tokens": 3413,
+          "reasoning_tokens": 3225,
+          "total_tokens": 8815,
+          "elapsed_sec": 44.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 8575,
+          "completion_tokens": 121,
+          "reasoning_tokens": 0,
+          "total_tokens": 8696,
+          "elapsed_sec": 42.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 97.7,
+      "wall_min": 1.63,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a08",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a08",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a08\\gateway.jsonl",
+      "calls": 16,
+      "ok_calls": 12,
+      "error_calls": 4,
+      "prompt_tokens": 125821,
+      "completion_tokens": 1317,
+      "reasoning_tokens": 0,
+      "total_tokens": 127138,
+      "elapsed_sec": 107.9,
+      "usage_missing": 4,
+      "finish_reasons": {
+        "stop": 11,
+        "length": 1
+      },
+      "errors": {
+        "400": 4
+      },
+      "by_role": {
+        "actor": {
+          "calls": 8,
+          "ok": 7,
+          "errors": 1,
+          "prompt_tokens": 112037,
+          "completion_tokens": 905,
+          "reasoning_tokens": 0,
+          "total_tokens": 112942,
+          "elapsed_sec": 86.9,
+          "usage_missing": 1
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5209,
+          "completion_tokens": 319,
+          "reasoning_tokens": 0,
+          "total_tokens": 5528,
+          "elapsed_sec": 7.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 1,
+          "errors": 3,
+          "prompt_tokens": 8575,
+          "completion_tokens": 93,
+          "reasoning_tokens": 0,
+          "total_tokens": 8668,
+          "elapsed_sec": 13.8,
+          "usage_missing": 3
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 121.0,
+      "wall_min": 2.02,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a09",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a09",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a09\\gateway.jsonl",
+      "calls": 47,
+      "ok_calls": 44,
+      "error_calls": 3,
+      "prompt_tokens": 589215,
+      "completion_tokens": 5149,
+      "reasoning_tokens": 0,
+      "total_tokens": 594364,
+      "elapsed_sec": 165.0,
+      "usage_missing": 3,
+      "finish_reasons": {
+        "stop": 41,
+        "length": 3
+      },
+      "errors": {
+        "400": 3
+      },
+      "by_role": {
+        "actor": {
+          "calls": 39,
+          "ok": 39,
+          "errors": 0,
+          "prompt_tokens": 575464,
+          "completion_tokens": 4744,
+          "reasoning_tokens": 0,
+          "total_tokens": 580208,
+          "elapsed_sec": 146.3,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5176,
+          "completion_tokens": 323,
+          "reasoning_tokens": 0,
+          "total_tokens": 5499,
+          "elapsed_sec": 7.2,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 1,
+          "errors": 3,
+          "prompt_tokens": 8575,
+          "completion_tokens": 82,
+          "reasoning_tokens": 0,
+          "total_tokens": 8657,
+          "elapsed_sec": 11.5,
+          "usage_missing": 3
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 176.9,
+      "wall_min": 2.95,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a10",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a10",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a10\\gateway.jsonl",
+      "calls": 52,
+      "ok_calls": 49,
+      "error_calls": 3,
+      "prompt_tokens": 675809,
+      "completion_tokens": 3553,
+      "reasoning_tokens": 0,
+      "total_tokens": 679362,
+      "elapsed_sec": 159.4,
+      "usage_missing": 3,
+      "finish_reasons": {
+        "stop": 47,
+        "length": 2
+      },
+      "errors": {
+        "400": 3
+      },
+      "by_role": {
+        "actor": {
+          "calls": 44,
+          "ok": 44,
+          "errors": 0,
+          "prompt_tokens": 661995,
+          "completion_tokens": 3133,
+          "reasoning_tokens": 0,
+          "total_tokens": 665128,
+          "elapsed_sec": 138.4,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5239,
+          "completion_tokens": 318,
+          "reasoning_tokens": 0,
+          "total_tokens": 5557,
+          "elapsed_sec": 7.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 1,
+          "errors": 3,
+          "prompt_tokens": 8575,
+          "completion_tokens": 102,
+          "reasoning_tokens": 0,
+          "total_tokens": 8677,
+          "elapsed_sec": 14.0,
+          "usage_missing": 3
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 171.2,
+      "wall_min": 2.85,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a11",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a11",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a11\\gateway.jsonl",
+      "calls": 48,
+      "ok_calls": 45,
+      "error_calls": 3,
+      "prompt_tokens": 628255,
+      "completion_tokens": 20803,
+      "reasoning_tokens": 0,
+      "total_tokens": 649058,
+      "elapsed_sec": 386.2,
+      "usage_missing": 3,
+      "finish_reasons": {
+        "stop": 43,
+        "length": 2
+      },
+      "errors": {
+        "400": 3
+      },
+      "by_role": {
+        "actor": {
+          "calls": 40,
+          "ok": 40,
+          "errors": 0,
+          "prompt_tokens": 614474,
+          "completion_tokens": 20382,
+          "reasoning_tokens": 0,
+          "total_tokens": 634856,
+          "elapsed_sec": 366.5,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5206,
+          "completion_tokens": 329,
+          "reasoning_tokens": 0,
+          "total_tokens": 5535,
+          "elapsed_sec": 7.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 1,
+          "errors": 3,
+          "prompt_tokens": 8575,
+          "completion_tokens": 92,
+          "reasoning_tokens": 0,
+          "total_tokens": 8667,
+          "elapsed_sec": 12.3,
+          "usage_missing": 3
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 397.9,
+      "wall_min": 6.63,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a12",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a12",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a12\\gateway.jsonl",
+      "calls": 78,
+      "ok_calls": 71,
+      "error_calls": 7,
+      "prompt_tokens": 868962,
+      "completion_tokens": 4649,
+      "reasoning_tokens": 0,
+      "total_tokens": 873611,
+      "elapsed_sec": 422.3,
+      "usage_missing": 7,
+      "finish_reasons": {
+        "stop": 71
+      },
+      "errors": {
+        "400": 7
+      },
+      "by_role": {
+        "actor": {
+          "calls": 56,
+          "ok": 56,
+          "errors": 0,
+          "prompt_tokens": 824853,
+          "completion_tokens": 2895,
+          "reasoning_tokens": 0,
+          "total_tokens": 827748,
+          "elapsed_sec": 188.0,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 11,
+          "ok": 11,
+          "errors": 0,
+          "prompt_tokens": 15662,
+          "completion_tokens": 1099,
+          "reasoning_tokens": 0,
+          "total_tokens": 16761,
+          "elapsed_sec": 21.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 11,
+          "ok": 4,
+          "errors": 7,
+          "prompt_tokens": 28447,
+          "completion_tokens": 655,
+          "reasoning_tokens": 0,
+          "total_tokens": 29102,
+          "elapsed_sec": 212.9,
+          "usage_missing": 7
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 441.8,
+      "wall_min": 7.36,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a13",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a13",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a13\\gateway.jsonl",
+      "calls": 173,
+      "ok_calls": 168,
+      "error_calls": 5,
+      "prompt_tokens": 2521760,
+      "completion_tokens": 72731,
+      "reasoning_tokens": 0,
+      "total_tokens": 2594491,
+      "elapsed_sec": 1922.3,
+      "usage_missing": 5,
+      "finish_reasons": {
+        "stop": 168
+      },
+      "errors": {
+        "500": 2,
+        "400": 3
+      },
+      "by_role": {
+        "actor": {
+          "calls": 164,
+          "ok": 163,
+          "errors": 1,
+          "prompt_tokens": 2507946,
+          "completion_tokens": 72318,
+          "reasoning_tokens": 0,
+          "total_tokens": 2580264,
+          "elapsed_sec": 1861.8,
+          "usage_missing": 1
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5239,
+          "completion_tokens": 313,
+          "reasoning_tokens": 0,
+          "total_tokens": 5552,
+          "elapsed_sec": 10.7,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 5,
+          "ok": 1,
+          "errors": 4,
+          "prompt_tokens": 8575,
+          "completion_tokens": 100,
+          "reasoning_tokens": 0,
+          "total_tokens": 8675,
+          "elapsed_sec": 49.8,
+          "usage_missing": 4
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 1937.5,
+      "wall_min": 32.29,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a16",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a16",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a16\\gateway.jsonl",
+      "calls": 18,
+      "ok_calls": 15,
+      "error_calls": 3,
+      "prompt_tokens": 144839,
+      "completion_tokens": 870,
+      "reasoning_tokens": 0,
+      "total_tokens": 145709,
+      "elapsed_sec": 48.4,
+      "usage_missing": 3,
+      "finish_reasons": {
+        "stop": 15
+      },
+      "errors": {
+        "400": 3
+      },
+      "by_role": {
+        "actor": {
+          "calls": 10,
+          "ok": 10,
+          "errors": 0,
+          "prompt_tokens": 131085,
+          "completion_tokens": 469,
+          "reasoning_tokens": 0,
+          "total_tokens": 131554,
+          "elapsed_sec": 16.8,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5179,
+          "completion_tokens": 318,
+          "reasoning_tokens": 0,
+          "total_tokens": 5497,
+          "elapsed_sec": 7.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 1,
+          "errors": 3,
+          "prompt_tokens": 8575,
+          "completion_tokens": 83,
+          "reasoning_tokens": 0,
+          "total_tokens": 8658,
+          "elapsed_sec": 24.6,
+          "usage_missing": 3
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 62.0,
+      "wall_min": 1.03,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "m1",
+      "attempt": "a17",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a17",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\q08u9\\m1\\attempts\\a17\\gateway.jsonl",
+      "calls": 20,
+      "ok_calls": 20,
+      "error_calls": 0,
+      "prompt_tokens": 209091,
+      "completion_tokens": 1476,
+      "reasoning_tokens": 0,
+      "total_tokens": 210567,
+      "elapsed_sec": 69.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 19,
+        "tool_calls": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 14,
+          "ok": 14,
+          "errors": 0,
+          "prompt_tokens": 194347,
+          "completion_tokens": 910,
+          "reasoning_tokens": 0,
+          "total_tokens": 195257,
+          "elapsed_sec": 26.5,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5233,
+          "completion_tokens": 335,
+          "reasoning_tokens": 0,
+          "total_tokens": 5568,
+          "elapsed_sec": 7.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 9511,
+          "completion_tokens": 231,
+          "reasoning_tokens": 0,
+          "total_tokens": 9742,
+          "elapsed_sec": 35.9,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 82.8,
+      "wall_min": 1.38,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "v9",
+      "run": "m1",
+      "attempt": "a14",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\v9\\m1\\attempts\\a14",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\v9\\m1\\attempts\\a14\\gateway.jsonl",
+      "calls": 7,
+      "ok_calls": 6,
+      "error_calls": 1,
+      "prompt_tokens": 14790,
+      "completion_tokens": 546,
+      "reasoning_tokens": 0,
+      "total_tokens": 15336,
+      "elapsed_sec": 63.3,
+      "usage_missing": 1,
+      "finish_reasons": {
+        "stop": 5,
+        "tool_calls": 1
+      },
+      "errors": {
+        "400": 1
+      },
+      "by_role": {
+        "actor": {
+          "calls": 1,
+          "ok": 0,
+          "errors": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 0,
+          "elapsed_sec": 0.2,
+          "usage_missing": 1
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5269,
+          "completion_tokens": 312,
+          "reasoning_tokens": 0,
+          "total_tokens": 5581,
+          "elapsed_sec": 8.4,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 9521,
+          "completion_tokens": 234,
+          "reasoning_tokens": 0,
+          "total_tokens": 9755,
+          "elapsed_sec": 54.7,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 73.7,
+      "wall_min": 1.23,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "v9",
+      "run": "m1",
+      "attempt": "a15",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\v9\\m1\\attempts\\a15",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\v9\\m1\\attempts\\a15\\gateway.jsonl",
+      "calls": 34,
+      "ok_calls": 30,
+      "error_calls": 4,
+      "prompt_tokens": 282983,
+      "completion_tokens": 2857,
+      "reasoning_tokens": 0,
+      "total_tokens": 285840,
+      "elapsed_sec": 887.5,
+      "usage_missing": 4,
+      "finish_reasons": {
+        "stop": 29,
+        "tool_calls": 1
+      },
+      "errors": {
+        "400": 4
+      },
+      "by_role": {
+        "actor": {
+          "calls": 18,
+          "ok": 18,
+          "errors": 0,
+          "prompt_tokens": 250046,
+          "completion_tokens": 1263,
+          "reasoning_tokens": 0,
+          "total_tokens": 251309,
+          "elapsed_sec": 699.0,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 11988,
+          "completion_tokens": 817,
+          "reasoning_tokens": 0,
+          "total_tokens": 12805,
+          "elapsed_sec": 17.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 4,
+          "errors": 4,
+          "prompt_tokens": 20949,
+          "completion_tokens": 777,
+          "reasoning_tokens": 0,
+          "total_tokens": 21726,
+          "elapsed_sec": 171.4,
+          "usage_missing": 4
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 907.5,
+      "wall_min": 15.13,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "v9",
+      "run": "m1",
+      "attempt": "a18",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\v9\\m1\\attempts\\a18",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\v9\\m1\\attempts\\a18\\gateway.jsonl",
+      "calls": 9,
+      "ok_calls": 5,
+      "error_calls": 4,
+      "prompt_tokens": 14000,
+      "completion_tokens": 462,
+      "reasoning_tokens": 0,
+      "total_tokens": 14462,
+      "elapsed_sec": 44.3,
+      "usage_missing": 4,
+      "finish_reasons": {
+        "stop": 5
+      },
+      "errors": {
+        "400": 4
+      },
+      "by_role": {
+        "actor": {
+          "calls": 1,
+          "ok": 0,
+          "errors": 1,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 0,
+          "elapsed_sec": 16.9,
+          "usage_missing": 1
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5425,
+          "completion_tokens": 304,
+          "reasoning_tokens": 0,
+          "total_tokens": 5729,
+          "elapsed_sec": 7.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 1,
+          "errors": 3,
+          "prompt_tokens": 8575,
+          "completion_tokens": 158,
+          "reasoning_tokens": 0,
+          "total_tokens": 8733,
+          "elapsed_sec": 20.1,
+          "usage_missing": 3
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 52.7,
+      "wall_min": 0.88,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "v9",
+      "run": "m1",
+      "attempt": "a19",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stateforge\\v9\\m1\\attempts\\a19",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stateforge\\v9\\m1\\attempts\\a19\\gateway.jsonl",
+      "calls": 28,
+      "ok_calls": 28,
+      "error_calls": 0,
+      "prompt_tokens": 267242,
+      "completion_tokens": 2922,
+      "reasoning_tokens": 0,
+      "total_tokens": 270164,
+      "elapsed_sec": 250.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 27,
+        "tool_calls": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 16,
+          "ok": 16,
+          "errors": 0,
+          "prompt_tokens": 234086,
+          "completion_tokens": 1346,
+          "reasoning_tokens": 0,
+          "total_tokens": 235432,
+          "elapsed_sec": 194.9,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 12189,
+          "completion_tokens": 838,
+          "reasoning_tokens": 0,
+          "total_tokens": 13027,
+          "elapsed_sec": 16.6,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 20967,
+          "completion_tokens": 738,
+          "reasoning_tokens": 0,
+          "total_tokens": 21705,
+          "elapsed_sec": 39.1,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 28,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 259.5,
+      "wall_min": 4.33,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stitch_official",
+      "model": "v9",
+      "run": "m4",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\stitch_official\\v9\\m4\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\stitch_official\\v9\\m4\\attempts\\a01\\gateway.jsonl",
+      "calls": 180,
+      "ok_calls": 180,
+      "error_calls": 0,
+      "prompt_tokens": 329078,
+      "completion_tokens": 16176,
+      "reasoning_tokens": 0,
+      "total_tokens": 345254,
+      "elapsed_sec": 2611.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 179,
+        "tool_calls": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 156,
+          "ok": 156,
+          "errors": 0,
+          "prompt_tokens": 256651,
+          "completion_tokens": 13417,
+          "reasoning_tokens": 0,
+          "total_tokens": 270068,
+          "elapsed_sec": 2396.1,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 17,
+          "ok": 17,
+          "errors": 0,
+          "prompt_tokens": 24298,
+          "completion_tokens": 1572,
+          "reasoning_tokens": 0,
+          "total_tokens": 25870,
+          "elapsed_sec": 33.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 7,
+          "ok": 7,
+          "errors": 0,
+          "prompt_tokens": 48129,
+          "completion_tokens": 1187,
+          "reasoning_tokens": 0,
+          "total_tokens": 49316,
+          "elapsed_sec": 182.0,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 180,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 2487.0,
+      "wall_min": 41.45,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "voi",
+      "model": "v9",
+      "run": "m2",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\voi\\v9\\m2\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\voi\\v9\\m2\\attempts\\a01\\gateway.jsonl",
+      "calls": 58,
+      "ok_calls": 58,
+      "error_calls": 0,
+      "prompt_tokens": 1012168,
+      "completion_tokens": 3002,
+      "reasoning_tokens": 0,
+      "total_tokens": 1015170,
+      "elapsed_sec": 1279.3,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 57,
+        "tool_calls": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 52,
+          "ok": 52,
+          "errors": 0,
+          "prompt_tokens": 997390,
+          "completion_tokens": 2440,
+          "reasoning_tokens": 0,
+          "total_tokens": 999830,
+          "elapsed_sec": 1220.6,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 5260,
+          "completion_tokens": 317,
+          "reasoning_tokens": 0,
+          "total_tokens": 5577,
+          "elapsed_sec": 6.7,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 9518,
+          "completion_tokens": 245,
+          "reasoning_tokens": 0,
+          "total_tokens": 9763,
+          "elapsed_sec": 52.0,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 2,
+      "wall_sec": 1288.5,
+      "wall_min": 21.48,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "voi",
+      "model": "v9",
+      "run": "m2b",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\mempa\\voi\\v9\\m2b\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\mempa\\voi\\v9\\m2b\\attempts\\a01\\gateway.jsonl",
+      "calls": 98,
+      "ok_calls": 98,
+      "error_calls": 0,
+      "prompt_tokens": 1732572,
+      "completion_tokens": 7493,
+      "reasoning_tokens": 0,
+      "total_tokens": 1740065,
+      "elapsed_sec": 1323.1,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 97,
+        "tool_calls": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 86,
+          "ok": 86,
+          "errors": 0,
+          "prompt_tokens": 1699250,
+          "completion_tokens": 5786,
+          "reasoning_tokens": 0,
+          "total_tokens": 1705036,
+          "elapsed_sec": 1234.1,
+          "usage_missing": 0
+        },
+        "live_judge": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 12353,
+          "completion_tokens": 862,
+          "reasoning_tokens": 0,
+          "total_tokens": 13215,
+          "elapsed_sec": 16.4,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 4,
+          "ok": 4,
+          "errors": 0,
+          "prompt_tokens": 20969,
+          "completion_tokens": 845,
+          "reasoning_tokens": 0,
+          "total_tokens": 21814,
+          "elapsed_sec": 72.6,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 98,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "user_a"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 1332.9,
+      "wall_min": 22.21,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "revoir",
+      "model": "q08u9",
+      "run": "s2_prv",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\revoir\\q08u9\\s2_prv\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\revoir\\q08u9\\s2_prv\\attempts\\a01\\gateway.jsonl",
+      "calls": 153,
+      "ok_calls": 153,
+      "error_calls": 0,
+      "prompt_tokens": 511703,
+      "completion_tokens": 5309,
+      "reasoning_tokens": 0,
+      "total_tokens": 517012,
+      "elapsed_sec": 414.9,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 153
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 147,
+          "ok": 147,
+          "errors": 0,
+          "prompt_tokens": 508789,
+          "completion_tokens": 4742,
+          "reasoning_tokens": 0,
+          "total_tokens": 513531,
+          "elapsed_sec": 341.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 2914,
+          "completion_tokens": 567,
+          "reasoning_tokens": 0,
+          "total_tokens": 3481,
+          "elapsed_sec": 73.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 153,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 421.2,
+      "wall_min": 7.02,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stateforge",
+      "model": "q08",
+      "run": "s2_psf",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stateforge\\q08\\s2_psf\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stateforge\\q08\\s2_psf\\attempts\\a01\\gateway.jsonl",
+      "calls": 18,
+      "ok_calls": 18,
+      "error_calls": 0,
+      "prompt_tokens": 32481,
+      "completion_tokens": 1719,
+      "reasoning_tokens": 0,
+      "total_tokens": 34200,
+      "elapsed_sec": 17.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 18
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 16,
+          "ok": 16,
+          "errors": 0,
+          "prompt_tokens": 31293,
+          "completion_tokens": 834,
+          "reasoning_tokens": 0,
+          "total_tokens": 32127,
+          "elapsed_sec": 10.8,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 1188,
+          "completion_tokens": 885,
+          "reasoning_tokens": 0,
+          "total_tokens": 2073,
+          "elapsed_sec": 7.0,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 23.0,
+      "wall_min": 0.38,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "s2_ph",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stateforge\\q08u9\\s2_ph\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stateforge\\q08u9\\s2_ph\\attempts\\a01\\gateway.jsonl",
+      "calls": 26,
+      "ok_calls": 26,
+      "error_calls": 0,
+      "prompt_tokens": 46352,
+      "completion_tokens": 2705,
+      "reasoning_tokens": 0,
+      "total_tokens": 49057,
+      "elapsed_sec": 72.6,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 26
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 20,
+          "ok": 20,
+          "errors": 0,
+          "prompt_tokens": 43122,
+          "completion_tokens": 2153,
+          "reasoning_tokens": 0,
+          "total_tokens": 45275,
+          "elapsed_sec": 15.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 3230,
+          "completion_tokens": 552,
+          "reasoning_tokens": 0,
+          "total_tokens": 3782,
+          "elapsed_sec": 57.3,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 77.2,
+      "wall_min": 1.29,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stateforge",
+      "model": "q08u9",
+      "run": "s2_ph",
+      "attempt": "a02",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stateforge\\q08u9\\s2_ph\\attempts\\a02",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stateforge\\q08u9\\s2_ph\\attempts\\a02\\gateway.jsonl",
+      "calls": 46,
+      "ok_calls": 46,
+      "error_calls": 0,
+      "prompt_tokens": 96732,
+      "completion_tokens": 2824,
+      "reasoning_tokens": 0,
+      "total_tokens": 99556,
+      "elapsed_sec": 225.7,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 46
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 40,
+          "ok": 40,
+          "errors": 0,
+          "prompt_tokens": 93316,
+          "completion_tokens": 2256,
+          "reasoning_tokens": 0,
+          "total_tokens": 95572,
+          "elapsed_sec": 146.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 3416,
+          "completion_tokens": 568,
+          "reasoning_tokens": 0,
+          "total_tokens": 3984,
+          "elapsed_sec": 79.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 46,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 231.9,
+      "wall_min": 3.86,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stateforge",
+      "model": "qwen3.5-0.8b-lmstudio-p2-c65536",
+      "run": "s2_pi_stateforge",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stateforge\\qwen3.5-0.8b-lmstudio-p2-c65536\\s2_pi_stateforge\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stateforge\\qwen3.5-0.8b-lmstudio-p2-c65536\\s2_pi_stateforge\\attempts\\a01\\gateway.jsonl",
+      "calls": 8,
+      "ok_calls": 8,
+      "error_calls": 0,
+      "prompt_tokens": 19089,
+      "completion_tokens": 950,
+      "reasoning_tokens": 0,
+      "total_tokens": 20039,
+      "elapsed_sec": 6.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 8
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 19089,
+          "completion_tokens": 950,
+          "reasoning_tokens": 0,
+          "total_tokens": 20039,
+          "elapsed_sec": 6.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 10.4,
+      "wall_min": 0.17,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stitch_official",
+      "model": "q08u9",
+      "run": "s2_pst",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stitch_official\\q08u9\\s2_pst\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stitch_official\\q08u9\\s2_pst\\attempts\\a01\\gateway.jsonl",
+      "calls": 98,
+      "ok_calls": 98,
+      "error_calls": 0,
+      "prompt_tokens": 67503,
+      "completion_tokens": 8845,
+      "reasoning_tokens": 0,
+      "total_tokens": 76348,
+      "elapsed_sec": 265.1,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 98
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 96,
+          "ok": 96,
+          "errors": 0,
+          "prompt_tokens": 66299,
+          "completion_tokens": 8575,
+          "reasoning_tokens": 0,
+          "total_tokens": 74874,
+          "elapsed_sec": 229.8,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 1204,
+          "completion_tokens": 270,
+          "reasoning_tokens": 0,
+          "total_tokens": 1474,
+          "elapsed_sec": 35.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 302.5,
+      "wall_min": 5.04,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stitch_official",
+      "model": "q08u9",
+      "run": "s2_pst2",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stitch_official\\q08u9\\s2_pst2\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stitch_official\\q08u9\\s2_pst2\\attempts\\a01\\gateway.jsonl",
+      "calls": 193,
+      "ok_calls": 193,
+      "error_calls": 0,
+      "prompt_tokens": 137117,
+      "completion_tokens": 33739,
+      "reasoning_tokens": 0,
+      "total_tokens": 170856,
+      "elapsed_sec": 601.3,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 192,
+        "length": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 187,
+          "ok": 187,
+          "errors": 0,
+          "prompt_tokens": 133963,
+          "completion_tokens": 33171,
+          "reasoning_tokens": 0,
+          "total_tokens": 167134,
+          "elapsed_sec": 407.0,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 3154,
+          "completion_tokens": 568,
+          "reasoning_tokens": 0,
+          "total_tokens": 3722,
+          "elapsed_sec": 194.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 669.2,
+      "wall_min": 11.15,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stitch_official",
+      "model": "q08u9",
+      "run": "s2_pst4",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stitch_official\\q08u9\\s2_pst4\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stitch_official\\q08u9\\s2_pst4\\attempts\\a01\\gateway.jsonl",
+      "calls": 489,
+      "ok_calls": 489,
+      "error_calls": 0,
+      "prompt_tokens": 450963,
+      "completion_tokens": 397758,
+      "reasoning_tokens": 0,
+      "total_tokens": 848721,
+      "elapsed_sec": 2012.9,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 469,
+        "length": 20
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 487,
+          "ok": 487,
+          "errors": 0,
+          "prompt_tokens": 449759,
+          "completion_tokens": 397485,
+          "reasoning_tokens": 0,
+          "total_tokens": 847244,
+          "elapsed_sec": 1970.1,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 1204,
+          "completion_tokens": 273,
+          "reasoning_tokens": 0,
+          "total_tokens": 1477,
+          "elapsed_sec": 42.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 2100.5,
+      "wall_min": 35.01,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stitch_official",
+      "model": "v9",
+      "run": "s2_pst3",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stitch_official\\v9\\s2_pst3\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stitch_official\\v9\\s2_pst3\\attempts\\a01\\gateway.jsonl",
+      "calls": 142,
+      "ok_calls": 142,
+      "error_calls": 0,
+      "prompt_tokens": 125252,
+      "completion_tokens": 12550,
+      "reasoning_tokens": 0,
+      "total_tokens": 137802,
+      "elapsed_sec": 2278.3,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 142
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 136,
+          "ok": 136,
+          "errors": 0,
+          "prompt_tokens": 121300,
+          "completion_tokens": 11976,
+          "reasoning_tokens": 0,
+          "total_tokens": 133276,
+          "elapsed_sec": 2212.8,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 3952,
+          "completion_tokens": 574,
+          "reasoning_tokens": 0,
+          "total_tokens": 4526,
+          "elapsed_sec": 65.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 2100.1,
+      "wall_min": 35.0,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stitch_official",
+      "model": "v9",
+      "run": "s2_pst5",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\stitch_official\\v9\\s2_pst5\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\stitch_official\\v9\\s2_pst5\\attempts\\a01\\gateway.jsonl",
+      "calls": 160,
+      "ok_calls": 160,
+      "error_calls": 0,
+      "prompt_tokens": 140024,
+      "completion_tokens": 13561,
+      "reasoning_tokens": 0,
+      "total_tokens": 153585,
+      "elapsed_sec": 1173.0,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 160
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 154,
+          "ok": 154,
+          "errors": 0,
+          "prompt_tokens": 136702,
+          "completion_tokens": 12999,
+          "reasoning_tokens": 0,
+          "total_tokens": 149701,
+          "elapsed_sec": 1101.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 3322,
+          "completion_tokens": 562,
+          "reasoning_tokens": 0,
+          "total_tokens": 3884,
+          "elapsed_sec": 71.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 160,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 1142.8,
+      "wall_min": 19.05,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "voi",
+      "model": "q08u9",
+      "run": "s2_pv",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\voi\\q08u9\\s2_pv\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\voi\\q08u9\\s2_pv\\attempts\\a01\\gateway.jsonl",
+      "calls": 64,
+      "ok_calls": 63,
+      "error_calls": 1,
+      "prompt_tokens": 182743,
+      "completion_tokens": 4602,
+      "reasoning_tokens": 0,
+      "total_tokens": 187345,
+      "elapsed_sec": 378.7,
+      "usage_missing": 1,
+      "finish_reasons": {
+        "stop": 62,
+        "length": 1
+      },
+      "errors": {
+        "400": 1
+      },
+      "by_role": {
+        "actor": {
+          "calls": 58,
+          "ok": 57,
+          "errors": 1,
+          "prompt_tokens": 179837,
+          "completion_tokens": 4013,
+          "reasoning_tokens": 0,
+          "total_tokens": 183850,
+          "elapsed_sec": 267.8,
+          "usage_missing": 1
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 2906,
+          "completion_tokens": 589,
+          "reasoning_tokens": 0,
+          "total_tokens": 3495,
+          "elapsed_sec": 110.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 384.9,
+      "wall_min": 6.41,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "voi",
+      "model": "q08u9",
+      "run": "s2_pv",
+      "attempt": "a02",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\pi\\voi\\q08u9\\s2_pv\\attempts\\a02",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\pi\\voi\\q08u9\\s2_pv\\attempts\\a02\\gateway.jsonl",
+      "calls": 126,
+      "ok_calls": 126,
+      "error_calls": 0,
+      "prompt_tokens": 446924,
+      "completion_tokens": 5290,
+      "reasoning_tokens": 0,
+      "total_tokens": 452214,
+      "elapsed_sec": 283.5,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 126
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 120,
+          "ok": 120,
+          "errors": 0,
+          "prompt_tokens": 443742,
+          "completion_tokens": 4737,
+          "reasoning_tokens": 0,
+          "total_tokens": 448479,
+          "elapsed_sec": 211.4,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 6,
+          "ok": 6,
+          "errors": 0,
+          "prompt_tokens": 3182,
+          "completion_tokens": 553,
+          "reasoning_tokens": 0,
+          "total_tokens": 3735,
+          "elapsed_sec": 72.1,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 126,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "researcher_task_001"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 290.9,
+      "wall_min": 4.85,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "q08",
+      "run": "s2_vrv",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\revoir\\q08\\s2_vrv\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\revoir\\q08\\s2_vrv\\attempts\\a01\\gateway.jsonl",
+      "calls": 453,
+      "ok_calls": 452,
+      "error_calls": 1,
+      "prompt_tokens": 4146122,
+      "completion_tokens": 17505,
+      "reasoning_tokens": 0,
+      "total_tokens": 4163627,
+      "elapsed_sec": 1124.5,
+      "usage_missing": 1,
+      "finish_reasons": {
+        "stop": 451,
+        "length": 1
+      },
+      "errors": {
+        "400": 1
+      },
+      "by_role": {
+        "actor": {
+          "calls": 441,
+          "ok": 440,
+          "errors": 1,
+          "prompt_tokens": 4136448,
+          "completion_tokens": 17481,
+          "reasoning_tokens": 0,
+          "total_tokens": 4153929,
+          "elapsed_sec": 1112.5,
+          "usage_missing": 1
+        },
+        "user": {
+          "calls": 12,
+          "ok": 12,
+          "errors": 0,
+          "prompt_tokens": 9674,
+          "completion_tokens": 24,
+          "reasoning_tokens": 0,
+          "total_tokens": 9698,
+          "elapsed_sec": 12.1,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 1142.8,
+      "wall_min": 19.05,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "q08",
+      "run": "s2_vrv3",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\revoir\\q08\\s2_vrv3\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\revoir\\q08\\s2_vrv3\\attempts\\a01\\gateway.jsonl",
+      "calls": 74,
+      "ok_calls": 74,
+      "error_calls": 0,
+      "prompt_tokens": 414928,
+      "completion_tokens": 5160,
+      "reasoning_tokens": 0,
+      "total_tokens": 420088,
+      "elapsed_sec": 377.2,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 74
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 71,
+          "ok": 71,
+          "errors": 0,
+          "prompt_tokens": 411685,
+          "completion_tokens": 4200,
+          "reasoning_tokens": 0,
+          "total_tokens": 415885,
+          "elapsed_sec": 361.4,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 2008,
+          "completion_tokens": 936,
+          "reasoning_tokens": 0,
+          "total_tokens": 2944,
+          "elapsed_sec": 8.4,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 2,
+          "ok": 2,
+          "errors": 0,
+          "prompt_tokens": 1235,
+          "completion_tokens": 24,
+          "reasoning_tokens": 0,
+          "total_tokens": 1259,
+          "elapsed_sec": 7.4,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 74,
+      "checks_evaluated_events": null,
+      "checks_subtasks": 1,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 388.4,
+      "wall_min": 6.47,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "q08",
+      "run": "s2_vrv4",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\revoir\\q08\\s2_vrv4\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\revoir\\q08\\s2_vrv4\\attempts\\a01\\gateway.jsonl",
+      "calls": 370,
+      "ok_calls": 370,
+      "error_calls": 0,
+      "prompt_tokens": 3913148,
+      "completion_tokens": 34178,
+      "reasoning_tokens": 0,
+      "total_tokens": 3947326,
+      "elapsed_sec": 724.1,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 370
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 355,
+          "ok": 355,
+          "errors": 0,
+          "prompt_tokens": 3866891,
+          "completion_tokens": 33252,
+          "reasoning_tokens": 0,
+          "total_tokens": 3900143,
+          "elapsed_sec": 712.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 15,
+          "ok": 15,
+          "errors": 0,
+          "prompt_tokens": 46257,
+          "completion_tokens": 926,
+          "reasoning_tokens": 0,
+          "total_tokens": 47183,
+          "elapsed_sec": 11.6,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 742.6,
+      "wall_min": 12.38,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "v9",
+      "run": "s2_vrv2",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\revoir\\v9\\s2_vrv2\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\revoir\\v9\\s2_vrv2\\attempts\\a01\\gateway.jsonl",
+      "calls": 62,
+      "ok_calls": 55,
+      "error_calls": 7,
+      "prompt_tokens": 379698,
+      "completion_tokens": 4587,
+      "reasoning_tokens": 0,
+      "total_tokens": 384285,
+      "elapsed_sec": 2162.9,
+      "usage_missing": 7,
+      "finish_reasons": {
+        "stop": 55
+      },
+      "errors": {
+        "400": 7
+      },
+      "by_role": {
+        "actor": {
+          "calls": 62,
+          "ok": 55,
+          "errors": 7,
+          "prompt_tokens": 379698,
+          "completion_tokens": 4587,
+          "reasoning_tokens": 0,
+          "total_tokens": 384285,
+          "elapsed_sec": 2162.9,
+          "usage_missing": 7
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 2171.7,
+      "wall_min": 36.2,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "q08",
+      "run": "s2_vsf",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\stateforge\\q08\\s2_vsf\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\stateforge\\q08\\s2_vsf\\attempts\\a01\\gateway.jsonl",
+      "calls": 6,
+      "ok_calls": 6,
+      "error_calls": 0,
+      "prompt_tokens": 33895,
+      "completion_tokens": 2648,
+      "reasoning_tokens": 1085,
+      "total_tokens": 36543,
+      "elapsed_sec": 34.8,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 6
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 5,
+          "ok": 5,
+          "errors": 0,
+          "prompt_tokens": 31921,
+          "completion_tokens": 676,
+          "reasoning_tokens": 0,
+          "total_tokens": 32597,
+          "elapsed_sec": 13.3,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 1974,
+          "completion_tokens": 1972,
+          "reasoning_tokens": 1085,
+          "total_tokens": 3946,
+          "elapsed_sec": 21.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 6,
+      "checks_evaluated_events": null,
+      "checks_subtasks": 1,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 46.7,
+      "wall_min": 0.78,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "stitch_official",
+      "model": "q08",
+      "run": "s2_vst",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\stitch_official\\q08\\s2_vst\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\stitch_official\\q08\\s2_vst\\attempts\\a01\\gateway.jsonl",
+      "calls": 1991,
+      "ok_calls": 1989,
+      "error_calls": 2,
+      "prompt_tokens": 2580295,
+      "completion_tokens": 845367,
+      "reasoning_tokens": 0,
+      "total_tokens": 3425662,
+      "elapsed_sec": 4698.9,
+      "usage_missing": 2,
+      "finish_reasons": {
+        "stop": 1966,
+        "length": 23
+      },
+      "errors": {
+        "500": 2
+      },
+      "by_role": {
+        "actor": {
+          "calls": 1976,
+          "ok": 1974,
+          "errors": 2,
+          "prompt_tokens": 2558675,
+          "completion_tokens": 845337,
+          "reasoning_tokens": 0,
+          "total_tokens": 3404012,
+          "elapsed_sec": 4686.4,
+          "usage_missing": 2
+        },
+        "user": {
+          "calls": 15,
+          "ok": 15,
+          "errors": 0,
+          "prompt_tokens": 21620,
+          "completion_tokens": 30,
+          "reasoning_tokens": 0,
+          "total_tokens": 21650,
+          "elapsed_sec": 12.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "interrupted",
+      "status_exit_code": null,
+      "wall_sec": 0.0,
+      "wall_min": 0.0,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "stitch_official",
+      "model": "v9",
+      "run": "s2_vst2",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\stitch_official\\v9\\s2_vst2\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\stitch_official\\v9\\s2_vst2\\attempts\\a01\\gateway.jsonl",
+      "calls": 470,
+      "ok_calls": 470,
+      "error_calls": 0,
+      "prompt_tokens": 1226200,
+      "completion_tokens": 57381,
+      "reasoning_tokens": 0,
+      "total_tokens": 1283581,
+      "elapsed_sec": 4202.5,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 468,
+        "length": 2
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 462,
+          "ok": 462,
+          "errors": 0,
+          "prompt_tokens": 1198000,
+          "completion_tokens": 53564,
+          "reasoning_tokens": 0,
+          "total_tokens": 1251564,
+          "elapsed_sec": 4146.2,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 3,
+          "ok": 3,
+          "errors": 0,
+          "prompt_tokens": 24018,
+          "completion_tokens": 3747,
+          "reasoning_tokens": 0,
+          "total_tokens": 27765,
+          "elapsed_sec": 37.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 5,
+          "ok": 5,
+          "errors": 0,
+          "prompt_tokens": 4182,
+          "completion_tokens": 70,
+          "reasoning_tokens": 0,
+          "total_tokens": 4252,
+          "elapsed_sec": 19.1,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 470,
+      "checks_evaluated_events": null,
+      "checks_subtasks": 1,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 4686.9,
+      "wall_min": 78.11,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "q08",
+      "run": "s2_vvoi",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\voi\\q08\\s2_vvoi\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\voi\\q08\\s2_vvoi\\attempts\\a01\\gateway.jsonl",
+      "calls": 197,
+      "ok_calls": 197,
+      "error_calls": 0,
+      "prompt_tokens": 7037129,
+      "completion_tokens": 9512,
+      "reasoning_tokens": 0,
+      "total_tokens": 7046641,
+      "elapsed_sec": 851.4,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 197
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 187,
+          "ok": 187,
+          "errors": 0,
+          "prompt_tokens": 7024684,
+          "completion_tokens": 9332,
+          "reasoning_tokens": 0,
+          "total_tokens": 7034016,
+          "elapsed_sec": 843.9,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 10,
+          "ok": 10,
+          "errors": 0,
+          "prompt_tokens": 12445,
+          "completion_tokens": 180,
+          "reasoning_tokens": 0,
+          "total_tokens": 12625,
+          "elapsed_sec": 7.5,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 865.2,
+      "wall_min": 14.42,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "q08",
+      "run": "s2_vvoi2",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\voi\\q08\\s2_vvoi2\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\voi\\q08\\s2_vvoi2\\attempts\\a01\\gateway.jsonl",
+      "calls": 271,
+      "ok_calls": 271,
+      "error_calls": 0,
+      "prompt_tokens": 3407513,
+      "completion_tokens": 16839,
+      "reasoning_tokens": 0,
+      "total_tokens": 3424352,
+      "elapsed_sec": 674.8,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 270,
+        "length": 1
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 257,
+          "ok": 257,
+          "errors": 0,
+          "prompt_tokens": 3385287,
+          "completion_tokens": 16608,
+          "reasoning_tokens": 0,
+          "total_tokens": 3401895,
+          "elapsed_sec": 657.5,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 14,
+          "ok": 14,
+          "errors": 0,
+          "prompt_tokens": 22226,
+          "completion_tokens": 231,
+          "reasoning_tokens": 0,
+          "total_tokens": 22457,
+          "elapsed_sec": 17.3,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 688.7,
+      "wall_min": 11.48,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "q08",
+      "run": "s2_vvoi4",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\voi\\q08\\s2_vvoi4\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\voi\\q08\\s2_vvoi4\\attempts\\a01\\gateway.jsonl",
+      "calls": 163,
+      "ok_calls": 163,
+      "error_calls": 0,
+      "prompt_tokens": 4465699,
+      "completion_tokens": 8167,
+      "reasoning_tokens": 0,
+      "total_tokens": 4473866,
+      "elapsed_sec": 957.9,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 163
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 155,
+          "ok": 155,
+          "errors": 0,
+          "prompt_tokens": 4458986,
+          "completion_tokens": 8063,
+          "reasoning_tokens": 0,
+          "total_tokens": 4467049,
+          "elapsed_sec": 941.1,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 8,
+          "ok": 8,
+          "errors": 0,
+          "prompt_tokens": 6713,
+          "completion_tokens": 104,
+          "reasoning_tokens": 0,
+          "total_tokens": 6817,
+          "elapsed_sec": 16.8,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 974.5,
+      "wall_min": 16.24,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "q08",
+      "run": "s2_vvoi5",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\voi\\q08\\s2_vvoi5\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\voi\\q08\\s2_vvoi5\\attempts\\a01\\gateway.jsonl",
+      "calls": 208,
+      "ok_calls": 208,
+      "error_calls": 0,
+      "prompt_tokens": 3868818,
+      "completion_tokens": 9648,
+      "reasoning_tokens": 0,
+      "total_tokens": 3878466,
+      "elapsed_sec": 1323.5,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 208
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 191,
+          "ok": 191,
+          "errors": 0,
+          "prompt_tokens": 3838408,
+          "completion_tokens": 8561,
+          "reasoning_tokens": 0,
+          "total_tokens": 3846969,
+          "elapsed_sec": 1236.3,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 17,
+          "ok": 17,
+          "errors": 0,
+          "prompt_tokens": 30410,
+          "completion_tokens": 1087,
+          "reasoning_tokens": 0,
+          "total_tokens": 31497,
+          "elapsed_sec": 87.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "failed",
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 1337.5,
+      "wall_min": 22.29,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "q08",
+      "run": "s2_vvoi6",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\voi\\q08\\s2_vvoi6\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\voi\\q08\\s2_vvoi6\\attempts\\a01\\gateway.jsonl",
+      "calls": 49,
+      "ok_calls": 49,
+      "error_calls": 0,
+      "prompt_tokens": 291598,
+      "completion_tokens": 3364,
+      "reasoning_tokens": 0,
+      "total_tokens": 294962,
+      "elapsed_sec": 528.0,
+      "usage_missing": 0,
+      "finish_reasons": {
+        "stop": 49
+      },
+      "errors": {},
+      "by_role": {
+        "actor": {
+          "calls": 47,
+          "ok": 47,
+          "errors": 0,
+          "prompt_tokens": 288024,
+          "completion_tokens": 2276,
+          "reasoning_tokens": 0,
+          "total_tokens": 290300,
+          "elapsed_sec": 503.0,
+          "usage_missing": 0
+        },
+        "judge": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 3006,
+          "completion_tokens": 1028,
+          "reasoning_tokens": 0,
+          "total_tokens": 4034,
+          "elapsed_sec": 10.8,
+          "usage_missing": 0
+        },
+        "user": {
+          "calls": 1,
+          "ok": 1,
+          "errors": 0,
+          "prompt_tokens": 568,
+          "completion_tokens": 60,
+          "reasoning_tokens": 0,
+          "total_tokens": 628,
+          "elapsed_sec": 14.2,
+          "usage_missing": 0
+        }
+      },
+      "checks_status": "passed",
+      "checks_calls": 49,
+      "checks_evaluated_events": null,
+      "checks_subtasks": 1,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "completed",
+      "status_exit_code": 0,
+      "wall_sec": 542.0,
+      "wall_min": 9.03,
+      "command_target": null
+    },
+    {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "v9",
+      "run": "s2_vvoi3",
+      "attempt": "a01",
+      "root": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2",
+      "attempt_dir": "C:\\Users\\260010191\\Projects\\I3Agent\\results\\local-smoke2\\vita\\voi\\v9\\s2_vvoi3\\attempts\\a01",
+      "gateway_log": "C:\\Users\\260010191\\Projects\\I3Agent\\logs\\local-smoke2\\vita\\voi\\v9\\s2_vvoi3\\attempts\\a01\\gateway.jsonl",
+      "calls": 41,
+      "ok_calls": 34,
+      "error_calls": 7,
+      "prompt_tokens": 241073,
+      "completion_tokens": 3603,
+      "reasoning_tokens": 0,
+      "total_tokens": 244676,
+      "elapsed_sec": 1771.9,
+      "usage_missing": 7,
+      "finish_reasons": {
+        "stop": 34
+      },
+      "errors": {
+        "400": 7
+      },
+      "by_role": {
+        "actor": {
+          "calls": 41,
+          "ok": 34,
+          "errors": 7,
+          "prompt_tokens": 241073,
+          "completion_tokens": 3603,
+          "reasoning_tokens": 0,
+          "total_tokens": 244676,
+          "elapsed_sec": 1771.9,
+          "usage_missing": 7
+        }
+      },
+      "checks_status": null,
+      "checks_calls": null,
+      "checks_evaluated_events": null,
+      "checks_subtasks": null,
+      "manifest_cases": [
+        "U010122"
+      ],
+      "manifest_settings": null,
+      "status_stage": "failed",
+      "status_exit_code": 1,
+      "wall_sec": 1782.9,
+      "wall_min": 29.72,
+      "command_target": null
+    }
+  ],
+  "cells": {
+    "local-smoke2/lifesim/revoir/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "model": "q08",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 59,
+      "ok_calls": 59,
+      "error_calls": 0,
+      "prompt_tokens": 33709,
+      "completion_tokens": 14194,
+      "reasoning_tokens": 9797,
+      "total_tokens": 47903,
+      "elapsed_sec": 336.7,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 48,
+          "prompt_tokens": 24495,
+          "completion_tokens": 2376,
+          "reasoning_tokens": 0,
+          "total_tokens": 26871
+        },
+        "judge": {
+          "calls": 7,
+          "prompt_tokens": 5966,
+          "completion_tokens": 11592,
+          "reasoning_tokens": 9797,
+          "total_tokens": 17558
+        },
+        "user": {
+          "calls": 4,
+          "prompt_tokens": 3248,
+          "completion_tokens": 226,
+          "reasoning_tokens": 0,
+          "total_tokens": 3474
+        }
+      },
+      "run_ids": [
+        "s2_lrv"
+      ]
+    },
+    "local-smoke2/lifesim/stateforge/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "q08",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 40,
+      "ok_calls": 40,
+      "error_calls": 0,
+      "prompt_tokens": 22669,
+      "completion_tokens": 13955,
+      "reasoning_tokens": 10017,
+      "total_tokens": 36624,
+      "elapsed_sec": 183.4,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 25,
+          "prompt_tokens": 9199,
+          "completion_tokens": 1423,
+          "reasoning_tokens": 0,
+          "total_tokens": 10622
+        },
+        "judge": {
+          "calls": 7,
+          "prompt_tokens": 6724,
+          "completion_tokens": 11994,
+          "reasoning_tokens": 10017,
+          "total_tokens": 18718
+        },
+        "user": {
+          "calls": 8,
+          "prompt_tokens": 6746,
+          "completion_tokens": 538,
+          "reasoning_tokens": 0,
+          "total_tokens": 7284
+        }
+      },
+      "run_ids": [
+        "s2_lsf",
+        "s2_lsf2"
+      ]
+    },
+    "local-smoke2/lifesim/stateforge/qwen3.5-0.8b-lmstudio-p2-c65536": {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "model": "qwen3.5-0.8b-lmstudio-p2-c65536",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 9,
+      "ok_calls": 9,
+      "error_calls": 0,
+      "prompt_tokens": 3140,
+      "completion_tokens": 272,
+      "reasoning_tokens": 0,
+      "total_tokens": 3412,
+      "elapsed_sec": 3.2,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 8,
+          "prompt_tokens": 2327,
+          "completion_tokens": 204,
+          "reasoning_tokens": 0,
+          "total_tokens": 2531
+        },
+        "user": {
+          "calls": 1,
+          "prompt_tokens": 813,
+          "completion_tokens": 68,
+          "reasoning_tokens": 0,
+          "total_tokens": 881
+        }
+      },
+      "run_ids": [
+        "s2_lifesim_stateforge"
+      ]
+    },
+    "local-smoke2/lifesim/stitch_official/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "stitch_official",
+      "model": "q08",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 160,
+      "ok_calls": 160,
+      "error_calls": 0,
+      "prompt_tokens": 97468,
+      "completion_tokens": 25032,
+      "reasoning_tokens": 0,
+      "total_tokens": 122500,
+      "elapsed_sec": 733.5,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 138,
+          "prompt_tokens": 78920,
+          "completion_tokens": 20387,
+          "reasoning_tokens": 0,
+          "total_tokens": 99307
+        },
+        "judge": {
+          "calls": 14,
+          "prompt_tokens": 12043,
+          "completion_tokens": 4184,
+          "reasoning_tokens": 0,
+          "total_tokens": 16227
+        },
+        "user": {
+          "calls": 8,
+          "prompt_tokens": 6505,
+          "completion_tokens": 461,
+          "reasoning_tokens": 0,
+          "total_tokens": 6966
+        }
+      },
+      "run_ids": [
+        "s2_lst",
+        "s2_lst2"
+      ]
+    },
+    "local-smoke2/lifesim/voi/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "q08",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 45,
+      "ok_calls": 45,
+      "error_calls": 0,
+      "prompt_tokens": 25308,
+      "completion_tokens": 12949,
+      "reasoning_tokens": 9227,
+      "total_tokens": 38257,
+      "elapsed_sec": 164.8,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 34,
+          "prompt_tokens": 15979,
+          "completion_tokens": 1667,
+          "reasoning_tokens": 0,
+          "total_tokens": 17646
+        },
+        "judge": {
+          "calls": 7,
+          "prompt_tokens": 6021,
+          "completion_tokens": 11063,
+          "reasoning_tokens": 9227,
+          "total_tokens": 17084
+        },
+        "user": {
+          "calls": 4,
+          "prompt_tokens": 3308,
+          "completion_tokens": 219,
+          "reasoning_tokens": 0,
+          "total_tokens": 3527
+        }
+      },
+      "run_ids": [
+        "s2_lvoi"
+      ]
+    },
+    "local-smoke2/lifesim/voi/qwen3.5-0.8b-lmstudio-p2-c65536": {
+      "experiment": "local-smoke2",
+      "benchmark": "lifesim",
+      "method": "voi",
+      "model": "qwen3.5-0.8b-lmstudio-p2-c65536",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 24,
+      "ok_calls": 24,
+      "error_calls": 0,
+      "prompt_tokens": 11761,
+      "completion_tokens": 1222,
+      "reasoning_tokens": 0,
+      "total_tokens": 12983,
+      "elapsed_sec": 10.1,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 23,
+          "prompt_tokens": 10948,
+          "completion_tokens": 1151,
+          "reasoning_tokens": 0,
+          "total_tokens": 12099
+        },
+        "user": {
+          "calls": 1,
+          "prompt_tokens": 813,
+          "completion_tokens": 71,
+          "reasoning_tokens": 0,
+          "total_tokens": 884
+        }
+      },
+      "run_ids": [
+        "s2_lifesim_voi"
+      ]
+    },
+    "local-smoke2/mempa/revoir/v9": {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "revoir",
+      "model": "v9",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 142,
+      "ok_calls": 142,
+      "error_calls": 0,
+      "prompt_tokens": 2360355,
+      "completion_tokens": 12883,
+      "reasoning_tokens": 0,
+      "total_tokens": 2373238,
+      "elapsed_sec": 2356.4,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 115,
+          "prompt_tokens": 2273596,
+          "completion_tokens": 9072,
+          "reasoning_tokens": 0,
+          "total_tokens": 2282668
+        },
+        "live_judge": {
+          "calls": 20,
+          "prompt_tokens": 37410,
+          "completion_tokens": 2533,
+          "reasoning_tokens": 0,
+          "total_tokens": 39943
+        },
+        "user": {
+          "calls": 7,
+          "prompt_tokens": 49349,
+          "completion_tokens": 1278,
+          "reasoning_tokens": 0,
+          "total_tokens": 50627
+        }
+      },
+      "run_ids": [
+        "m3"
+      ]
+    },
+    "local-smoke2/mempa/stateforge/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 18,
+      "ok_calls": 18,
+      "error_calls": 0,
+      "prompt_tokens": 54323,
+      "completion_tokens": 6517,
+      "reasoning_tokens": 5191,
+      "total_tokens": 60840,
+      "elapsed_sec": 93.0,
+      "usage_missing": 0,
+      "by_role": {
+        "live_judge": {
+          "calls": 14,
+          "prompt_tokens": 18844,
+          "completion_tokens": 6292,
+          "reasoning_tokens": 5191,
+          "total_tokens": 25136
+        },
+        "user": {
+          "calls": 4,
+          "prompt_tokens": 35479,
+          "completion_tokens": 225,
+          "reasoning_tokens": 0,
+          "total_tokens": 35704
+        }
+      },
+      "run_ids": [
+        "m1",
+        "m1"
+      ]
+    },
+    "local-smoke2/mempa/stateforge/q08u9": {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "q08u9",
+      "runs": 9,
+      "valid_runs": 1,
+      "calls": 457,
+      "ok_calls": 429,
+      "error_calls": 28,
+      "prompt_tokens": 5777729,
+      "completion_tokens": 114082,
+      "reasoning_tokens": 3225,
+      "total_tokens": 5891811,
+      "elapsed_sec": 3367.3,
+      "usage_missing": 28,
+      "by_role": {
+        "actor": {
+          "calls": 375,
+          "prompt_tokens": 5622201,
+          "completion_tokens": 105756,
+          "reasoning_tokens": 0,
+          "total_tokens": 5727957
+        },
+        "live_judge": {
+          "calls": 43,
+          "prompt_tokens": 57545,
+          "completion_tokens": 6767,
+          "reasoning_tokens": 3225,
+          "total_tokens": 64312
+        },
+        "user": {
+          "calls": 39,
+          "prompt_tokens": 97983,
+          "completion_tokens": 1559,
+          "reasoning_tokens": 0,
+          "total_tokens": 99542
+        }
+      },
+      "run_ids": [
+        "m1",
+        "m1",
+        "m1",
+        "m1",
+        "m1",
+        "m1",
+        "m1",
+        "m1",
+        "m1"
+      ]
+    },
+    "local-smoke2/mempa/stateforge/v9": {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stateforge",
+      "model": "v9",
+      "runs": 4,
+      "valid_runs": 1,
+      "calls": 78,
+      "ok_calls": 69,
+      "error_calls": 9,
+      "prompt_tokens": 579015,
+      "completion_tokens": 6787,
+      "reasoning_tokens": 0,
+      "total_tokens": 585802,
+      "elapsed_sec": 1245.8,
+      "usage_missing": 9,
+      "by_role": {
+        "actor": {
+          "calls": 36,
+          "prompt_tokens": 484132,
+          "completion_tokens": 2609,
+          "reasoning_tokens": 0,
+          "total_tokens": 486741
+        },
+        "live_judge": {
+          "calls": 24,
+          "prompt_tokens": 34871,
+          "completion_tokens": 2271,
+          "reasoning_tokens": 0,
+          "total_tokens": 37142
+        },
+        "user": {
+          "calls": 18,
+          "prompt_tokens": 60012,
+          "completion_tokens": 1907,
+          "reasoning_tokens": 0,
+          "total_tokens": 61919
+        }
+      },
+      "run_ids": [
+        "m1",
+        "m1",
+        "m1",
+        "m1"
+      ]
+    },
+    "local-smoke2/mempa/stitch_official/v9": {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "stitch_official",
+      "model": "v9",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 180,
+      "ok_calls": 180,
+      "error_calls": 0,
+      "prompt_tokens": 329078,
+      "completion_tokens": 16176,
+      "reasoning_tokens": 0,
+      "total_tokens": 345254,
+      "elapsed_sec": 2611.4,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 156,
+          "prompt_tokens": 256651,
+          "completion_tokens": 13417,
+          "reasoning_tokens": 0,
+          "total_tokens": 270068
+        },
+        "live_judge": {
+          "calls": 17,
+          "prompt_tokens": 24298,
+          "completion_tokens": 1572,
+          "reasoning_tokens": 0,
+          "total_tokens": 25870
+        },
+        "user": {
+          "calls": 7,
+          "prompt_tokens": 48129,
+          "completion_tokens": 1187,
+          "reasoning_tokens": 0,
+          "total_tokens": 49316
+        }
+      },
+      "run_ids": [
+        "m4"
+      ]
+    },
+    "local-smoke2/mempa/voi/v9": {
+      "experiment": "local-smoke2",
+      "benchmark": "mempa",
+      "method": "voi",
+      "model": "v9",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 156,
+      "ok_calls": 156,
+      "error_calls": 0,
+      "prompt_tokens": 2744740,
+      "completion_tokens": 10495,
+      "reasoning_tokens": 0,
+      "total_tokens": 2755235,
+      "elapsed_sec": 2602.4,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 138,
+          "prompt_tokens": 2696640,
+          "completion_tokens": 8226,
+          "reasoning_tokens": 0,
+          "total_tokens": 2704866
+        },
+        "live_judge": {
+          "calls": 12,
+          "prompt_tokens": 17613,
+          "completion_tokens": 1179,
+          "reasoning_tokens": 0,
+          "total_tokens": 18792
+        },
+        "user": {
+          "calls": 6,
+          "prompt_tokens": 30487,
+          "completion_tokens": 1090,
+          "reasoning_tokens": 0,
+          "total_tokens": 31577
+        }
+      },
+      "run_ids": [
+        "m2",
+        "m2b"
+      ]
+    },
+    "local-smoke2/pi/revoir/q08u9": {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "revoir",
+      "model": "q08u9",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 153,
+      "ok_calls": 153,
+      "error_calls": 0,
+      "prompt_tokens": 511703,
+      "completion_tokens": 5309,
+      "reasoning_tokens": 0,
+      "total_tokens": 517012,
+      "elapsed_sec": 414.9,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 147,
+          "prompt_tokens": 508789,
+          "completion_tokens": 4742,
+          "reasoning_tokens": 0,
+          "total_tokens": 513531
+        },
+        "user": {
+          "calls": 6,
+          "prompt_tokens": 2914,
+          "completion_tokens": 567,
+          "reasoning_tokens": 0,
+          "total_tokens": 3481
+        }
+      },
+      "run_ids": [
+        "s2_prv"
+      ]
+    },
+    "local-smoke2/pi/stateforge/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stateforge",
+      "model": "q08",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 18,
+      "ok_calls": 18,
+      "error_calls": 0,
+      "prompt_tokens": 32481,
+      "completion_tokens": 1719,
+      "reasoning_tokens": 0,
+      "total_tokens": 34200,
+      "elapsed_sec": 17.7,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 16,
+          "prompt_tokens": 31293,
+          "completion_tokens": 834,
+          "reasoning_tokens": 0,
+          "total_tokens": 32127
+        },
+        "user": {
+          "calls": 2,
+          "prompt_tokens": 1188,
+          "completion_tokens": 885,
+          "reasoning_tokens": 0,
+          "total_tokens": 2073
+        }
+      },
+      "run_ids": [
+        "s2_psf"
+      ]
+    },
+    "local-smoke2/pi/stateforge/q08u9": {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stateforge",
+      "model": "q08u9",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 72,
+      "ok_calls": 72,
+      "error_calls": 0,
+      "prompt_tokens": 143084,
+      "completion_tokens": 5529,
+      "reasoning_tokens": 0,
+      "total_tokens": 148613,
+      "elapsed_sec": 298.3,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 60,
+          "prompt_tokens": 136438,
+          "completion_tokens": 4409,
+          "reasoning_tokens": 0,
+          "total_tokens": 140847
+        },
+        "user": {
+          "calls": 12,
+          "prompt_tokens": 6646,
+          "completion_tokens": 1120,
+          "reasoning_tokens": 0,
+          "total_tokens": 7766
+        }
+      },
+      "run_ids": [
+        "s2_ph",
+        "s2_ph"
+      ]
+    },
+    "local-smoke2/pi/stateforge/qwen3.5-0.8b-lmstudio-p2-c65536": {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stateforge",
+      "model": "qwen3.5-0.8b-lmstudio-p2-c65536",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 8,
+      "ok_calls": 8,
+      "error_calls": 0,
+      "prompt_tokens": 19089,
+      "completion_tokens": 950,
+      "reasoning_tokens": 0,
+      "total_tokens": 20039,
+      "elapsed_sec": 6.4,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 8,
+          "prompt_tokens": 19089,
+          "completion_tokens": 950,
+          "reasoning_tokens": 0,
+          "total_tokens": 20039
+        }
+      },
+      "run_ids": [
+        "s2_pi_stateforge"
+      ]
+    },
+    "local-smoke2/pi/stitch_official/q08u9": {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stitch_official",
+      "model": "q08u9",
+      "runs": 3,
+      "valid_runs": 0,
+      "calls": 780,
+      "ok_calls": 780,
+      "error_calls": 0,
+      "prompt_tokens": 655583,
+      "completion_tokens": 440342,
+      "reasoning_tokens": 0,
+      "total_tokens": 1095925,
+      "elapsed_sec": 2879.3,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 770,
+          "prompt_tokens": 650021,
+          "completion_tokens": 439231,
+          "reasoning_tokens": 0,
+          "total_tokens": 1089252
+        },
+        "user": {
+          "calls": 10,
+          "prompt_tokens": 5562,
+          "completion_tokens": 1111,
+          "reasoning_tokens": 0,
+          "total_tokens": 6673
+        }
+      },
+      "run_ids": [
+        "s2_pst",
+        "s2_pst2",
+        "s2_pst4"
+      ]
+    },
+    "local-smoke2/pi/stitch_official/v9": {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "stitch_official",
+      "model": "v9",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 302,
+      "ok_calls": 302,
+      "error_calls": 0,
+      "prompt_tokens": 265276,
+      "completion_tokens": 26111,
+      "reasoning_tokens": 0,
+      "total_tokens": 291387,
+      "elapsed_sec": 3451.3,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 290,
+          "prompt_tokens": 258002,
+          "completion_tokens": 24975,
+          "reasoning_tokens": 0,
+          "total_tokens": 282977
+        },
+        "user": {
+          "calls": 12,
+          "prompt_tokens": 7274,
+          "completion_tokens": 1136,
+          "reasoning_tokens": 0,
+          "total_tokens": 8410
+        }
+      },
+      "run_ids": [
+        "s2_pst3",
+        "s2_pst5"
+      ]
+    },
+    "local-smoke2/pi/voi/q08u9": {
+      "experiment": "local-smoke2",
+      "benchmark": "pi",
+      "method": "voi",
+      "model": "q08u9",
+      "runs": 2,
+      "valid_runs": 1,
+      "calls": 190,
+      "ok_calls": 189,
+      "error_calls": 1,
+      "prompt_tokens": 629667,
+      "completion_tokens": 9892,
+      "reasoning_tokens": 0,
+      "total_tokens": 639559,
+      "elapsed_sec": 662.2,
+      "usage_missing": 1,
+      "by_role": {
+        "actor": {
+          "calls": 178,
+          "prompt_tokens": 623579,
+          "completion_tokens": 8750,
+          "reasoning_tokens": 0,
+          "total_tokens": 632329
+        },
+        "user": {
+          "calls": 12,
+          "prompt_tokens": 6088,
+          "completion_tokens": 1142,
+          "reasoning_tokens": 0,
+          "total_tokens": 7230
+        }
+      },
+      "run_ids": [
+        "s2_pv",
+        "s2_pv"
+      ]
+    },
+    "local-smoke2/vita/revoir/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "q08",
+      "runs": 3,
+      "valid_runs": 1,
+      "calls": 897,
+      "ok_calls": 896,
+      "error_calls": 1,
+      "prompt_tokens": 8474198,
+      "completion_tokens": 56843,
+      "reasoning_tokens": 0,
+      "total_tokens": 8531041,
+      "elapsed_sec": 2225.8,
+      "usage_missing": 1,
+      "by_role": {
+        "actor": {
+          "calls": 867,
+          "prompt_tokens": 8415024,
+          "completion_tokens": 54933,
+          "reasoning_tokens": 0,
+          "total_tokens": 8469957
+        },
+        "judge": {
+          "calls": 1,
+          "prompt_tokens": 2008,
+          "completion_tokens": 936,
+          "reasoning_tokens": 0,
+          "total_tokens": 2944
+        },
+        "user": {
+          "calls": 29,
+          "prompt_tokens": 57166,
+          "completion_tokens": 974,
+          "reasoning_tokens": 0,
+          "total_tokens": 58140
+        }
+      },
+      "run_ids": [
+        "s2_vrv",
+        "s2_vrv3",
+        "s2_vrv4"
+      ]
+    },
+    "local-smoke2/vita/revoir/v9": {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "revoir",
+      "model": "v9",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 62,
+      "ok_calls": 55,
+      "error_calls": 7,
+      "prompt_tokens": 379698,
+      "completion_tokens": 4587,
+      "reasoning_tokens": 0,
+      "total_tokens": 384285,
+      "elapsed_sec": 2162.9,
+      "usage_missing": 7,
+      "by_role": {
+        "actor": {
+          "calls": 62,
+          "prompt_tokens": 379698,
+          "completion_tokens": 4587,
+          "reasoning_tokens": 0,
+          "total_tokens": 384285
+        }
+      },
+      "run_ids": [
+        "s2_vrv2"
+      ]
+    },
+    "local-smoke2/vita/stateforge/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "model": "q08",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 6,
+      "ok_calls": 6,
+      "error_calls": 0,
+      "prompt_tokens": 33895,
+      "completion_tokens": 2648,
+      "reasoning_tokens": 1085,
+      "total_tokens": 36543,
+      "elapsed_sec": 34.8,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 5,
+          "prompt_tokens": 31921,
+          "completion_tokens": 676,
+          "reasoning_tokens": 0,
+          "total_tokens": 32597
+        },
+        "judge": {
+          "calls": 1,
+          "prompt_tokens": 1974,
+          "completion_tokens": 1972,
+          "reasoning_tokens": 1085,
+          "total_tokens": 3946
+        }
+      },
+      "run_ids": [
+        "s2_vsf"
+      ]
+    },
+    "local-smoke2/vita/stitch_official/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "stitch_official",
+      "model": "q08",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 1991,
+      "ok_calls": 1989,
+      "error_calls": 2,
+      "prompt_tokens": 2580295,
+      "completion_tokens": 845367,
+      "reasoning_tokens": 0,
+      "total_tokens": 3425662,
+      "elapsed_sec": 4698.9,
+      "usage_missing": 2,
+      "by_role": {
+        "actor": {
+          "calls": 1976,
+          "prompt_tokens": 2558675,
+          "completion_tokens": 845337,
+          "reasoning_tokens": 0,
+          "total_tokens": 3404012
+        },
+        "user": {
+          "calls": 15,
+          "prompt_tokens": 21620,
+          "completion_tokens": 30,
+          "reasoning_tokens": 0,
+          "total_tokens": 21650
+        }
+      },
+      "run_ids": [
+        "s2_vst"
+      ]
+    },
+    "local-smoke2/vita/stitch_official/v9": {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "stitch_official",
+      "model": "v9",
+      "runs": 1,
+      "valid_runs": 1,
+      "calls": 470,
+      "ok_calls": 470,
+      "error_calls": 0,
+      "prompt_tokens": 1226200,
+      "completion_tokens": 57381,
+      "reasoning_tokens": 0,
+      "total_tokens": 1283581,
+      "elapsed_sec": 4202.5,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 462,
+          "prompt_tokens": 1198000,
+          "completion_tokens": 53564,
+          "reasoning_tokens": 0,
+          "total_tokens": 1251564
+        },
+        "judge": {
+          "calls": 3,
+          "prompt_tokens": 24018,
+          "completion_tokens": 3747,
+          "reasoning_tokens": 0,
+          "total_tokens": 27765
+        },
+        "user": {
+          "calls": 5,
+          "prompt_tokens": 4182,
+          "completion_tokens": 70,
+          "reasoning_tokens": 0,
+          "total_tokens": 4252
+        }
+      },
+      "run_ids": [
+        "s2_vst2"
+      ]
+    },
+    "local-smoke2/vita/voi/q08": {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "q08",
+      "runs": 5,
+      "valid_runs": 1,
+      "calls": 888,
+      "ok_calls": 888,
+      "error_calls": 0,
+      "prompt_tokens": 19070757,
+      "completion_tokens": 47530,
+      "reasoning_tokens": 0,
+      "total_tokens": 19118287,
+      "elapsed_sec": 4335.6,
+      "usage_missing": 0,
+      "by_role": {
+        "actor": {
+          "calls": 837,
+          "prompt_tokens": 18995389,
+          "completion_tokens": 44840,
+          "reasoning_tokens": 0,
+          "total_tokens": 19040229
+        },
+        "judge": {
+          "calls": 1,
+          "prompt_tokens": 3006,
+          "completion_tokens": 1028,
+          "reasoning_tokens": 0,
+          "total_tokens": 4034
+        },
+        "user": {
+          "calls": 50,
+          "prompt_tokens": 72362,
+          "completion_tokens": 1662,
+          "reasoning_tokens": 0,
+          "total_tokens": 74024
+        }
+      },
+      "run_ids": [
+        "s2_vvoi",
+        "s2_vvoi2",
+        "s2_vvoi4",
+        "s2_vvoi5",
+        "s2_vvoi6"
+      ]
+    },
+    "local-smoke2/vita/voi/v9": {
+      "experiment": "local-smoke2",
+      "benchmark": "vita",
+      "method": "voi",
+      "model": "v9",
+      "runs": 1,
+      "valid_runs": 0,
+      "calls": 41,
+      "ok_calls": 34,
+      "error_calls": 7,
+      "prompt_tokens": 241073,
+      "completion_tokens": 3603,
+      "reasoning_tokens": 0,
+      "total_tokens": 244676,
+      "elapsed_sec": 1771.9,
+      "usage_missing": 7,
+      "by_role": {
+        "actor": {
+          "calls": 41,
+          "prompt_tokens": 241073,
+          "completion_tokens": 3603,
+          "reasoning_tokens": 0,
+          "total_tokens": 244676
+        }
+      },
+      "run_ids": [
+        "s2_vvoi3"
+      ]
+    }
+  },
+  "measured_units": {
+    "lifesim/revoir/s2_lrv": {
+      "calls": 59,
+      "units": 1,
+      "unit_kind": "1 evaluated event(s)",
+      "calls_per_unit": 59.0,
+      "prompt_tokens": 33709,
+      "completion_tokens": 14194,
+      "reasoning_tokens": 9797,
+      "total_tokens": 47903,
+      "tokens_per_unit": 47903.0,
+      "elapsed_sec": 336.7,
+      "by_role": {
+        "actor": {
+          "calls": 48,
+          "prompt": 510.3,
+          "completion": 49.5,
+          "total": 559.8
+        },
+        "judge": {
+          "calls": 7,
+          "prompt": 852.3,
+          "completion": 1656.0,
+          "total": 2508.3
+        },
+        "user": {
+          "calls": 4,
+          "prompt": 812.0,
+          "completion": 56.5,
+          "total": 868.5
+        }
+      }
+    },
+    "lifesim/stateforge/s2_lsf2": {
+      "calls": 20,
+      "units": 1,
+      "unit_kind": "1 evaluated event(s)",
+      "calls_per_unit": 20.0,
+      "prompt_tokens": 14512,
+      "completion_tokens": 13236,
+      "reasoning_tokens": 10017,
+      "total_tokens": 27748,
+      "tokens_per_unit": 27748.0,
+      "elapsed_sec": 169.6,
+      "by_role": {
+        "actor": {
+          "calls": 9,
+          "prompt": 480.7,
+          "completion": 106.7,
+          "total": 587.3
+        },
+        "judge": {
+          "calls": 7,
+          "prompt": 960.6,
+          "completion": 1713.4,
+          "total": 2674.0
+        },
+        "user": {
+          "calls": 4,
+          "prompt": 865.5,
+          "completion": 70.5,
+          "total": 936.0
+        }
+      }
+    },
+    "lifesim/stitch_official/s2_lst2": {
+      "calls": 80,
+      "units": 1,
+      "unit_kind": "1 evaluated event(s)",
+      "calls_per_unit": 80.0,
+      "prompt_tokens": 49543,
+      "completion_tokens": 8579,
+      "reasoning_tokens": 0,
+      "total_tokens": 58122,
+      "tokens_per_unit": 58122.0,
+      "elapsed_sec": 229.1,
+      "by_role": {
+        "actor": {
+          "calls": 69,
+          "prompt": 577.4,
+          "completion": 89.3,
+          "total": 666.7
+        },
+        "judge": {
+          "calls": 7,
+          "prompt": 918.7,
+          "completion": 313.9,
+          "total": 1232.6
+        },
+        "user": {
+          "calls": 4,
+          "prompt": 817.2,
+          "completion": 55.8,
+          "total": 873.0
+        }
+      }
+    },
+    "lifesim/voi/s2_lvoi": {
+      "calls": 45,
+      "units": 1,
+      "unit_kind": "1 evaluated event(s)",
+      "calls_per_unit": 45.0,
+      "prompt_tokens": 25308,
+      "completion_tokens": 12949,
+      "reasoning_tokens": 9227,
+      "total_tokens": 38257,
+      "tokens_per_unit": 38257.0,
+      "elapsed_sec": 164.8,
+      "by_role": {
+        "actor": {
+          "calls": 34,
+          "prompt": 470.0,
+          "completion": 49.0,
+          "total": 519.0
+        },
+        "judge": {
+          "calls": 7,
+          "prompt": 860.1,
+          "completion": 1580.4,
+          "total": 2440.6
+        },
+        "user": {
+          "calls": 4,
+          "prompt": 827.0,
+          "completion": 54.8,
+          "total": 881.8
+        }
+      }
+    },
+    "mempa/revoir/m3": {
+      "calls": 142,
+      "units": 1,
+      "unit_kind": "one cell",
+      "calls_per_unit": 142.0,
+      "prompt_tokens": 2360355,
+      "completion_tokens": 12883,
+      "reasoning_tokens": 0,
+      "total_tokens": 2373238,
+      "tokens_per_unit": 2373238.0,
+      "elapsed_sec": 2356.4,
+      "by_role": {
+        "actor": {
+          "calls": 115,
+          "prompt": 19770.4,
+          "completion": 78.9,
+          "total": 19849.3
+        },
+        "live_judge": {
+          "calls": 20,
+          "prompt": 1870.5,
+          "completion": 126.7,
+          "total": 1997.2
+        },
+        "user": {
+          "calls": 7,
+          "prompt": 7049.9,
+          "completion": 182.6,
+          "total": 7232.4
+        }
+      }
+    },
+    "mempa/stateforge/m1": {
+      "calls": 28,
+      "units": 1,
+      "unit_kind": "one cell",
+      "calls_per_unit": 28.0,
+      "prompt_tokens": 267242,
+      "completion_tokens": 2922,
+      "reasoning_tokens": 0,
+      "total_tokens": 270164,
+      "tokens_per_unit": 270164.0,
+      "elapsed_sec": 250.7,
+      "by_role": {
+        "actor": {
+          "calls": 16,
+          "prompt": 14630.4,
+          "completion": 84.1,
+          "total": 14714.5
+        },
+        "live_judge": {
+          "calls": 8,
+          "prompt": 1523.6,
+          "completion": 104.8,
+          "total": 1628.4
+        },
+        "user": {
+          "calls": 4,
+          "prompt": 5241.8,
+          "completion": 184.5,
+          "total": 5426.2
+        }
+      }
+    },
+    "mempa/stitch_official/m4": {
+      "calls": 180,
+      "units": 1,
+      "unit_kind": "one cell",
+      "calls_per_unit": 180.0,
+      "prompt_tokens": 329078,
+      "completion_tokens": 16176,
+      "reasoning_tokens": 0,
+      "total_tokens": 345254,
+      "tokens_per_unit": 345254.0,
+      "elapsed_sec": 2611.4,
+      "by_role": {
+        "actor": {
+          "calls": 156,
+          "prompt": 1645.2,
+          "completion": 86.0,
+          "total": 1731.2
+        },
+        "live_judge": {
+          "calls": 17,
+          "prompt": 1429.3,
+          "completion": 92.5,
+          "total": 1521.8
+        },
+        "user": {
+          "calls": 7,
+          "prompt": 6875.6,
+          "completion": 169.6,
+          "total": 7045.1
+        }
+      }
+    },
+    "mempa/voi/m2b": {
+      "calls": 98,
+      "units": 1,
+      "unit_kind": "one cell",
+      "calls_per_unit": 98.0,
+      "prompt_tokens": 1732572,
+      "completion_tokens": 7493,
+      "reasoning_tokens": 0,
+      "total_tokens": 1740065,
+      "tokens_per_unit": 1740065.0,
+      "elapsed_sec": 1323.1,
+      "by_role": {
+        "actor": {
+          "calls": 86,
+          "prompt": 19758.7,
+          "completion": 67.3,
+          "total": 19826.0
+        },
+        "live_judge": {
+          "calls": 8,
+          "prompt": 1544.1,
+          "completion": 107.8,
+          "total": 1651.9
+        },
+        "user": {
+          "calls": 4,
+          "prompt": 5242.2,
+          "completion": 211.2,
+          "total": 5453.5
+        }
+      }
+    },
+    "pi/revoir/s2_prv": {
+      "calls": 153,
+      "units": 1,
+      "unit_kind": "one cell",
+      "calls_per_unit": 153.0,
+      "prompt_tokens": 511703,
+      "completion_tokens": 5309,
+      "reasoning_tokens": 0,
+      "total_tokens": 517012,
+      "tokens_per_unit": 517012.0,
+      "elapsed_sec": 414.9,
+      "by_role": {
+        "actor": {
+          "calls": 147,
+          "prompt": 3461.1,
+          "completion": 32.3,
+          "total": 3493.4
+        },
+        "user": {
+          "calls": 6,
+          "prompt": 485.7,
+          "completion": 94.5,
+          "total": 580.2
+        }
+      }
+    },
+    "pi/stateforge/s2_ph": {
+      "calls": 46,
+      "units": 1,
+      "unit_kind": "one cell",
+      "calls_per_unit": 46.0,
+      "prompt_tokens": 96732,
+      "completion_tokens": 2824,
+      "reasoning_tokens": 0,
+      "total_tokens": 99556,
+      "tokens_per_unit": 99556.0,
+      "elapsed_sec": 225.7,
+      "by_role": {
+        "actor": {
+          "calls": 40,
+          "prompt": 2332.9,
+          "completion": 56.4,
+          "total": 2389.3
+        },
+        "user": {
+          "calls": 6,
+          "prompt": 569.3,
+          "completion": 94.7,
+          "total": 664.0
+        }
+      }
+    },
+    "pi/stitch_official/s2_pst5": {
+      "calls": 160,
+      "units": 1,
+      "unit_kind": "one cell",
+      "calls_per_unit": 160.0,
+      "prompt_tokens": 140024,
+      "completion_tokens": 13561,
+      "reasoning_tokens": 0,
+      "total_tokens": 153585,
+      "tokens_per_unit": 153585.0,
+      "elapsed_sec": 1173.0,
+      "by_role": {
+        "actor": {
+          "calls": 154,
+          "prompt": 887.7,
+          "completion": 84.4,
+          "total": 972.1
+        },
+        "user": {
+          "calls": 6,
+          "prompt": 553.7,
+          "completion": 93.7,
+          "total": 647.3
+        }
+      }
+    },
+    "pi/voi/s2_pv": {
+      "calls": 126,
+      "units": 1,
+      "unit_kind": "one cell",
+      "calls_per_unit": 126.0,
+      "prompt_tokens": 446924,
+      "completion_tokens": 5290,
+      "reasoning_tokens": 0,
+      "total_tokens": 452214,
+      "tokens_per_unit": 452214.0,
+      "elapsed_sec": 283.5,
+      "by_role": {
+        "actor": {
+          "calls": 120,
+          "prompt": 3697.8,
+          "completion": 39.5,
+          "total": 3737.3
+        },
+        "user": {
+          "calls": 6,
+          "prompt": 530.3,
+          "completion": 92.2,
+          "total": 622.5
+        }
+      }
+    },
+    "vita/revoir/s2_vrv3": {
+      "calls": 74,
+      "units": 1,
+      "unit_kind": "1 subtask(s) per user case",
+      "calls_per_unit": 74.0,
+      "prompt_tokens": 414928,
+      "completion_tokens": 5160,
+      "reasoning_tokens": 0,
+      "total_tokens": 420088,
+      "tokens_per_unit": 420088.0,
+      "elapsed_sec": 377.2,
+      "by_role": {
+        "actor": {
+          "calls": 71,
+          "prompt": 5798.4,
+          "completion": 59.2,
+          "total": 5857.5
+        },
+        "judge": {
+          "calls": 1,
+          "prompt": 2008.0,
+          "completion": 936.0,
+          "total": 2944.0
+        },
+        "user": {
+          "calls": 2,
+          "prompt": 617.5,
+          "completion": 12.0,
+          "total": 629.5
+        }
+      }
+    },
+    "vita/stateforge/s2_vsf": {
+      "calls": 6,
+      "units": 1,
+      "unit_kind": "1 subtask(s) per user case",
+      "calls_per_unit": 6.0,
+      "prompt_tokens": 33895,
+      "completion_tokens": 2648,
+      "reasoning_tokens": 1085,
+      "total_tokens": 36543,
+      "tokens_per_unit": 36543.0,
+      "elapsed_sec": 34.8,
+      "by_role": {
+        "actor": {
+          "calls": 5,
+          "prompt": 6384.2,
+          "completion": 135.2,
+          "total": 6519.4
+        },
+        "judge": {
+          "calls": 1,
+          "prompt": 1974.0,
+          "completion": 1972.0,
+          "total": 3946.0
+        }
+      }
+    },
+    "vita/stitch_official/s2_vst2": {
+      "calls": 470,
+      "units": 1,
+      "unit_kind": "1 subtask(s) per user case",
+      "calls_per_unit": 470.0,
+      "prompt_tokens": 1226200,
+      "completion_tokens": 57381,
+      "reasoning_tokens": 0,
+      "total_tokens": 1283581,
+      "tokens_per_unit": 1283581.0,
+      "elapsed_sec": 4202.5,
+      "by_role": {
+        "actor": {
+          "calls": 462,
+          "prompt": 2593.1,
+          "completion": 115.9,
+          "total": 2709.0
+        },
+        "judge": {
+          "calls": 3,
+          "prompt": 8006.0,
+          "completion": 1249.0,
+          "total": 9255.0
+        },
+        "user": {
+          "calls": 5,
+          "prompt": 836.4,
+          "completion": 14.0,
+          "total": 850.4
+        }
+      }
+    },
+    "vita/voi/s2_vvoi6": {
+      "calls": 49,
+      "units": 1,
+      "unit_kind": "1 subtask(s) per user case",
+      "calls_per_unit": 49.0,
+      "prompt_tokens": 291598,
+      "completion_tokens": 3364,
+      "reasoning_tokens": 0,
+      "total_tokens": 294962,
+      "tokens_per_unit": 294962.0,
+      "elapsed_sec": 528.0,
+      "by_role": {
+        "actor": {
+          "calls": 47,
+          "prompt": 6128.2,
+          "completion": 48.4,
+          "total": 6176.6
+        },
+        "judge": {
+          "calls": 1,
+          "prompt": 3006.0,
+          "completion": 1028.0,
+          "total": 4034.0
+        },
+        "user": {
+          "calls": 1,
+          "prompt": 568.0,
+          "completion": 60.0,
+          "total": 628.0
+        }
+      }
+    }
+  },
+  "forecast_note": "Forecast tables live in --forecast-out and AGENT/min_stat.md."
+}

@@ -1,0 +1,33 @@
+cells:
+- benchmark: lifesim
+  user: '154910448'
+  cases:
+  - event_childcare_154910448
+- benchmark: lifesim
+  user: '26048991'
+  cases:
+  - event_dining_26048991
+- benchmark: lifesim
+  user: '201818308'
+  cases:
+  - event_education_201818308
+- benchmark: lifesim
+  user: '15246257'
+  cases:
+  - event_elderlycare_15246257
+- benchmark: lifesim
+  user: '50094292'
+  cases:
+  - event_entertainment_50094292
+- benchmark: lifesim
+  user: '310983391'
+  cases:
+  - event_mental_health_310983391
+- benchmark: lifesim
+  user: '357218472'
+  cases:
+  - event_sport_health_357218472
+- benchmark: lifesim
+  user: '314421839'
+  cases:
+  - event_travel_314421839

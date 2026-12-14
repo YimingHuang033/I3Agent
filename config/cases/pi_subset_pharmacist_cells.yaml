@@ -1,0 +1,10 @@
+cells:
+- benchmark: pi
+  user: pharmacist
+  cases:
+  - pharmacist_task_001
+  - pharmacist_task_002
+  - pharmacist_task_003
+  - pharmacist_task_004
+  - pharmacist_task_005
+  - pharmacist_task_006

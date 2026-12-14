@@ -1,0 +1,15 @@
+experiment: smoke
+benchmark: pi
+user: researcher
+cases:
+  - researcher_task_001
+  - researcher_task_004
+  - researcher_task_006
+repeat_count: 1
+settings:
+  max_turns: 30
+  tool_iterations: 20
+  rsi_calibration: false
+  rsi_freeze: false
+budget:
+  wall_timeout_seconds: 3600

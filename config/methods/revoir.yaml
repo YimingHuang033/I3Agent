@@ -1,0 +1,10 @@
+method_id: revoir
+implementation: paper section 3 joint+batch reimplementation
+prompt_version: i3agent-revoir-0.1
+hypotheses: 2
+actions: 2
+questions: 1
+max_questions: 2
+question_cost: 0.1
+action_cost: 0.0
+correction_cost: 0.05

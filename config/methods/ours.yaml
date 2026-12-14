@@ -1,0 +1,12 @@
+method_id: ours
+implementation: frozen old-pilot p3
+prompt_version: i3agent-ours-v1
+hypotheses: 2
+actions: 2
+questions: 1
+max_questions: 2
+question_cost: 0.1
+action_cost: 0.0
+correction_cost: 0.05
+acceptable_threshold: 0.8
+ablate: []

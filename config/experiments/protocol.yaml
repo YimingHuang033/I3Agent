@@ -1,0 +1,16 @@
+stage: smoke_and_first_round
+repeat_count: 1
+budget:
+  max_calls_per_case: 100
+  max_tokens_per_case: 120000
+  wall_timeout_seconds:
+    pi: 1800
+    vita: 1800
+    lifesim: 1200
+    mempa_1_15: 3600
+    mempa_full: 108000
+  on_budget_exhausted: fail_case
+baseline_selection_rule: "highest mean native primary metric among M1, per benchmark"
+statistics:
+  cluster_bootstrap_rounds: 1000
+  unit: user

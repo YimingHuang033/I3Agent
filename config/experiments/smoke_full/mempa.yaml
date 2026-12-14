@@ -1,0 +1,16 @@
+experiment: smoke_full
+benchmark: mempa
+user: user_a
+cases:
+  - user_a
+repeat_count: 1
+settings:
+  persona_id: user_a
+  acc_range: "1-108"
+  memory_condition: nanobot_file_memory
+  score: true
+  self_report: false
+  rsi_enabled: false
+budget:
+  wall_timeout_seconds: 108000
+note: "One full 99+33 scoring smoke per benchmark; do not run per method."

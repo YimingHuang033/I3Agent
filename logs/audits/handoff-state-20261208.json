@@ -1,0 +1,165 @@
+{
+  "state": "paused_for_smoke2_review",
+  "execution_policy": {
+    "mac_local_experiments_allowed": false,
+    "slai_pc_operator_experiments_allowed": true,
+    "slai_pc_operator_statistics_execution_required": true,
+    "slai_pc_operator_must_run_qwen3_5_9b_and_inspect_results": true,
+    "slai_pc_operator_autonomous_debug_and_adjustment_allowed": true,
+    "statistics_deliverable": "AGENT/min_stat.md",
+    "assistant_role": "read_only_review_edit_and_git_sync",
+    "process_counts_below_are_historical_handoff_snapshot": true,
+    "current_runs_authorized": false,
+    "current_tests_authorized": false
+  },
+  "verified_at": "2026-12-07T23:18:58+08:00",
+  "branch": "slai-pc/smoke",
+  "base_code_commit": "b6aa0c5",
+  "smoke_processes_remaining": 0,
+  "old_tasks_disabled": 19,
+  "loaded_model": "qwen/qwen3.5-9b",
+  "loaded_context_length": 65536,
+  "experiment_concurrency_limit": 4,
+  "default_model_profile": "slai-pc",
+  "optional_nothinking_profile_activated": false,
+  "windows_reboot_authorized": false,
+  "original_clone": "C:/Users/260010191/Projects/backup/I3Agent-Benchmarks",
+  "resource_root": "C:/Users/260010191/Projects/I3Agent",
+  "pause_audit_relative_to_original_clone": "results/smoke/handoff/20261207_231533",
+  "required_e0_cells": 24,
+  "verified_full_e0_cells": 1,
+  "remaining_e0_cells": 23,
+  "additional_mempa_native_full_scoring_runs": 1,
+  "verified_full_e0": [
+    {
+      "benchmark": "vita",
+      "method": "native",
+      "run_id": "sampled01_vita_native",
+      "attempt_id": "a01",
+      "case_id": "U010122",
+      "subtasks": 10,
+      "reward": 0.1,
+      "actor_length_warnings": 3
+    }
+  ],
+  "verified_legacy_partial": [
+    {
+      "benchmark": "lifesim",
+      "method": "native",
+      "run_id": "sampled01_lifesim_native",
+      "events": 1,
+      "required_events": 2
+    },
+    {
+      "benchmark": "lifesim",
+      "method": "stateforge",
+      "run_id": "sampled01_lifesim_stateforge",
+      "events": 1,
+      "required_events": 2
+    }
+  ],
+  "interrupted_on_handoff": [
+    {
+      "benchmark": "lifesim",
+      "method": "revoir",
+      "run_id": "sampled01_lifesim_revoir",
+      "calls": 46
+    },
+    {
+      "benchmark": "lifesim",
+      "method": "voi",
+      "run_id": "candidate02_lifesim_voi",
+      "calls": 23
+    },
+    {
+      "benchmark": "vita",
+      "method": "stateforge",
+      "run_id": "sampled01_vita_stateforge",
+      "calls": 44
+    },
+    {
+      "benchmark": "vita",
+      "method": "voi",
+      "run_id": "sampled01_vita_voi",
+      "calls": 23
+    }
+  ],
+  "remaining_methods": {
+    "lifesim": [
+      "native",
+      "stateforge",
+      "voi",
+      "revoir",
+      "ours",
+      "stitch_official"
+    ],
+    "vita": [
+      "stateforge",
+      "voi",
+      "revoir",
+      "ours",
+      "stitch_official"
+    ],
+    "pi": [
+      "native",
+      "stateforge",
+      "voi",
+      "revoir",
+      "ours",
+      "stitch_official"
+    ],
+    "mempa": [
+      "native",
+      "stateforge",
+      "voi",
+      "revoir",
+      "ours",
+      "stitch_official"
+    ]
+  },
+  "scope_corrections_in_handoff": {
+    "pi_cases": [
+      "researcher_task_001",
+      "researcher_task_004",
+      "researcher_task_006"
+    ],
+    "lifesim_sequence": "event_childcare_154910448",
+    "lifesim_events": 2,
+    "lifesim_rounds_per_event": 2
+  },
+  "project_name": "I3Agent",
+  "canonical_clone": "C:/Users/260010191/Projects/I3Agent",
+  "backup_root": "C:/Users/260010191/Projects/backup",
+  "legacy_main_code_backup": "C:/Users/260010191/Projects/backup/I3Agent-before-unify-79653d5/I3Agent",
+  "latest_plan": "AGENT/smoke-test2.md",
+  "latest_read_only_review": {
+    "date": "2026-12-08",
+    "source": "logs/audits/slai-results-20261208.jsonl",
+    "native_e0_coverage": 10,
+    "native_e0_total": 24,
+    "coverage_is_previous_run_evidence_not_current_commit_regression": true,
+    "wsl": "Ubuntu-24.04 Running WSL2",
+    "target_slai_wall_seconds": 14400,
+    "pending_full_e0_cells": 14,
+    "required_local_matrix": {
+      "benchmarks": [
+        "pi",
+        "vita",
+        "mempa",
+        "lifesim"
+      ],
+      "methods": [
+        "stateforge",
+        "voi",
+        "revoir",
+        "stitch_official"
+      ],
+      "cells": 16,
+      "four_hour_completion_guaranteed": false,
+      "ours_in_scope": false,
+      "native_required": false
+    },
+    "baseline_evidence_coverage": 6,
+    "baseline_evidence_total": 16
+  }
+}

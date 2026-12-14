@@ -1,0 +1,13 @@
+benchmark: vita
+native_dir: VitaBench-2.0
+worker_python: .venvs/vita/bin/python
+user: U010122
+settings:
+  domain: personalization
+  memory_type: rewrite
+  evaluation_type: trajectory
+  max_steps: 50
+  max_concurrency: 1
+  log_level: INFO
+  rsi_freeze: false
+  calibration_cases: []

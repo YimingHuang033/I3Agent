@@ -1,0 +1,1551 @@
+{
+  "generated_at": "2026-12-08T13:20:04+00:00",
+  "tool": "tools/token_stats.py",
+  "profiles": {
+    "lifesim/revoir": {
+      "calls_per_unit": 59.0,
+      "prompt_tokens_per_unit": 33709.0,
+      "completion_tokens_per_unit": 14194.0,
+      "total_tokens_per_unit": 47903.0,
+      "judge_tokens_per_unit": 17558.0,
+      "samples": [
+        {
+          "run": "s2_lrv",
+          "units": 1
+        }
+      ]
+    },
+    "lifesim/stateforge": {
+      "calls_per_unit": 20.0,
+      "prompt_tokens_per_unit": 14512.0,
+      "completion_tokens_per_unit": 13236.0,
+      "total_tokens_per_unit": 27748.0,
+      "judge_tokens_per_unit": 18718.0,
+      "samples": [
+        {
+          "run": "s2_lsf2",
+          "units": 1
+        }
+      ]
+    },
+    "lifesim/stitch_official": {
+      "calls_per_unit": 80.0,
+      "prompt_tokens_per_unit": 49543.0,
+      "completion_tokens_per_unit": 8579.0,
+      "total_tokens_per_unit": 58122.0,
+      "judge_tokens_per_unit": 8628.0,
+      "samples": [
+        {
+          "run": "s2_lst2",
+          "units": 1
+        }
+      ]
+    },
+    "lifesim/voi": {
+      "calls_per_unit": 45.0,
+      "prompt_tokens_per_unit": 25308.0,
+      "completion_tokens_per_unit": 12949.0,
+      "total_tokens_per_unit": 38257.0,
+      "judge_tokens_per_unit": 17084.0,
+      "samples": [
+        {
+          "run": "s2_lvoi",
+          "units": 1
+        }
+      ]
+    },
+    "mempa/revoir": {
+      "calls_per_unit": 142.0,
+      "prompt_tokens_per_unit": 2360355.0,
+      "completion_tokens_per_unit": 12883.0,
+      "total_tokens_per_unit": 2373238.0,
+      "judge_tokens_per_unit": 0.0,
+      "samples": [
+        {
+          "run": "m3",
+          "units": 1
+        }
+      ]
+    },
+    "mempa/stateforge": {
+      "calls_per_unit": 17.0,
+      "prompt_tokens_per_unit": 53196.0,
+      "completion_tokens_per_unit": 3534.0,
+      "total_tokens_per_unit": 59568.0,
+      "judge_tokens_per_unit": 0.0,
+      "samples": [
+        {
+          "run": "m1",
+          "units": 1
+        },
+        {
+          "run": "m1",
+          "units": 1
+        },
+        {
+          "run": "m1",
+          "units": 1
+        }
+      ]
+    },
+    "mempa/stitch_official": {
+      "calls_per_unit": 180.0,
+      "prompt_tokens_per_unit": 329078.0,
+      "completion_tokens_per_unit": 16176.0,
+      "total_tokens_per_unit": 345254.0,
+      "judge_tokens_per_unit": 0.0,
+      "samples": [
+        {
+          "run": "m4",
+          "units": 1
+        }
+      ]
+    },
+    "mempa/voi": {
+      "calls_per_unit": 98.0,
+      "prompt_tokens_per_unit": 1732572.0,
+      "completion_tokens_per_unit": 7493.0,
+      "total_tokens_per_unit": 1740065.0,
+      "judge_tokens_per_unit": 0.0,
+      "samples": [
+        {
+          "run": "m2b",
+          "units": 1
+        }
+      ]
+    },
+    "pi/revoir": {
+      "calls_per_unit": 153.0,
+      "prompt_tokens_per_unit": 511703.0,
+      "completion_tokens_per_unit": 5309.0,
+      "total_tokens_per_unit": 517012.0,
+      "judge_tokens_per_unit": 0.0,
+      "samples": [
+        {
+          "run": "s2_prv",
+          "units": 1
+        }
+      ]
+    },
+    "pi/stateforge": {
+      "calls_per_unit": 46.0,
+      "prompt_tokens_per_unit": 96732.0,
+      "completion_tokens_per_unit": 2824.0,
+      "total_tokens_per_unit": 99556.0,
+      "judge_tokens_per_unit": 0.0,
+      "samples": [
+        {
+          "run": "s2_ph",
+          "units": 1
+        }
+      ]
+    },
+    "pi/stitch_official": {
+      "calls_per_unit": 160.0,
+      "prompt_tokens_per_unit": 140024.0,
+      "completion_tokens_per_unit": 13561.0,
+      "total_tokens_per_unit": 153585.0,
+      "judge_tokens_per_unit": 0.0,
+      "samples": [
+        {
+          "run": "s2_pst5",
+          "units": 1
+        }
+      ]
+    },
+    "pi/voi": {
+      "calls_per_unit": 126.0,
+      "prompt_tokens_per_unit": 446924.0,
+      "completion_tokens_per_unit": 5290.0,
+      "total_tokens_per_unit": 452214.0,
+      "judge_tokens_per_unit": 0.0,
+      "samples": [
+        {
+          "run": "s2_pv",
+          "units": 1
+        }
+      ]
+    },
+    "vita/revoir": {
+      "calls_per_unit": 74.0,
+      "prompt_tokens_per_unit": 414928.0,
+      "completion_tokens_per_unit": 5160.0,
+      "total_tokens_per_unit": 420088.0,
+      "judge_tokens_per_unit": 2944.0,
+      "samples": [
+        {
+          "run": "s2_vrv3",
+          "units": 1
+        }
+      ]
+    },
+    "vita/stateforge": {
+      "calls_per_unit": 6.0,
+      "prompt_tokens_per_unit": 33895.0,
+      "completion_tokens_per_unit": 2648.0,
+      "total_tokens_per_unit": 36543.0,
+      "judge_tokens_per_unit": 3946.0,
+      "samples": [
+        {
+          "run": "s2_vsf",
+          "units": 1
+        }
+      ]
+    },
+    "vita/stitch_official": {
+      "calls_per_unit": 470.0,
+      "prompt_tokens_per_unit": 1226200.0,
+      "completion_tokens_per_unit": 57381.0,
+      "total_tokens_per_unit": 1283581.0,
+      "judge_tokens_per_unit": 27765.0,
+      "samples": [
+        {
+          "run": "s2_vst2",
+          "units": 1
+        }
+      ]
+    },
+    "vita/voi": {
+      "calls_per_unit": 49.0,
+      "prompt_tokens_per_unit": 291598.0,
+      "completion_tokens_per_unit": 3364.0,
+      "total_tokens_per_unit": 294962.0,
+      "judge_tokens_per_unit": 4034.0,
+      "samples": [
+        {
+          "run": "s2_vvoi6",
+          "units": 1
+        }
+      ]
+    }
+  },
+  "unmeasured_profiles": {
+    "pi": {
+      "calls_per_unit": 60.0,
+      "prompt_tokens_per_unit": 420000.0,
+      "completion_tokens_per_unit": 24000.0,
+      "total_tokens_per_unit": 444000.0,
+      "judge_tokens_per_unit": 40000.0
+    },
+    "mempa": {
+      "calls_per_unit": 3.0,
+      "prompt_tokens_per_unit": 19500.0,
+      "completion_tokens_per_unit": 900.0,
+      "total_tokens_per_unit": 20400.0,
+      "judge_tokens_per_unit": 0.0
+    }
+  },
+  "scopes": {
+    "smoke_e0": {
+      "cells": [
+        {
+          "benchmark": "lifesim",
+          "method": "native",
+          "units": 2,
+          "calls": 104,
+          "prompt_tokens": 59017,
+          "completion_tokens": 26185,
+          "total_tokens": 86160,
+          "judge_tokens": 34642,
+          "local_tokens": 51518,
+          "source": "inferred_from_benchmark",
+          "low_total": 51696,
+          "high_total": 146472
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "stateforge",
+          "units": 2,
+          "calls": 40,
+          "prompt_tokens": 29024,
+          "completion_tokens": 26472,
+          "total_tokens": 55496,
+          "judge_tokens": 37436,
+          "local_tokens": 18060,
+          "source": "measured",
+          "low_total": 33298,
+          "high_total": 94343
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "voi",
+          "units": 2,
+          "calls": 90,
+          "prompt_tokens": 50616,
+          "completion_tokens": 25898,
+          "total_tokens": 76514,
+          "judge_tokens": 34168,
+          "local_tokens": 42346,
+          "source": "measured",
+          "low_total": 45908,
+          "high_total": 130074
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "revoir",
+          "units": 2,
+          "calls": 118,
+          "prompt_tokens": 67418,
+          "completion_tokens": 28388,
+          "total_tokens": 95806,
+          "judge_tokens": 35116,
+          "local_tokens": 60690,
+          "source": "measured",
+          "low_total": 57484,
+          "high_total": 162870
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "ours",
+          "units": 2,
+          "calls": 104,
+          "prompt_tokens": 59017,
+          "completion_tokens": 26185,
+          "total_tokens": 86160,
+          "judge_tokens": 34642,
+          "local_tokens": 51518,
+          "source": "inferred_from_benchmark",
+          "low_total": 51696,
+          "high_total": 146472
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "stitch_official",
+          "units": 2,
+          "calls": 160,
+          "prompt_tokens": 99086,
+          "completion_tokens": 17158,
+          "total_tokens": 116244,
+          "judge_tokens": 17256,
+          "local_tokens": 98988,
+          "source": "measured",
+          "low_total": 69746,
+          "high_total": 197615
+        },
+        {
+          "benchmark": "vita",
+          "method": "native",
+          "units": 10,
+          "calls": 615,
+          "prompt_tokens": 3532630,
+          "completion_tokens": 42620,
+          "total_tokens": 3575250,
+          "judge_tokens": 39900,
+          "local_tokens": 3535350,
+          "source": "inferred_from_benchmark",
+          "low_total": 2145150,
+          "high_total": 6077925
+        },
+        {
+          "benchmark": "vita",
+          "method": "stateforge",
+          "units": 10,
+          "calls": 60,
+          "prompt_tokens": 338950,
+          "completion_tokens": 26480,
+          "total_tokens": 365430,
+          "judge_tokens": 39460,
+          "local_tokens": 325970,
+          "source": "measured",
+          "low_total": 219258,
+          "high_total": 621231
+        },
+        {
+          "benchmark": "vita",
+          "method": "voi",
+          "units": 10,
+          "calls": 490,
+          "prompt_tokens": 2915980,
+          "completion_tokens": 33640,
+          "total_tokens": 2949620,
+          "judge_tokens": 40340,
+          "local_tokens": 2909280,
+          "source": "measured",
+          "low_total": 1769772,
+          "high_total": 5014354
+        },
+        {
+          "benchmark": "vita",
+          "method": "revoir",
+          "units": 10,
+          "calls": 740,
+          "prompt_tokens": 4149280,
+          "completion_tokens": 51600,
+          "total_tokens": 4200880,
+          "judge_tokens": 29440,
+          "local_tokens": 4171440,
+          "source": "measured",
+          "low_total": 2520528,
+          "high_total": 7141496
+        },
+        {
+          "benchmark": "vita",
+          "method": "ours",
+          "units": 10,
+          "calls": 615,
+          "prompt_tokens": 3532630,
+          "completion_tokens": 42620,
+          "total_tokens": 3575250,
+          "judge_tokens": 39900,
+          "local_tokens": 3535350,
+          "source": "inferred_from_benchmark",
+          "low_total": 2145150,
+          "high_total": 6077925
+        },
+        {
+          "benchmark": "vita",
+          "method": "stitch_official",
+          "units": 10,
+          "calls": 4700,
+          "prompt_tokens": 12262000,
+          "completion_tokens": 573810,
+          "total_tokens": 12835810,
+          "judge_tokens": 277650,
+          "local_tokens": 12558160,
+          "source": "measured",
+          "low_total": 7701486,
+          "high_total": 21820877
+        },
+        {
+          "benchmark": "pi",
+          "method": "native",
+          "units": 3,
+          "calls": 418,
+          "prompt_tokens": 880422,
+          "completion_tokens": 15898,
+          "total_tokens": 908698,
+          "judge_tokens": 0,
+          "local_tokens": 908698,
+          "source": "inferred_from_benchmark",
+          "low_total": 545219,
+          "high_total": 1544787
+        },
+        {
+          "benchmark": "pi",
+          "method": "stateforge",
+          "units": 3,
+          "calls": 138,
+          "prompt_tokens": 290196,
+          "completion_tokens": 8472,
+          "total_tokens": 298668,
+          "judge_tokens": 0,
+          "local_tokens": 298668,
+          "source": "measured",
+          "low_total": 179201,
+          "high_total": 507736
+        },
+        {
+          "benchmark": "pi",
+          "method": "voi",
+          "units": 3,
+          "calls": 378,
+          "prompt_tokens": 1340772,
+          "completion_tokens": 15870,
+          "total_tokens": 1356642,
+          "judge_tokens": 0,
+          "local_tokens": 1356642,
+          "source": "measured",
+          "low_total": 813985,
+          "high_total": 2306291
+        },
+        {
+          "benchmark": "pi",
+          "method": "revoir",
+          "units": 3,
+          "calls": 459,
+          "prompt_tokens": 1535109,
+          "completion_tokens": 15927,
+          "total_tokens": 1551036,
+          "judge_tokens": 0,
+          "local_tokens": 1551036,
+          "source": "measured",
+          "low_total": 930622,
+          "high_total": 2636761
+        },
+        {
+          "benchmark": "pi",
+          "method": "ours",
+          "units": 3,
+          "calls": 418,
+          "prompt_tokens": 880422,
+          "completion_tokens": 15898,
+          "total_tokens": 908698,
+          "judge_tokens": 0,
+          "local_tokens": 908698,
+          "source": "inferred_from_benchmark",
+          "low_total": 545219,
+          "high_total": 1544787
+        },
+        {
+          "benchmark": "pi",
+          "method": "stitch_official",
+          "units": 3,
+          "calls": 480,
+          "prompt_tokens": 420072,
+          "completion_tokens": 40683,
+          "total_tokens": 460755,
+          "judge_tokens": 0,
+          "local_tokens": 460755,
+          "source": "measured",
+          "low_total": 276453,
+          "high_total": 783284
+        },
+        {
+          "benchmark": "mempa",
+          "method": "native",
+          "units": 15,
+          "calls": 1800,
+          "prompt_tokens": 15462375,
+          "completion_tokens": 152820,
+          "total_tokens": 15639892,
+          "judge_tokens": 0,
+          "local_tokens": 15639892,
+          "source": "inferred_from_benchmark",
+          "low_total": 9383936,
+          "high_total": 26587817
+        },
+        {
+          "benchmark": "mempa",
+          "method": "stateforge",
+          "units": 15,
+          "calls": 255,
+          "prompt_tokens": 797940,
+          "completion_tokens": 53010,
+          "total_tokens": 893520,
+          "judge_tokens": 0,
+          "local_tokens": 893520,
+          "source": "measured",
+          "low_total": 536112,
+          "high_total": 1518984
+        },
+        {
+          "benchmark": "mempa",
+          "method": "voi",
+          "units": 15,
+          "calls": 1470,
+          "prompt_tokens": 25988580,
+          "completion_tokens": 112395,
+          "total_tokens": 26100975,
+          "judge_tokens": 0,
+          "local_tokens": 26100975,
+          "source": "measured",
+          "low_total": 15660585,
+          "high_total": 44371658
+        },
+        {
+          "benchmark": "mempa",
+          "method": "revoir",
+          "units": 15,
+          "calls": 2130,
+          "prompt_tokens": 35405325,
+          "completion_tokens": 193245,
+          "total_tokens": 35598570,
+          "judge_tokens": 0,
+          "local_tokens": 35598570,
+          "source": "measured",
+          "low_total": 21359142,
+          "high_total": 60517569
+        },
+        {
+          "benchmark": "mempa",
+          "method": "ours",
+          "units": 15,
+          "calls": 1800,
+          "prompt_tokens": 15462375,
+          "completion_tokens": 152820,
+          "total_tokens": 15639892,
+          "judge_tokens": 0,
+          "local_tokens": 15639892,
+          "source": "inferred_from_benchmark",
+          "low_total": 9383936,
+          "high_total": 26587817
+        },
+        {
+          "benchmark": "mempa",
+          "method": "stitch_official",
+          "units": 15,
+          "calls": 2700,
+          "prompt_tokens": 4936170,
+          "completion_tokens": 242640,
+          "total_tokens": 5178810,
+          "judge_tokens": 0,
+          "local_tokens": 5178810,
+          "source": "measured",
+          "low_total": 3107286,
+          "high_total": 8803977
+        },
+        {
+          "benchmark": "mempa",
+          "method": "native",
+          "units": 108,
+          "calls": 12960,
+          "prompt_tokens": 111329100,
+          "completion_tokens": 1100304,
+          "total_tokens": 112607226,
+          "judge_tokens": 0,
+          "source": "inferred_from_benchmark (native full 1-108)",
+          "local_tokens": 112607226,
+          "low_total": 67564336,
+          "high_total": 191432284
+        }
+      ],
+      "totals": {
+        "calls": 33242,
+        "prompt_tokens": 241824506,
+        "completion_tokens": 3041038,
+        "total_tokens": 245162002,
+        "judge_tokens": 659950,
+        "local_tokens": 244502052,
+        "low_total": 147097204,
+        "high_total": 416775406
+      }
+    },
+    "subset": {
+      "cells": [
+        {
+          "benchmark": "lifesim",
+          "method": "native",
+          "units": 80,
+          "calls": 4160,
+          "prompt_tokens": 2360680,
+          "completion_tokens": 1047400,
+          "total_tokens": 3446400,
+          "judge_tokens": 1385680,
+          "local_tokens": 2060720,
+          "source": "inferred_from_benchmark",
+          "low_total": 2067840,
+          "high_total": 5858880
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "stateforge",
+          "units": 80,
+          "calls": 1600,
+          "prompt_tokens": 1160960,
+          "completion_tokens": 1058880,
+          "total_tokens": 2219840,
+          "judge_tokens": 1497440,
+          "local_tokens": 722400,
+          "source": "measured",
+          "low_total": 1331904,
+          "high_total": 3773728
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "voi",
+          "units": 80,
+          "calls": 3600,
+          "prompt_tokens": 2024640,
+          "completion_tokens": 1035920,
+          "total_tokens": 3060560,
+          "judge_tokens": 1366720,
+          "local_tokens": 1693840,
+          "source": "measured",
+          "low_total": 1836336,
+          "high_total": 5202952
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "revoir",
+          "units": 80,
+          "calls": 4720,
+          "prompt_tokens": 2696720,
+          "completion_tokens": 1135520,
+          "total_tokens": 3832240,
+          "judge_tokens": 1404640,
+          "local_tokens": 2427600,
+          "source": "measured",
+          "low_total": 2299344,
+          "high_total": 6514808
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "ours",
+          "units": 80,
+          "calls": 4160,
+          "prompt_tokens": 2360680,
+          "completion_tokens": 1047400,
+          "total_tokens": 3446400,
+          "judge_tokens": 1385680,
+          "local_tokens": 2060720,
+          "source": "inferred_from_benchmark",
+          "low_total": 2067840,
+          "high_total": 5858880
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "stitch_official",
+          "units": 80,
+          "calls": 6400,
+          "prompt_tokens": 3963440,
+          "completion_tokens": 686320,
+          "total_tokens": 4649760,
+          "judge_tokens": 690240,
+          "local_tokens": 3959520,
+          "source": "measured",
+          "low_total": 2789856,
+          "high_total": 7904592
+        },
+        {
+          "benchmark": "vita",
+          "method": "native",
+          "units": 80,
+          "calls": 4920,
+          "prompt_tokens": 28261040,
+          "completion_tokens": 340960,
+          "total_tokens": 28602000,
+          "judge_tokens": 319200,
+          "local_tokens": 28282800,
+          "source": "inferred_from_benchmark",
+          "low_total": 17161200,
+          "high_total": 48623400
+        },
+        {
+          "benchmark": "vita",
+          "method": "stateforge",
+          "units": 80,
+          "calls": 480,
+          "prompt_tokens": 2711600,
+          "completion_tokens": 211840,
+          "total_tokens": 2923440,
+          "judge_tokens": 315680,
+          "local_tokens": 2607760,
+          "source": "measured",
+          "low_total": 1754064,
+          "high_total": 4969848
+        },
+        {
+          "benchmark": "vita",
+          "method": "voi",
+          "units": 80,
+          "calls": 3920,
+          "prompt_tokens": 23327840,
+          "completion_tokens": 269120,
+          "total_tokens": 23596960,
+          "judge_tokens": 322720,
+          "local_tokens": 23274240,
+          "source": "measured",
+          "low_total": 14158176,
+          "high_total": 40114832
+        },
+        {
+          "benchmark": "vita",
+          "method": "revoir",
+          "units": 80,
+          "calls": 5920,
+          "prompt_tokens": 33194240,
+          "completion_tokens": 412800,
+          "total_tokens": 33607040,
+          "judge_tokens": 235520,
+          "local_tokens": 33371520,
+          "source": "measured",
+          "low_total": 20164224,
+          "high_total": 57131968
+        },
+        {
+          "benchmark": "vita",
+          "method": "ours",
+          "units": 80,
+          "calls": 4920,
+          "prompt_tokens": 28261040,
+          "completion_tokens": 340960,
+          "total_tokens": 28602000,
+          "judge_tokens": 319200,
+          "local_tokens": 28282800,
+          "source": "inferred_from_benchmark",
+          "low_total": 17161200,
+          "high_total": 48623400
+        },
+        {
+          "benchmark": "vita",
+          "method": "stitch_official",
+          "units": 80,
+          "calls": 37600,
+          "prompt_tokens": 98096000,
+          "completion_tokens": 4590480,
+          "total_tokens": 102686480,
+          "judge_tokens": 2221200,
+          "local_tokens": 100465280,
+          "source": "measured",
+          "low_total": 61611888,
+          "high_total": 174567016
+        },
+        {
+          "benchmark": "pi",
+          "method": "native",
+          "units": 30,
+          "calls": 4185,
+          "prompt_tokens": 8804220,
+          "completion_tokens": 158985,
+          "total_tokens": 9086985,
+          "judge_tokens": 0,
+          "local_tokens": 9086985,
+          "source": "inferred_from_benchmark",
+          "low_total": 5452191,
+          "high_total": 15447874
+        },
+        {
+          "benchmark": "pi",
+          "method": "stateforge",
+          "units": 30,
+          "calls": 1380,
+          "prompt_tokens": 2901960,
+          "completion_tokens": 84720,
+          "total_tokens": 2986680,
+          "judge_tokens": 0,
+          "local_tokens": 2986680,
+          "source": "measured",
+          "low_total": 1792008,
+          "high_total": 5077356
+        },
+        {
+          "benchmark": "pi",
+          "method": "voi",
+          "units": 30,
+          "calls": 3780,
+          "prompt_tokens": 13407720,
+          "completion_tokens": 158700,
+          "total_tokens": 13566420,
+          "judge_tokens": 0,
+          "local_tokens": 13566420,
+          "source": "measured",
+          "low_total": 8139852,
+          "high_total": 23062914
+        },
+        {
+          "benchmark": "pi",
+          "method": "revoir",
+          "units": 30,
+          "calls": 4590,
+          "prompt_tokens": 15351090,
+          "completion_tokens": 159270,
+          "total_tokens": 15510360,
+          "judge_tokens": 0,
+          "local_tokens": 15510360,
+          "source": "measured",
+          "low_total": 9306216,
+          "high_total": 26367612
+        },
+        {
+          "benchmark": "pi",
+          "method": "ours",
+          "units": 30,
+          "calls": 4185,
+          "prompt_tokens": 8804220,
+          "completion_tokens": 158985,
+          "total_tokens": 9086985,
+          "judge_tokens": 0,
+          "local_tokens": 9086985,
+          "source": "inferred_from_benchmark",
+          "low_total": 5452191,
+          "high_total": 15447874
+        },
+        {
+          "benchmark": "pi",
+          "method": "stitch_official",
+          "units": 30,
+          "calls": 4800,
+          "prompt_tokens": 4200720,
+          "completion_tokens": 406830,
+          "total_tokens": 4607550,
+          "judge_tokens": 0,
+          "local_tokens": 4607550,
+          "source": "measured",
+          "low_total": 2764530,
+          "high_total": 7832835
+        },
+        {
+          "benchmark": "mempa",
+          "method": "native",
+          "units": 108,
+          "calls": 12960,
+          "prompt_tokens": 111329100,
+          "completion_tokens": 1100304,
+          "total_tokens": 112607226,
+          "judge_tokens": 0,
+          "local_tokens": 112607226,
+          "source": "inferred_from_benchmark",
+          "low_total": 67564336,
+          "high_total": 191432284
+        },
+        {
+          "benchmark": "mempa",
+          "method": "stateforge",
+          "units": 108,
+          "calls": 1836,
+          "prompt_tokens": 5745168,
+          "completion_tokens": 381672,
+          "total_tokens": 6433344,
+          "judge_tokens": 0,
+          "local_tokens": 6433344,
+          "source": "measured",
+          "low_total": 3860006,
+          "high_total": 10936685
+        },
+        {
+          "benchmark": "mempa",
+          "method": "voi",
+          "units": 108,
+          "calls": 10584,
+          "prompt_tokens": 187117776,
+          "completion_tokens": 809244,
+          "total_tokens": 187927020,
+          "judge_tokens": 0,
+          "local_tokens": 187927020,
+          "source": "measured",
+          "low_total": 112756212,
+          "high_total": 319475934
+        },
+        {
+          "benchmark": "mempa",
+          "method": "revoir",
+          "units": 108,
+          "calls": 15336,
+          "prompt_tokens": 254918340,
+          "completion_tokens": 1391364,
+          "total_tokens": 256309704,
+          "judge_tokens": 0,
+          "local_tokens": 256309704,
+          "source": "measured",
+          "low_total": 153785822,
+          "high_total": 435726497
+        },
+        {
+          "benchmark": "mempa",
+          "method": "ours",
+          "units": 108,
+          "calls": 12960,
+          "prompt_tokens": 111329100,
+          "completion_tokens": 1100304,
+          "total_tokens": 112607226,
+          "judge_tokens": 0,
+          "local_tokens": 112607226,
+          "source": "inferred_from_benchmark",
+          "low_total": 67564336,
+          "high_total": 191432284
+        },
+        {
+          "benchmark": "mempa",
+          "method": "stitch_official",
+          "units": 108,
+          "calls": 19440,
+          "prompt_tokens": 35540424,
+          "completion_tokens": 1747008,
+          "total_tokens": 37287432,
+          "judge_tokens": 0,
+          "local_tokens": 37287432,
+          "source": "measured",
+          "low_total": 22372459,
+          "high_total": 63388634
+        }
+      ],
+      "totals": {
+        "calls": 178436,
+        "prompt_tokens": 987868718,
+        "completion_tokens": 19834986,
+        "total_tokens": 1008690052,
+        "judge_tokens": 11463920,
+        "local_tokens": 997226132,
+        "low_total": 605214031,
+        "high_total": 1714773087
+      }
+    },
+    "main": {
+      "cells": [
+        {
+          "benchmark": "lifesim",
+          "method": "native",
+          "units": 240,
+          "calls": 12480,
+          "prompt_tokens": 7082040,
+          "completion_tokens": 3142200,
+          "total_tokens": 10339200,
+          "judge_tokens": 4157040,
+          "local_tokens": 6182160,
+          "source": "inferred_from_benchmark",
+          "low_total": 6203520,
+          "high_total": 17576640
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "stateforge",
+          "units": 240,
+          "calls": 4800,
+          "prompt_tokens": 3482880,
+          "completion_tokens": 3176640,
+          "total_tokens": 6659520,
+          "judge_tokens": 4492320,
+          "local_tokens": 2167200,
+          "source": "measured",
+          "low_total": 3995712,
+          "high_total": 11321184
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "voi",
+          "units": 240,
+          "calls": 10800,
+          "prompt_tokens": 6073920,
+          "completion_tokens": 3107760,
+          "total_tokens": 9181680,
+          "judge_tokens": 4100160,
+          "local_tokens": 5081520,
+          "source": "measured",
+          "low_total": 5509008,
+          "high_total": 15608856
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "revoir",
+          "units": 240,
+          "calls": 14160,
+          "prompt_tokens": 8090160,
+          "completion_tokens": 3406560,
+          "total_tokens": 11496720,
+          "judge_tokens": 4213920,
+          "local_tokens": 7282800,
+          "source": "measured",
+          "low_total": 6898032,
+          "high_total": 19544424
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "ours",
+          "units": 240,
+          "calls": 12480,
+          "prompt_tokens": 7082040,
+          "completion_tokens": 3142200,
+          "total_tokens": 10339200,
+          "judge_tokens": 4157040,
+          "local_tokens": 6182160,
+          "source": "inferred_from_benchmark",
+          "low_total": 6203520,
+          "high_total": 17576640
+        },
+        {
+          "benchmark": "lifesim",
+          "method": "stitch_official",
+          "units": 240,
+          "calls": 19200,
+          "prompt_tokens": 11890320,
+          "completion_tokens": 2058960,
+          "total_tokens": 13949280,
+          "judge_tokens": 2070720,
+          "local_tokens": 11878560,
+          "source": "measured",
+          "low_total": 8369568,
+          "high_total": 23713776
+        },
+        {
+          "benchmark": "vita",
+          "method": "native",
+          "units": 550,
+          "calls": 33825,
+          "prompt_tokens": 194294650,
+          "completion_tokens": 2344100,
+          "total_tokens": 196638750,
+          "judge_tokens": 2194500,
+          "local_tokens": 194444250,
+          "source": "inferred_from_benchmark",
+          "low_total": 117983250,
+          "high_total": 334285875
+        },
+        {
+          "benchmark": "vita",
+          "method": "stateforge",
+          "units": 550,
+          "calls": 3300,
+          "prompt_tokens": 18642250,
+          "completion_tokens": 1456400,
+          "total_tokens": 20098650,
+          "judge_tokens": 2170300,
+          "local_tokens": 17928350,
+          "source": "measured",
+          "low_total": 12059190,
+          "high_total": 34167705
+        },
+        {
+          "benchmark": "vita",
+          "method": "voi",
+          "units": 550,
+          "calls": 26950,
+          "prompt_tokens": 160378900,
+          "completion_tokens": 1850200,
+          "total_tokens": 162229100,
+          "judge_tokens": 2218700,
+          "local_tokens": 160010400,
+          "source": "measured",
+          "low_total": 97337460,
+          "high_total": 275789470
+        },
+        {
+          "benchmark": "vita",
+          "method": "revoir",
+          "units": 550,
+          "calls": 40700,
+          "prompt_tokens": 228210400,
+          "completion_tokens": 2838000,
+          "total_tokens": 231048400,
+          "judge_tokens": 1619200,
+          "local_tokens": 229429200,
+          "source": "measured",
+          "low_total": 138629040,
+          "high_total": 392782280
+        },
+        {
+          "benchmark": "vita",
+          "method": "ours",
+          "units": 550,
+          "calls": 33825,
+          "prompt_tokens": 194294650,
+          "completion_tokens": 2344100,
+          "total_tokens": 196638750,
+          "judge_tokens": 2194500,
+          "local_tokens": 194444250,
+          "source": "inferred_from_benchmark",
+          "low_total": 117983250,
+          "high_total": 334285875
+        },
+        {
+          "benchmark": "vita",
+          "method": "stitch_official",
+          "units": 550,
+          "calls": 258500,
+          "prompt_tokens": 674410000,
+          "completion_tokens": 31559550,
+          "total_tokens": 705969550,
+          "judge_tokens": 15270750,
+          "local_tokens": 690698800,
+          "source": "measured",
+          "low_total": 423581730,
+          "high_total": 1200148235
+        },
+        {
+          "benchmark": "pi",
+          "method": "native",
+          "units": 100,
+          "calls": 13950,
+          "prompt_tokens": 29347400,
+          "completion_tokens": 529950,
+          "total_tokens": 30289950,
+          "judge_tokens": 0,
+          "local_tokens": 30289950,
+          "source": "inferred_from_benchmark",
+          "low_total": 18173970,
+          "high_total": 51492915
+        },
+        {
+          "benchmark": "pi",
+          "method": "stateforge",
+          "units": 100,
+          "calls": 4600,
+          "prompt_tokens": 9673200,
+          "completion_tokens": 282400,
+          "total_tokens": 9955600,
+          "judge_tokens": 0,
+          "local_tokens": 9955600,
+          "source": "measured",
+          "low_total": 5973360,
+          "high_total": 16924520
+        },
+        {
+          "benchmark": "pi",
+          "method": "voi",
+          "units": 100,
+          "calls": 12600,
+          "prompt_tokens": 44692400,
+          "completion_tokens": 529000,
+          "total_tokens": 45221400,
+          "judge_tokens": 0,
+          "local_tokens": 45221400,
+          "source": "measured",
+          "low_total": 27132840,
+          "high_total": 76876380
+        },
+        {
+          "benchmark": "pi",
+          "method": "revoir",
+          "units": 100,
+          "calls": 15300,
+          "prompt_tokens": 51170300,
+          "completion_tokens": 530900,
+          "total_tokens": 51701200,
+          "judge_tokens": 0,
+          "local_tokens": 51701200,
+          "source": "measured",
+          "low_total": 31020720,
+          "high_total": 87892040
+        },
+        {
+          "benchmark": "pi",
+          "method": "ours",
+          "units": 100,
+          "calls": 13950,
+          "prompt_tokens": 29347400,
+          "completion_tokens": 529950,
+          "total_tokens": 30289950,
+          "judge_tokens": 0,
+          "local_tokens": 30289950,
+          "source": "inferred_from_benchmark",
+          "low_total": 18173970,
+          "high_total": 51492915
+        },
+        {
+          "benchmark": "pi",
+          "method": "stitch_official",
+          "units": 100,
+          "calls": 16000,
+          "prompt_tokens": 14002400,
+          "completion_tokens": 1356100,
+          "total_tokens": 15358500,
+          "judge_tokens": 0,
+          "local_tokens": 15358500,
+          "source": "measured",
+          "low_total": 9215100,
+          "high_total": 26109450
+        },
+        {
+          "benchmark": "mempa",
+          "method": "native",
+          "units": 324,
+          "calls": 38880,
+          "prompt_tokens": 333987300,
+          "completion_tokens": 3300912,
+          "total_tokens": 337821678,
+          "judge_tokens": 0,
+          "local_tokens": 337821678,
+          "source": "inferred_from_benchmark",
+          "low_total": 202693007,
+          "high_total": 574296853
+        },
+        {
+          "benchmark": "mempa",
+          "method": "stateforge",
+          "units": 324,
+          "calls": 5508,
+          "prompt_tokens": 17235504,
+          "completion_tokens": 1145016,
+          "total_tokens": 19300032,
+          "judge_tokens": 0,
+          "local_tokens": 19300032,
+          "source": "measured",
+          "low_total": 11580019,
+          "high_total": 32810054
+        },
+        {
+          "benchmark": "mempa",
+          "method": "voi",
+          "units": 324,
+          "calls": 31752,
+          "prompt_tokens": 561353328,
+          "completion_tokens": 2427732,
+          "total_tokens": 563781060,
+          "judge_tokens": 0,
+          "local_tokens": 563781060,
+          "source": "measured",
+          "low_total": 338268636,
+          "high_total": 958427802
+        },
+        {
+          "benchmark": "mempa",
+          "method": "revoir",
+          "units": 324,
+          "calls": 46008,
+          "prompt_tokens": 764755020,
+          "completion_tokens": 4174092,
+          "total_tokens": 768929112,
+          "judge_tokens": 0,
+          "local_tokens": 768929112,
+          "source": "measured",
+          "low_total": 461357467,
+          "high_total": 1307179490
+        },
+        {
+          "benchmark": "mempa",
+          "method": "ours",
+          "units": 324,
+          "calls": 38880,
+          "prompt_tokens": 333987300,
+          "completion_tokens": 3300912,
+          "total_tokens": 337821678,
+          "judge_tokens": 0,
+          "local_tokens": 337821678,
+          "source": "inferred_from_benchmark",
+          "low_total": 202693007,
+          "high_total": 574296853
+        },
+        {
+          "benchmark": "mempa",
+          "method": "stitch_official",
+          "units": 324,
+          "calls": 58320,
+          "prompt_tokens": 106621272,
+          "completion_tokens": 5241024,
+          "total_tokens": 111862296,
+          "judge_tokens": 0,
+          "local_tokens": 111862296,
+          "source": "measured",
+          "low_total": 67117378,
+          "high_total": 190165903
+        }
+      ],
+      "totals": {
+        "calls": 766768,
+        "prompt_tokens": 3810105034,
+        "completion_tokens": 83774658,
+        "total_tokens": 3896921256,
+        "judge_tokens": 48859150,
+        "local_tokens": 3848062106,
+        "low_total": 2338152754,
+        "high_total": 6624766135
+      }
+    },
+    "mechanisms": {
+      "cells": [
+        {
+          "benchmark": "vita",
+          "method": "ours",
+          "units": 8,
+          "calls": 492,
+          "prompt_tokens": 2826104,
+          "completion_tokens": 34096,
+          "total_tokens": 2860200,
+          "judge_tokens": 31920,
+          "local_tokens": 2828280,
+          "source": "inferred_from_benchmark",
+          "low_total": 1716120,
+          "high_total": 4862340
+        },
+        {
+          "benchmark": "pi",
+          "method": "ours",
+          "units": 4,
+          "calls": 558,
+          "prompt_tokens": 1173896,
+          "completion_tokens": 21198,
+          "total_tokens": 1211598,
+          "judge_tokens": 0,
+          "local_tokens": 1211598,
+          "source": "inferred_from_benchmark",
+          "low_total": 726959,
+          "high_total": 2059717
+        },
+        {
+          "benchmark": "mempa",
+          "method": "ours",
+          "units": 4,
+          "calls": 480,
+          "prompt_tokens": 4123300,
+          "completion_tokens": 40752,
+          "total_tokens": 4170638,
+          "judge_tokens": 0,
+          "local_tokens": 4170638,
+          "source": "inferred_from_benchmark",
+          "low_total": 2502383,
+          "high_total": 7090085
+        }
+      ],
+      "totals": {
+        "calls": 1530,
+        "prompt_tokens": 8123300,
+        "completion_tokens": 96046,
+        "total_tokens": 8242436,
+        "judge_tokens": 31920,
+        "local_tokens": 8210516,
+        "low_total": 4945462,
+        "high_total": 14012142
+      }
+    },
+    "rsi": {
+      "cells": [
+        {
+          "benchmark": "lifesim",
+          "method": "ours",
+          "units": 30,
+          "calls": 1560,
+          "prompt_tokens": 885255,
+          "completion_tokens": 392775,
+          "total_tokens": 1292400,
+          "judge_tokens": 519630,
+          "local_tokens": 772770,
+          "source": "inferred_from_benchmark",
+          "low_total": 775440,
+          "high_total": 2197080
+        },
+        {
+          "benchmark": "vita",
+          "method": "ours",
+          "units": 30,
+          "calls": 1845,
+          "prompt_tokens": 10597890,
+          "completion_tokens": 127860,
+          "total_tokens": 10725750,
+          "judge_tokens": 119700,
+          "local_tokens": 10606050,
+          "source": "inferred_from_benchmark",
+          "low_total": 6435450,
+          "high_total": 18233775
+        },
+        {
+          "benchmark": "pi",
+          "method": "ours",
+          "units": 15,
+          "calls": 2092,
+          "prompt_tokens": 4402110,
+          "completion_tokens": 79492,
+          "total_tokens": 4543492,
+          "judge_tokens": 0,
+          "local_tokens": 4543492,
+          "source": "inferred_from_benchmark",
+          "low_total": 2726096,
+          "high_total": 7723937
+        },
+        {
+          "benchmark": "mempa",
+          "method": "ours",
+          "units": 0,
+          "status": "blocked_or_not_applicable",
+          "source": "inferred_from_benchmark"
+        }
+      ],
+      "totals": {
+        "calls": 5497,
+        "prompt_tokens": 15885255,
+        "completion_tokens": 600127,
+        "total_tokens": 16561642,
+        "judge_tokens": 639330,
+        "local_tokens": 15922312,
+        "low_total": 9936986,
+        "high_total": 28154792
+      }
+    },
+    "ablations": {
+      "cells": [],
+      "totals": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "judge_tokens": 0,
+        "local_tokens": 0,
+        "low_total": 0,
+        "high_total": 0
+      }
+    }
+  },
+  "actual": {
+    "all_attempts": {
+      "calls": 7246,
+      "prompt_tokens": 46302294,
+      "completion_tokens": 1742375,
+      "reasoning_tokens": 38542,
+      "total_tokens": 48044669,
+      "runs": 52,
+      "valid_runs": 18
+    },
+    "valid_cells": {
+      "lifesim/revoir": {
+        "valid_runs": 1,
+        "calls": 59,
+        "total_tokens": 47903,
+        "judge_tokens": 17558
+      },
+      "lifesim/stateforge": {
+        "valid_runs": 1,
+        "calls": 40,
+        "total_tokens": 36624,
+        "judge_tokens": 18718
+      },
+      "lifesim/stitch_official": {
+        "valid_runs": 1,
+        "calls": 160,
+        "total_tokens": 122500,
+        "judge_tokens": 16227
+      },
+      "lifesim/voi": {
+        "valid_runs": 1,
+        "calls": 45,
+        "total_tokens": 38257,
+        "judge_tokens": 17084
+      },
+      "mempa/revoir": {
+        "valid_runs": 1,
+        "calls": 142,
+        "total_tokens": 2373238,
+        "judge_tokens": 0
+      },
+      "mempa/stateforge": {
+        "valid_runs": 1,
+        "calls": 78,
+        "total_tokens": 585802,
+        "judge_tokens": 0
+      },
+      "mempa/stitch_official": {
+        "valid_runs": 1,
+        "calls": 180,
+        "total_tokens": 345254,
+        "judge_tokens": 0
+      },
+      "mempa/voi": {
+        "valid_runs": 1,
+        "calls": 156,
+        "total_tokens": 2755235,
+        "judge_tokens": 0
+      },
+      "pi/revoir": {
+        "valid_runs": 1,
+        "calls": 153,
+        "total_tokens": 517012,
+        "judge_tokens": 0
+      },
+      "pi/stateforge": {
+        "valid_runs": 1,
+        "calls": 72,
+        "total_tokens": 148613,
+        "judge_tokens": 0
+      },
+      "pi/stitch_official": {
+        "valid_runs": 1,
+        "calls": 302,
+        "total_tokens": 291387,
+        "judge_tokens": 0
+      },
+      "pi/voi": {
+        "valid_runs": 1,
+        "calls": 190,
+        "total_tokens": 639559,
+        "judge_tokens": 0
+      },
+      "vita/revoir": {
+        "valid_runs": 1,
+        "calls": 897,
+        "total_tokens": 8531041,
+        "judge_tokens": 2944
+      },
+      "vita/stateforge": {
+        "valid_runs": 1,
+        "calls": 6,
+        "total_tokens": 36543,
+        "judge_tokens": 3946
+      },
+      "vita/stitch_official": {
+        "valid_runs": 1,
+        "calls": 470,
+        "total_tokens": 1283581,
+        "judge_tokens": 27765
+      },
+      "vita/voi": {
+        "valid_runs": 1,
+        "calls": 888,
+        "total_tokens": 19118287,
+        "judge_tokens": 4034
+      }
+    }
+  },
+  "notes": [
+    "low/high are 0.6x/1.7x of base, covering prompt growth, branch count and retries.",
+    "pi/mempa are 'assumed' because WSL2/Docker are unavailable on SLAI-PC (virtualisation disabled in firmware).",
+    "local_tokens are Qwen actor/user/retrieval calls; judge_tokens are the remote DeepSeek economy judge.",
+    "LifeSim units are native eval events; Vita units are 10-subtask user cases; Pi units are tasks; MemPA units are steps."
+  ]
+}

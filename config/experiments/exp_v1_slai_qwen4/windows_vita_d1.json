@@ -1,0 +1,52 @@
+[
+  [
+    {
+      "group": 1,
+      "id": "d01-vita-revoir-U010122",
+      "benchmark": "vita",
+      "method": "revoir",
+      "user": "U010122",
+      "units": 10,
+      "input": 4129200,
+      "output": 42240,
+      "lane": 0,
+      "hours": 0.294
+    },
+    {
+      "group": 1,
+      "id": "d01-vita-native-U010122",
+      "benchmark": "vita",
+      "method": "native",
+      "user": "U010122",
+      "units": 10,
+      "input": 2885920,
+      "output": 23360,
+      "lane": 1,
+      "hours": 0.1994
+    },
+    {
+      "group": 1,
+      "id": "d01-vita-voi-U010122",
+      "benchmark": "vita",
+      "method": "voi",
+      "user": "U010122",
+      "units": 10,
+      "input": 2885920,
+      "output": 23360,
+      "lane": 2,
+      "hours": 0.1994
+    },
+    {
+      "group": 1,
+      "id": "d01-vita-stateforge-U010122",
+      "benchmark": "vita",
+      "method": "stateforge",
+      "user": "U010122",
+      "units": 10,
+      "input": 319210,
+      "output": 6760,
+      "lane": 3,
+      "hours": 0.0262
+    }
+  ]
+]

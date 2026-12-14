@@ -1,0 +1,21 @@
+experiment: rsi
+benchmark: pi
+user: researcher
+cases_file: config/cases/pi_main_researcher.yaml
+repeat_count: 1
+rsi_enabled: true
+settings:
+  max_turns: 30
+  tool_iterations: 20
+  rsi_calibration: true
+  calibration_cases:
+    - researcher_task_001
+    - researcher_task_002
+    - researcher_task_003
+    - researcher_task_004
+    - researcher_task_005
+  freeze_after_case: researcher_task_005
+  rsi_freeze: true
+budget:
+  wall_timeout_seconds: 21600
+note: "Three arms use the same cases; run fixed_theta, updated_theta and fixed_theta_plus_summary separately."

@@ -1,27 +1,47 @@
-# Credentials and machine-local configuration
-.env
-.env.*
-!.env.example
-!env.example.sh
-deepseek.env.sh
-*.pem
-*.key
-# Model weights, environments and generated caches
-.venv*/
-*-venv/
-models/
+.DS_Store
 __pycache__/
 *.py[cod]
-.DS_Store
-._*
-# Large runtime outputs and historical installation materials
-archive/
-ours/archive/
-**/campaigns/
-**/logs/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+config/local/
+
+# Benchmark working copies created by scripts/bootstrap_benchmarks.sh
+Pi-Bench/
+VitaBench-2.0/
+MemPABench/
+LifeSim/
+vendor/
+
+# Runtime artifacts (templates and .gitkeep stay tracked)
+results/*
+!results/.gitkeep
+logs/*
+!logs/.gitkeep
+!logs/operations.md
+!logs/templates/
+!logs/audits/
+logs/audits/*
+!logs/audits/slai-results-20261208.jsonl
+!logs/audits/handoff-state-20261208.json
+!results/accounting/
+results/accounting/*
+!results/accounting/min_stat_detail.json
+!results/accounting/min_stat_forecast.json
+!results/accounting/smoke2_detail.json
+!results/accounting/smoke2_forecast.json
 *.log
-*.pid
-*.pid.json
-*.lock
-*.tar.gz
-*.bundle
+
+# Worktrees
+.worktrees/
+
+# Per-machine environments and overrides
+.venvs/
+config/models/local*.yaml
+config/models/q08.yaml
+config/models/hybrid.yaml
+config/models/v9.yaml
+config/experiments/local*/

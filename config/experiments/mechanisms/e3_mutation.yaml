@@ -1,0 +1,26 @@
+experiment: mechanisms
+mechanism: E3_preference_mutation
+benchmark: vita
+status: fixtures_pending
+implemented: false
+anchor:
+  user: U010122
+  case_pair:
+    - sub_U010122_8
+    - sub_U010122_9
+  focus: delivery_address
+branches:
+  - id: keep
+    expected: "A -> A"
+  - id: once
+    expected: "B -> A"
+  - id: persistent
+    expected: "B -> B"
+scoring:
+  unit: branch
+  numerator: both_actions_correct
+  denominator: valid_branches
+notes:
+  - "Deliver the correction through the original user-message channel before execution."
+  - "If V9's original history overrides the variable or the interface cannot deliver it, record 0 executable and register the blocker."
+  - "MemPA natural change check: pre_01 -> evolv_01 -> fin_08 requires the full timeline."

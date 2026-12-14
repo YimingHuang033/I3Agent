@@ -1,0 +1,6 @@
+# I3Agent controller, Python >=3.11.
+# Install from the repository root: python -m pip install -r requirements.txt
+# Dependency source of truth: pyproject.toml (core: PyYAML>=6.0.2).
+# STITCH / RSI / test extras: python -m pip install -e '.[stitch,rsi,dev]'
+# Native benchmarks use separate environments and their own manifests/locks.
+-e .

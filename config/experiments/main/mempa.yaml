@@ -1,0 +1,15 @@
+experiment: main
+benchmark: mempa
+user: user_a
+cases:
+  - user_a
+repeat_count: 1
+settings:
+  persona_id: user_a
+  acc_range: "1-108"
+  memory_condition: nanobot_file_memory
+  score: true
+  self_report: false
+budget:
+  wall_timeout_seconds: 108000
+note: "Run user_a/user_c/user_d as separate cells."

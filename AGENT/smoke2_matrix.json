@@ -1,0 +1,94 @@
+{
+  "execution_paused": false,
+  "completed_at": "2026-12-08T21:15:00+08:00",
+  "result": "AGENT/smoke2_result.md",
+  "experiment": "local-smoke2",
+  "required_methods": [
+    "stateforge",
+    "voi",
+    "revoir",
+    "stitch_official"
+  ],
+  "benchmarks": [
+    "pi",
+    "vita",
+    "mempa",
+    "lifesim"
+  ],
+  "required_cells": [
+    {
+      "benchmark": "pi",
+      "method": "stateforge"
+    },
+    {
+      "benchmark": "pi",
+      "method": "voi"
+    },
+    {
+      "benchmark": "pi",
+      "method": "revoir"
+    },
+    {
+      "benchmark": "pi",
+      "method": "stitch_official"
+    },
+    {
+      "benchmark": "vita",
+      "method": "stateforge"
+    },
+    {
+      "benchmark": "vita",
+      "method": "voi"
+    },
+    {
+      "benchmark": "vita",
+      "method": "revoir"
+    },
+    {
+      "benchmark": "vita",
+      "method": "stitch_official"
+    },
+    {
+      "benchmark": "mempa",
+      "method": "stateforge"
+    },
+    {
+      "benchmark": "mempa",
+      "method": "voi"
+    },
+    {
+      "benchmark": "mempa",
+      "method": "revoir"
+    },
+    {
+      "benchmark": "mempa",
+      "method": "stitch_official"
+    },
+    {
+      "benchmark": "lifesim",
+      "method": "stateforge"
+    },
+    {
+      "benchmark": "lifesim",
+      "method": "voi"
+    },
+    {
+      "benchmark": "lifesim",
+      "method": "revoir"
+    },
+    {
+      "benchmark": "lifesim",
+      "method": "stitch_official"
+    }
+  ],
+  "required_count": 16,
+  "ours_in_scope": false,
+  "native": "optional diagnosis only; not part of required matrix",
+  "scope": "one real native case per baseline per benchmark; integration smoke only",
+  "case_selection": {
+    "pi": "researcher_task_001",
+    "lifesim": "event_childcare_154910448 event 1, 2 rounds",
+    "vita": "sub_U010122_1",
+    "mempa": "user_a acc_001 (acc-range 1-1)"
+  }
+}

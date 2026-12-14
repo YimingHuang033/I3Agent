@@ -1,0 +1,14 @@
+experiment: subset
+benchmark: mempa
+user: user_a
+cases:
+  - user_a
+repeat_count: 1
+settings:
+  persona_id: user_a
+  acc_range: "1-108"
+  memory_condition: nanobot_file_memory
+  score: true
+  self_report: false
+budget:
+  wall_timeout_seconds: 108000

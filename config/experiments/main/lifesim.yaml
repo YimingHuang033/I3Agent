@@ -1,0 +1,16 @@
+experiment: main
+benchmark: lifesim
+user: "154910448"
+cases:
+  - event_childcare_154910448
+repeat_count: 1
+settings:
+  setting: single_session
+  sequence_id: event_childcare_154910448
+  events: 10
+  rounds: 2
+  use_profile_memory: true
+  use_key_info_memory: false
+budget:
+  wall_timeout_seconds: 7200
+note: "Run one sequence per cell; see config/cases/lifesim_main_cells.yaml."

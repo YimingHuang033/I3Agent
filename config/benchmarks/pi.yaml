@@ -1,0 +1,12 @@
+benchmark: pi
+native_dir: Pi-Bench
+worker_python: .venvs/pi/bin/python
+user: researcher
+settings:
+  max_turns: 30
+  turn_timeout: 600
+  tool_iterations: 20
+  rsi_calibration: false
+  calibration_cases: []
+  rsi_freeze: false
+  restrict_to_workspace: true

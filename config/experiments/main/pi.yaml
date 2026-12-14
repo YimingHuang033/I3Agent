@@ -1,0 +1,11 @@
+experiment: main
+benchmark: pi
+user: researcher
+cases_file: config/cases/pi_main_researcher.yaml
+repeat_count: 1
+settings:
+  max_turns: 30
+  tool_iterations: 20
+budget:
+  wall_timeout_seconds: 10800
+note: "Run one persona per cell; see config/cases/pi_main_<persona>.yaml."

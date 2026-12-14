@@ -1,0 +1,24 @@
+experiment: rsi
+benchmark: mempa
+user: user_a
+cases:
+  - user_a
+repeat_count: 1
+rsi_enabled: false
+settings:
+  persona_id: user_a
+  acc_range: "1-108"
+  memory_condition: nanobot_file_memory
+  score: true
+  self_report: false
+  rsi_enabled: false
+  calibration_cases:
+    - acc_001
+    - acc_002
+    - acc_003
+  freeze_after_case: acc_003
+  rsi_freeze: true
+budget:
+  wall_timeout_seconds: 108000
+status: blocked
+reason: "First-version MemPA hook stores z/theta per turn; a session-boundary RSI accumulator is not implemented yet."

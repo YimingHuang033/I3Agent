@@ -1,0 +1,13 @@
+benchmark: mempa
+native_dir: MemPABench
+worker_python: .venvs/mempa/bin/python
+user: user_a
+settings:
+  persona_id: user_a
+  acc_range: "1-108"
+  memory_condition: nanobot_file_memory
+  score: true
+  self_report: false
+  rsi_enabled: false
+  rsi_freeze: false
+  calibration_cases: []
