@@ -57,7 +57,8 @@ Return an empty query if the archive cannot help, otherwise targeted keywords fo
 slots, prior agreements or subsequent corrections. Only ask about the smallest distinction
 that changes the action, allow other answers. Leave question empty when unnecessary.
 Use original quotes for exceptions, dates and authorizations. Ignore inactive claims.
-Report your best intent estimate. Do not treat forecasts as evidence."""
+Report your best intent estimate. Do not treat forecasts as evidence.
+Keep outcome labels concise and avoid redundant branches so the JSON fits the token budget."""
 
 
 def features(method, disabled):

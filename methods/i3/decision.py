@@ -98,7 +98,7 @@ def discriminate(plan, enabled, config, uid, view):
     from ..base import validate_action
     from .calibration import threshold
     estimate(plan["act"])
-    masses, actions = {}, {}
+    masses, actions, dropped = {}, {}, []
     branches = plan["act"]
     if not enabled.intersection({"C1", "C2", "C3"}):
         for b in branches:
@@ -107,22 +107,28 @@ def discriminate(plan, enabled, config, uid, view):
         if b["p"] <= 0:
             continue
         candidate = b["action"]
-        if candidate.get("type") == "ask":
+        if isinstance(candidate, dict) and candidate.get("type") == "ask":
             raise ContractError("question cannot be an action hypothesis")
         if plan["ready"]:
-            # Branch predictions may carry an empty respond/ask text; the final
-            # action is still strictly validated and gets its repair/guard, so
-            # validate branch shapes with placeholder text instead of aborting.
             checked = candidate
             if isinstance(candidate, dict) and candidate.get("type") in {"respond", "ask"}                     and not str(candidate.get("text") or "").strip():
                 checked = dict(candidate, text="(branch)")
-            validate_action(checked, view, require_intent=False)
+            try:
+                validate_action(checked, view, require_intent=False)
+            except ContractError as error:
+                # Hypothetical interpretation branches need not all be legal.
+                # Keep the legal mass, record the dropped branch, and let the
+                # final submitted action keep its strict validation and repair.
+                dropped.append({"error": str(error), "action": candidate})
+                continue
         key = action_key(candidate)
         masses[key] = masses.get(key, 0.0) + b["p"]
         actions[key] = candidate
+    if not masses:
+        raise ContractError("no valid action hypotheses after branch validation")
     cutoff = threshold(config.get("calibration"), uid) if "C2" in enabled else None
     options = [key for key, mass in masses.items() if cutoff is None or mass >= cutoff]
-    info = dict(masses=masses, candidates=options, threshold=cutoff)
+    info = dict(masses=masses, candidates=options, threshold=cutoff, dropped=dropped)
     if "C3" in enabled:
         best = rank_questions(plan["questions"], branches, config)
         if best:
