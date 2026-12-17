@@ -29,7 +29,7 @@ def verify(attempt: Path):
         return json.loads(path.read_text(encoding="utf-8"))
 
     manifest = read(attempt.parent.parent / "manifest.json")
-    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2", "main"} and manifest["benchmark"] == "pi", "Expected a Pi smoke")
+    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2", "main", "exp_v1_slai_qwen3_8"} and manifest["benchmark"] == "pi", "Expected a Pi smoke")
     require(manifest["cases"], "Pi selection is empty")
 
     worker = read(attempt / "worker_result.json")

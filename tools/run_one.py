@@ -92,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--strategies", type=json.loads, help="ours_partial strategy overrides (JSON)")
     parser.add_argument("--seed", type=int, help="set the experiment and actor sampling seed")
     parser.add_argument("--execute", action="store_true", help="spawn the worker; default is dry run")
+    parser.add_argument("--development", action="store_true",
+                        help="uncalibrated development gate run; Qwen3.8 v1 only, never formal evidence")
     parser.add_argument("--timeout", type=int, default=None, help="worker timeout seconds")
     args = parser.parse_args(argv)
 
@@ -101,6 +103,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("Qwen3.8 v1 requires ours_full_scope or ours_full_value, qwen38-27b, seed 17")
     if v1:
         args.seed = 17
+    if args.development and not v1:
+        parser.error("--development is only valid for exp_v1_slai_qwen3_8")
     config = load_layers(args.experiment, args.benchmark, args.method, args.model)
     if args.disable is not None and args.method != "ours_partial":
         parser.error("--disable requires ours_partial")
@@ -119,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
                 if key not in profiles:
                     parser.error(f"missing calibration profile {key}")
                 config["calibration"] = profiles[key]
-            if args.execute and config["fixed_run"] and not config.get("calibration"):
+            if args.execute and config["fixed_run"] and not config.get("calibration") and not args.development:
                 parser.error("fixed runs require a method-specific --calibration profile")
             strategies = resolve(args.method, config.get("strategies", {}))
             config["strategies"] = resolve(args.method, {**strategies, **(args.strategies or {})})
@@ -292,6 +296,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
     if args.method in {"ours_full", "ours_partial", *V1_POLICIES}:
         manifest.update(strategies=config["strategies"], disabled=config["disabled"],
                         calibrated=bool(config.get("calibration")),
+                        development_uncalibrated=bool(args.experiment == "exp_v1_slai_qwen3_8" and args.development and not config.get("calibration")),
                         calibration_digest=digest(config.get("calibration")))
     manifest.update(model_profile=args.model, seed=worker_config["seed"], user=user_id,
                     comparison_digest=digest([args.benchmark, user_id, cases, worker_config["seed"],
@@ -372,7 +377,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
         gateway.stop()
     worker_code = code
     checker_code = None
-    if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2", "main"} and args.benchmark in {"lifesim", "vita", "pi", "mempa"}:
+    if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2", "main", "exp_v1_slai_qwen3_8"} and args.benchmark in {"lifesim", "vita", "pi", "mempa"}:
         with (logs / "checks.log").open("w", encoding="utf-8") as check_log:
             verification = subprocess.run(
                 [str(worker_python), str(ROOT / "tools" / f"check_{args.benchmark}_smoke.py"),

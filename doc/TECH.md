@@ -164,3 +164,5 @@ initialize 建立会话并重置提问计数。显式重置、跨任务保留原
 本轮只派发 [两套固定 Ours](exp_v1_slai_qwen3_8/v1.md)。run_one 要拒绝其他方法、基座和种子，禁用可变策略与消融。两种方法分别校准，参数只从独立样本获得。共识可行时直接执行，旧约定适用性决策先查后问，净收益决策须比较所有可行选项，校准偏好不得代替比较。每次选择记录候选、代价、出处和决策。当前任务不用旧矩阵入口。
 
 Qwen3.8 v1 的模拟用户、Judge、live Judge 从同一 OPENCODE_GO_API_KEY 取凭据。网关仅向指定 Go 接口发送该凭据，每个 run 按角色保留稳定的 x-opencode-session。Actor 单独读取 QWEN38_API_KEY。Worker 只持有回环网关占位符。Cron 正常回报和失败通知均配置 local,qqbot，私聊仅报告脱敏状态。
+
+Qwen3.8 v1 实验 0 开发门禁允许 `run_one.py --development` 在缺少独立校准 profile 时执行，manifest 记 `development_uncalibrated: true`；该模式只用于开发门禁诊断，不进入正式配对表，正式运行仍必须提供 --calibration。
