@@ -10,15 +10,17 @@ roles:
     extra_body:
       chat_template_kwargs:
         enable_thinking: false
-  user:
-    <<: *qwen38
+  user: &go
+    base_url: https://opencode.ai/zen/go/v1
+    model: deepseek-v4.1-flash
+    key_env: OPENCODE_GO_API_KEY
+    timeout: 600
     max_tokens: 4096
     temperature: 0.7
+    extra_body:
+      reasoning_effort: none
   judge: &fixed_judge
-    base_url: "${JUDGE_BASE_URL}"
-    model: "${JUDGE_MODEL}"
-    key_env: JUDGE_API_KEY
+    <<: *go
     temperature: 0.0
-    timeout: 600
     max_tokens: 8192
   live_judge: *fixed_judge

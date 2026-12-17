@@ -4,8 +4,7 @@ Workers and the controller can point at one local URL. The gateway routes by
 model name, forwards to the configured upstream, and records usage. It never
 stores plaintext credentials and never reads benchmark-private state.
 
-Only non-streaming chat completions and embeddings are implemented. Streaming
-is rejected explicitly rather than silently downgraded.
+Streaming and non-streaming requests share the same credential policy.
 """
 
 from __future__ import annotations
@@ -40,6 +39,12 @@ class Gateway:
         self.case_calls: dict[str, int] = {}
         self.case_lock = threading.Lock()
         self.routes = dict(routes)
+        self._go_session = uuid.uuid4().hex
+        for config, role in self.routes.values():
+            if config.get("key_env") == "OPENCODE_GO_API_KEY":
+                if (config.get("base_url") != "https://opencode.ai/zen/go/v1"
+                        or role not in {"user", "judge", "live_judge"}):
+                    raise ValueError("invalid OpenCode Go route")
         self.journal = journal
         self.embed = embed
         self._server = ThreadingHTTPServer((host, port), self._handler_class())
@@ -104,6 +109,16 @@ class Gateway:
             if not api_key:
                 raise RuntimeError(f"missing credential environment variable {key_env}")
         return str(api_key)
+
+    def _open(self, request, config):
+        if config.get("key_env") == "OPENCODE_GO_API_KEY":
+            if request.full_url != "https://opencode.ai/zen/go/v1/chat/completions":
+                raise ValueError("unexpected OpenCode Go endpoint")
+            role = next(name for route, name in self.routes.values() if route is config)
+            request.add_header("x-opencode-session", f"i3agent-{self._go_session}-{role}")
+            request.add_header("User-Agent", "I3Agent/1.0")
+            request.add_unredirected_header("Authorization", request.headers.pop("Authorization"))
+        return urllib.request.urlopen(request, timeout=config.get("timeout", 180))
 
     def _handler_class(self) -> type[BaseHTTPRequestHandler]:
         gateway = self
@@ -245,7 +260,7 @@ class Gateway:
                             "Authorization": f"Bearer {gateway._credential(config)}",
                         },
                     )
-                    with urllib.request.urlopen(request, timeout=config.get("timeout", 180)) as response:
+                    with gateway._open(request, config) as response:
                         status = response.status
                         self.send_response(status)
                         self.send_header("Content-Type", "text/event-stream")
@@ -367,7 +382,7 @@ class Gateway:
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
         )
         try:
-            with urllib.request.urlopen(request, timeout=config.get("timeout", 180)) as response:
+            with self._open(request, config) as response:
                 return response.status, json.load(response)
         except urllib.error.HTTPError as error:
             try:

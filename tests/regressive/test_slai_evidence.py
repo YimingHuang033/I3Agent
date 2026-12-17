@@ -93,3 +93,33 @@ def test_resume_rejects_partial_and_mismatched_scores(tmp_path):
     assert not reusable(tmp_path, row)
     write(tmp_path / "scores.json", score=0)
     assert reusable(tmp_path, row)
+
+
+def test_qwen38_go_roles_are_isolated(monkeypatch):
+    from pathlib import Path
+    import urllib.request
+    import yaml
+    from methods.gateway import Gateway
+
+    roles = yaml.safe_load((Path(__file__).parents[2] / "config/models/qwen38-27b.yaml")
+                           .read_text(encoding="utf8"))["roles"]
+    assert roles["actor"]["key_env"] == "QWEN38_API_KEY"
+    assert all(roles[r]["key_env"] == "OPENCODE_GO_API_KEY" for r in ("user", "judge", "live_judge"))
+    with pytest.raises(ValueError):
+        Gateway({"user": (dict(roles["user"], base_url="http://localhost"), "user")})
+    routes = {r: (dict(c), r) for r, c in roles.items()}
+    gateway = Gateway(routes)
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout: req)
+    try:
+        sessions = set()
+        for role in ("user", "judge", "live_judge"):
+            config = routes[role][0]
+            req = urllib.request.Request(config["base_url"] + "/chat/completions",
+                                         headers={"Authorization": "Bearer dummy"})
+            gateway._open(req, config)
+            assert "Authorization" not in req.headers
+            assert req.get_header("Authorization") == "Bearer dummy"
+            sessions.add(req.get_header("X-opencode-session"))
+        assert len(sessions) == 3 and None not in sessions
+    finally:
+        gateway._server.server_close()
