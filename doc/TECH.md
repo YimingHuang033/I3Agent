@@ -166,3 +166,5 @@ initialize 建立会话并重置提问计数。显式重置、跨任务保留原
 Qwen3.8 v1 的模拟用户、Judge、live Judge 从同一 OPENCODE_GO_API_KEY 取凭据。网关仅向指定 Go 接口发送该凭据，每个 run 按角色保留稳定的 x-opencode-session。Actor 单独读取 QWEN38_API_KEY。Worker 只持有回环网关占位符。Cron 正常回报和失败通知均配置 local,qqbot，私聊仅报告脱敏状态。
 
 Qwen3.8 v1 实验 0 开发门禁允许 `run_one.py --development` 在缺少独立校准 profile 时执行，manifest 记 `development_uncalibrated: true`；该模式只用于开发门禁诊断，不进入正式配对表，正式运行仍必须提供 --calibration。
+
+v1 开发排障约束：B8 绑定只提供 active=true 的 live commitment，非活跃项不再作为候选；计划输出字段加 `maxLength` 并明确 JSON 预算（1500 tokens）；`core.json` 截断重试保持原 max_tokens 且温度 0，不再 4 倍放大；`methods/i3/archive.compact` 限制 actor 输入行内容与历史总长（5000/32000 字符）避免上下文超限；Pi 原生 intent 解析增加兼容 JSON/属性块与近似 content 的保守回退（仍校验 idx/YES-NO）；`check_pi_smoke.py` 与 `check_lifesim_smoke.py` 对 exp_v1_slai_qwen3_8 只记录 gateway 截断计数与角色，main 保持严格失败规则。
