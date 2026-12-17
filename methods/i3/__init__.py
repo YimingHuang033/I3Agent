@@ -263,7 +263,9 @@ Use [] when no clarification is needed. All posterior distributions sum to one.
             if promises:
                 binding = self.model.json(
                     "Identify which listed promise this exact tool invocation would fulfil. "
-                    "Return an empty id for a distinct independent request or a read-only check.",
+                    "Only ids with active=true are valid; return an empty id for a distinct "
+                    "independent request, a read-only check, or an inactive, cancelled, "
+                    "completed or condition-awaiting promise.",
                     {"action": action, "promises": promises, "current": current},
                     schema={"type":"object","properties":{"id":{"type":"string",
                             "enum":[""]+[i["id"] for i in promises]}},
