@@ -18,7 +18,7 @@
 
 ## 执行边界
 
-- Mac 禁止实验。当前 Mac 和 SLAI-PC 仅做静态审阅、编辑和已授权的 Git 同步。暂停安装、测试、benchmark、模型调用、服务和调度。排期文件和自动任务标记不构成恢复授权。
+- Mac 禁止实验。用户授权 SLAI-PC 的 Hermes 新会话 I3Agent1217 接入、验证、提交和续办 Qwen3.8-27B v1。PC 只作控制端，实验放在云端。排期文件和自动任务标记不构成恢复授权。
 - 后续恢复执行由运维负责，可自行 debug 接入代码/配置，记录原因、commit、有效配置和新 run；保留失败证据。不重启 Windows，不干扰其他服务。
 - 历史 smoke 限于四 baseline × 四 benchmark 的 16 格单 case smoke。该 smoke 使用 `doc/smoke2_matrix.json`，排除 ours，native 仅用于可选诊断。当前实验排期见下文 Qwen3.8-27B v1，不能沿用旧 smoke 的方法清单。
 - smoke 验证接入正常结束与原产物/适用评测可解析，不要求任务 reward=1，也不扩成跨事件、probe、演化或科研效果验证。
@@ -61,12 +61,12 @@
 
 - 公开 Observation → 合法 Action；actor 不读隐藏目标/rubric/未来任务/Judge 标签；假想反馈不当作真实历史。
 - 每个 worker 独立环境。Windows venv 与 WSL/Linux venv 分开，模型 endpoint/slot/context 按实际配置记录，不把并发上限当可用上下文保证。
-- 默认 plan-only，--execute 才执行；当前暂停期间不运行任何这些入口。旧 Windows 计划任务路径已变化，后续运维重建，不整体启用旧任务。
+- 默认 plan-only，--execute 才执行；新会话按授权运行本轮入口。旧 Windows 计划任务路径已变化，后续运维重建，不整体启用旧任务。
 - 非法动作限次修复，失败明确记录，不能静默 native fallback；缺环境/上游记 blocked。completed 不自动等于 checks=passed。
 - Pi/MemPA 原生接入/验收仍待运维实际确认。Vita 单 subtask 仅 adapter 选样，记录原数据与原 case hash；完整实验不启用 smoke 选项。
 - 调试用新 run/attempt，不覆盖旧轨迹；只清理本次 owned 进程树。重评分可用同一冻结轨迹，不能重复计交互样本。
 - 基准 hook、选样或兼容修改须追加 doc/modify.md：原因、影响、原语义边界、验证证据或未测状态。注释解释原因和边界，避免逐行复述。
-- 正常授权时检查与变更匹配；当前不做测试，交付必须注明未测，不能用静态阅读声称跑通。
+- 检查与变更匹配，交付注明实测范围，不能用静态阅读声称跑通。
 - token 统计分本地 Qwen/远程 Judge、角色/阶段/模式；失败重试单列；reasoning/cache 子集不重复累加，缺失写 unknown。旧报告不能冒充新版 smoke 实测。
 
 ## 文档与同步
@@ -79,6 +79,6 @@
 
 ## Qwen3.8-27B 单基座 v1
 
-当前唯一交接入口为 [v1.md](doc/exp_v1_slai_qwen3_8/v1.md)。暂停期间禁止提交、恢复或自动续办云作业。全程不用 Docker。旧 Qwen4 排期、监督器、backup 和历史 smoke 仅作存档。
+当前唯一交接入口为 [v1.md](doc/exp_v1_slai_qwen3_8/v1.md)。用户指定 I3Agent1217 为唯一提交者，其他会话禁止重复提交。全程不用 Docker。旧 Qwen4 排期、监督器、backup 和历史 smoke 仅作存档。
 
-恢复后按任务单先核实接入、校准与验收，再以单卡作业加入共享队列。最多四张 80GB 卡，每份作业最多 12 小时。并发按实测调整。七种方法含 ours_full 和 ours_partial，保留用户历史顺序与原生评分。任务单描述的待办不代表已经实现或完成。
+按任务单先核实接入、校准与验收，再以单卡作业加入共享队列。最多四张 80GB 卡，每份作业最多 12 小时。并发按实测调整。七种方法含 ours_full 和 ours_partial，保留用户历史顺序与原生评分。任务单描述的待办不代表已经实现或完成。

@@ -149,7 +149,7 @@ initialize 建立会话并重置提问计数。显式重置、跨任务保留原
 
 - 改方法先核对 [PRD](PRD.md) 中的行为验收，再更新 [策略说明](engineering/strategies.md)、实现和回归用例。改 hook、选样或兼容行为时在 [modify.md](modify.md) 说明影响和验证范围。
 - 离线测试分 [unit](../tests/unit/)、[e2e](../tests/e2e/) 与 [regressive](../tests/regressive/)。脚本模型覆盖控制器和 JSONL，真实运行还需核对各库上游依赖与评分。运行许可与机器限制以根工程约定和当前用户指令为准。
-- 当前 [Qwen3.8-27B 任务单](exp_v1_slai_qwen3_8/v1.md) 处于暂停状态。恢复后按卡共享队列，禁止用 Docker 或旧 Qwen4 调度入口。进度和证据单独写到运行目录。
+- 当前 [Qwen3.8-27B 任务单](exp_v1_slai_qwen3_8/v1.md) 由用户指定的 Hermes 会话 I3Agent1217 提交和续办。按卡共享队列，禁止用 Docker 或旧 Qwen4 调度入口。进度和证据单独写到运行目录。
 - 查精确字段时打开 [RPC 与状态参考](engineering/reference/rpc.md)。长目录树和旧布局见 [文件索引](engineering/reference/layout.md)，原库依赖见 [兼容约束](engineering/reference/adapters.md)，历史运行方案见 [实验口径](engineering/reference/protocols.md)。
 
 ## 8. 历史故障与续跑约束

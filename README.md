@@ -2,7 +2,7 @@
 
 在 Pi-Bench、VitaBench 2.0、MemPABench、LifeSim 上接入通用决策策略，保留原生用户模拟、工具、终止与评测。
 
-**当前暂停安装、测试、实验、模型调用/服务和调度任务；Mac 禁止实验。本文所有命令均为后续运维恢复后的操作说明，本次未执行。** 当前实验排期见 [Qwen3.8-27B v1 交接单](doc/exp_v1_slai_qwen3_8/v1.md)，执行边界见 [AGENT.md](AGENT.md)。16 格单 case smoke 仅供历史接入验收参考。
+**用户授权 SLAI-PC 上 I3Agent1217 提交和续办云端 v1。禁止 Mac 实验与 PC 本机推理。** 当前实验排期见 [Qwen3.8-27B v1 交接单](doc/exp_v1_slai_qwen3_8/v1.md)，执行边界见 [AGENT.md](AGENT.md)。16 格单 case smoke 仅供历史接入验收参考。
 
 ## 1. 文档和目录
 
@@ -33,7 +33,7 @@ I3Agent/
 └── .venvs/                           各自独立的 Python 环境
 ```
 
-原基准、权重、环境、secret 和运行产物默认不进 Git；少量历史审阅与 accounting 参考 JSON 是已跟踪例外。SLAI-PC 唯一项目是 `Projects/I3Agent`，当前分支 `exp_v1_slai_qwen3_8`，旧工作树归档于项目内 backup，调度保持暂停；旧 clone 在 `Projects/backup`。
+原基准、权重、环境、secret 和运行产物默认不进 Git；少量历史审阅与 accounting 参考 JSON 是已跟踪例外。SLAI-PC 唯一项目是 `Projects/I3Agent`，当前分支 `exp_v1_slai_qwen3_8`，旧工作树归档于项目内 backup，旧调度保持暂停；旧 clone 在 `Projects/backup`。
 
 ## 2. 依赖与安装
 
