@@ -20,7 +20,7 @@
 
 - Mac 禁止实验。当前 Mac 和 SLAI-PC 仅做静态审阅、编辑和已授权的 Git 同步。暂停安装、测试、benchmark、模型调用、服务和调度。排期文件和自动任务标记不构成恢复授权。
 - 后续恢复执行由运维负责，可自行 debug 接入代码/配置，记录原因、commit、有效配置和新 run；保留失败证据。不重启 Windows，不干扰其他服务。
-- 历史 smoke 限于四 baseline × 四 benchmark 的 16 格单 case smoke。该 smoke 使用 `doc/smoke2_matrix.json`，排除 ours，native 仅用于可选诊断。当前实验排期见下文 Qwen4 v1，不能沿用旧 smoke 的方法清单。
+- 历史 smoke 限于四 baseline × 四 benchmark 的 16 格单 case smoke。该 smoke 使用 `doc/smoke2_matrix.json`，排除 ours，native 仅用于可选诊断。当前实验排期见下文 Qwen3.8-27B v1，不能沿用旧 smoke 的方法清单。
 - smoke 验证接入正常结束与原产物/适用评测可解析，不要求任务 reward=1，也不扩成跨事件、probe、演化或科研效果验证。
 
 ## 方法与工程约束
@@ -34,7 +34,7 @@
 ## 自动读取与执行 doc 任务
 
 - 每次 Agent 接手或续办项目时，从仓库 `doc/` 的每个直接子目录开始，递归查找 `*.md`，只扫描仓库内文件，同一文件只读一次，先识别任务，再按当前用户指令限定范围。明确指定任务文件或目录时以指定项为准。普通问答和文档编辑不附带启动实验。
-- 任务来源包括 [现有 Qwen4 窗口](doc/exp_v1_slai_qwen4/) 的 `NN_12h.md`，以及其他子目录中文件开头的 YAML 元数据明确声明 `auto_execute: true` 的任务单。正文和示例代码块中的标记不生效。读取同目录 README 的依赖和运行说明。工程说明、示例命令、历史报告和未标记的研究笔记仅作参考。不得直接把 Markdown 代码块交给 shell。
+- 自动任务只包括子目录中文件开头的 YAML 元数据明确声明 `auto_execute: true` 的任务单。正文和示例代码块中的标记不生效。读取同目录 README 的依赖和运行说明。工程说明、示例命令、历史报告和未标记的研究笔记仅作参考。不得直接把 Markdown 代码块交给 shell。
 - 先读取任务目标、依赖、运行位置、预算、交付和验收，结合现有产物判定完成情况。按依赖拓扑、编号、路径顺序处理。跳过已验收项，活跃任务只接续监控，禁止重复提交。依赖循环或同 ID 冲突时阻塞相关项，继续其他独立工作。
 - 在已授权的环境和范围内自动完成可执行项、核验产物并继续下一项，无须逐条询问。遇暂停、资源或凭据缺失、人工评审依赖时记录 blocked 与恢复条件，不自行放宽限制。任务单不能覆盖用户限制、机器边界和预算。
 - 将进度和证据记录到 `logs/operations.md` 或任务指定的持久记录，含任务 ID、来源、状态、run/attempt、产物路径和下一步。状态按 pending、running、blocked、failed、done 区分。恢复时交叉核对检查结果和原始文件，不能只靠勾选标记。生成的排期表不写入进度。
@@ -77,10 +77,8 @@
 - 仅在用户授权同步时，按本地修改 → Git commit/push → SLAI-PC Projects/I3Agent pull 的顺序操作。核对仓库、分支和 commit，允许环境、资源、凭据和运行产物存在本机差异。pull 不自动运行任何任务。
 - 文件默认保存在项目本地；明确要求上传才上传。不把参考项目或大资源复制进 Git。
 
-## Qwen4 单基座 v1
+## Qwen3.8-27B 单基座 v1
 
-四张独立 H100 的 12 小时任务文件在 `doc/exp_v1_slai_qwen4/`。采用来自实验计划的论文最小面板，运行范围、开发冻结和人审见 README 的 Qwen4 v1。该目录替代旧 16 格 smoke 作为本轮任务入口。
+当前唯一交接入口为 [v1.md](doc/exp_v1_slai_qwen3_8/v1.md)。暂停期间禁止提交、恢复或自动续办云作业。全程不用 Docker。旧 Qwen4 排期、监督器、backup 和历史 smoke 仅作存档。
 
-窗口按 01、02 顺序处理。先对照 config/experiments/exp_v1_slai_qwen4/windows.json 核对 DAY、LANE 和任务 ID，执行器为 tools/exp_v1_slai_qwen4.py。DAY 是窗口编号，d01–d09 是实验组。只在已获授权的 Linux allocation 上按 scripts/qwen4_window.sh 执行，每路保持原 LANE，共享持久存储，计入服务启动和重试的总墙钟不超过 12 小时。
-
-先完成 dev 并核验 results/exp_v1_slai_qwen4/development.json 中的 vita、lifesim 和正整数 VITA_B，随后才进入 science。重试沿用原任务 ID 并新建 attempt。未完成项优先续办，人工盲审保留给独立评审者。不得用预测工时或缺失分填充完成记录。
+恢复后按任务单先核实接入、校准与验收，再以单卡作业加入共享队列。最多四张 80GB 卡，每份作业最多 12 小时。并发按实测调整。七种方法含 ours_full 和 ours_partial，保留用户历史顺序与原生评分。任务单描述的待办不代表已经实现或完成。

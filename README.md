@@ -2,7 +2,7 @@
 
 在 Pi-Bench、VitaBench 2.0、MemPABench、LifeSim 上接入通用决策策略，保留原生用户模拟、工具、终止与评测。
 
-**当前暂停安装、测试、实验、模型调用/服务和调度任务；Mac 禁止实验。本文所有命令均为后续运维恢复后的操作说明，本次未执行。** 当前实验排期见 [Qwen4 v1 任务单](doc/exp_v1_slai_qwen4/)，执行边界见 [AGENT.md](AGENT.md)。16 格单 case smoke 仅供历史接入验收参考。
+**当前暂停安装、测试、实验、模型调用/服务和调度任务；Mac 禁止实验。本文所有命令均为后续运维恢复后的操作说明，本次未执行。** 当前实验排期见 [Qwen3.8-27B v1 交接单](doc/exp_v1_slai_qwen3_8/v1.md)，执行边界见 [AGENT.md](AGENT.md)。16 格单 case smoke 仅供历史接入验收参考。
 
 ## 1. 文档和目录
 
@@ -33,13 +33,13 @@ I3Agent/
 └── .venvs/                           各自独立的 Python 环境
 ```
 
-原基准、权重、环境、secret 和运行产物默认不进 Git；少量历史审阅与 accounting 参考 JSON 是已跟踪例外。SLAI-PC 唯一项目是 `Projects/I3Agent`，当前分支 `exp_v1_slai_qwen4`，本机与远端工作树分叉，调度[已暂停](doc/engineering/slai-pause.md)；旧 clone 在 `Projects/backup`。
+原基准、权重、环境、secret 和运行产物默认不进 Git；少量历史审阅与 accounting 参考 JSON 是已跟踪例外。SLAI-PC 唯一项目是 `Projects/I3Agent`，当前分支 `exp_v1_slai_qwen3_8`，旧工作树归档于项目内 backup，调度保持暂停；旧 clone 在 `Projects/backup`。
 
 ## 2. 依赖与安装
 
 ### 2.1 系统与环境分层
 
-Linux/WSL2 为 Pi/MemPA 的运行环境；Pi 还需 Docker 与原 AppWorld 服务。Windows 原生入口仅供现有 LifeSim/Vita 调度。Bash 入口使用 `bash scripts/...sh`；资源准备脚本使用关联数组，需 Bash 4+。不要用 Mac 自带 Bash 3 承担运行部署。
+Linux/WSL2 为 Pi/MemPA 的运行环境；v1 禁用 Docker，Pi 使用隔离的原生 AppWorld MCP，恢复前须按任务单验证。Windows 原生入口仅供现有 LifeSim/Vita 调度。Bash 入口使用 `bash scripts/...sh`；资源准备脚本使用关联数组，需 Bash 4+。不要用 Mac 自带 Bash 3 承担运行部署。
 
 Controller 使用 **Python 3.11+**。共享契约直接使用 `typing.NotRequired`，因此目前接入 worker 也应选 3.11+；MemPA 按 upstream 的 **Python 3.12 / uv.lock**。LifeSim/Vita 原项目允许更早 Python，不表示这份接入层已经兼容 Python 3.10。不要复用 Windows `Scripts/python.exe` 充当 Linux venv。
 
@@ -87,7 +87,7 @@ python3.11 -m venv .venvs/pi
 # AppWorld 原脚本需要在 Pi 环境下运行
 export PATH="$PWD/.venvs/pi/bin:$PATH"
 (cd Pi-Bench && bash scripts/setup_appworld.sh)
-# Docker 由运维按 upstream 配置准备并锁定 image digest，不直接升级 latest
+# v1 只使用 Linux 原生进程和独立 Python 环境，按交接单接入 AppWorld
 
 # Vita：使用原 pyproject 的依赖
 python3.11 -m venv .venvs/vita
@@ -281,12 +281,12 @@ bash scripts/token_stats.sh
 
 这是工程契约测试，不启动 benchmark，也不能替代真实 smoke。各原 benchmark 测试按其锁定版本和独立环境运行；当前没有执行安装、pytest 或原工程测试。
 
-暂停期间只从 Mac 提交并推送。恢复前先备份并核对 SLAI-PC 未提交的修改和分叉提交，单独合并，不自动拉取或恢复调度。依赖安装、系统服务、模型 serve 与实验执行由后续运维负责。
+Git 同步不自动恢复调度。依赖安装、系统服务、模型 serve 与实验执行由后续运维负责。
 
 <a id="qwen4-v1"></a>
-## Qwen4 v1 · 四张 H100 的 12 小时排期
+## 历史 Qwen4 v1 · 已停用
 
-入口是 [四卡任务文件夹](doc/exp_v1_slai_qwen4/)。每个编号文件代表四张 H100 80GB 同时工作 12 个墙钟小时，四个独立模型服务各占一卡。v1 执行 exp_plan2 的**论文最小档在一个 Qwen4 基座上的基线部分**，原报告中的三基座最终档留给后续轮次。启用 native、StateForge、VoI、REVOIR。I3Agent 行留空；STITCH 暂不调度。文件中的 d01…d09 是稳定的任务组编号，实际运行日期和卡号以该文件的窗口、LANE 为准。
+以下仅为旧实验记录，禁止作为当前任务入口。每个编号文件代表四张 H100 80GB 同时工作 12 个墙钟小时，四个独立模型服务各占一卡。v1 执行 exp_plan2 的**论文最小档在一个 Qwen4 基座上的基线部分**，原报告中的三基座最终档留给后续轮次。启用 native、StateForge、VoI、REVOIR。I3Agent 行留空；STITCH 暂不调度。文件中的 d01…d09 是稳定的任务组编号，实际运行日期和卡号以该文件的窗口、LANE 为准。
 
 | 任务组 | v1 工作 | 单位与验收 |
 |---|---|---|

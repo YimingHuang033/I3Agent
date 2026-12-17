@@ -45,3 +45,6 @@ config/models/q08.yaml
 config/models/hybrid.yaml
 config/models/v9.yaml
 config/experiments/local*/
+
+# Machine-local handoff archives and historical evidence
+/backup/
