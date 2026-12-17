@@ -58,7 +58,7 @@ slots, prior agreements or subsequent corrections. Only ask about the smallest d
 that changes the action, allow other answers. Leave question empty when unnecessary.
 Use original quotes for exceptions, dates and authorizations. Ignore inactive claims.
 Report your best intent estimate. Do not treat forecasts as evidence.
-Keep outcome labels concise and avoid redundant branches so the JSON fits the token budget."""
+Keep outcome labels concise (under 12 words) and avoid redundant branches; never repeat phrases; the whole JSON should stay under 1500 tokens."""
 
 
 def features(method, disabled):
@@ -70,9 +70,10 @@ def features(method, disabled):
 
 def schema(view, enabled=FEATURES):
     string = {"type": "string"}
+    label = {"type": "string", "maxLength": 200}
     number = {"type": "number", "minimum": 0, "maximum": 1}
     forecast = {"type": "array", "minItems": 1, "maxItems": 4, "items": {
-        "type": "object", "properties": {"outcome": string, "p": number, "value": number},
+        "type": "object", "properties": {"outcome": label, "p": number, "value": number},
         "required": ["outcome", "p", "value"], "additionalProperties": False}}
     candidate = action_schema(view, require_intent=False)
     candidate["required"] = ["type"]
@@ -91,7 +92,8 @@ def schema(view, enabled=FEATURES):
         branch["properties"]["action"] = candidate
         branch["required"].append("action")
     if "C3" in enabled:
-        question = dict(text=string, answers={"type": "array", "items": string, "maxItems": 4},
+        question = dict(text={"type": "string", "maxLength": 500},
+                        answers={"type": "array", "items": label, "maxItems": 4},
                         understand=number, answer=number, correct=number, posterior=forecast)
         props["questions"] = {"type": "array", "maxItems": 3, "items": {"type": "object",
                               "properties": question, "required": list(question),
