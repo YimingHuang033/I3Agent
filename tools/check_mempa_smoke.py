@@ -39,7 +39,7 @@ def verify(attempt: Path):
     require(len(plans) == 1, f"expected exactly one run_plan.yaml, found {len(plans)}")
     run_dir = plans[0].parent
     plan = yaml.safe_load(plans[0].read_text(encoding="utf-8")) or {}
-    formal = manifest["experiment"] == "main"
+    formal = manifest["experiment"] in {"main", "exp_v1_slai_qwen3_8"}
     if formal:
         config = read(attempt / "worker_config.json")
         require(config["settings"]["score"] and config["settings"]["acc_range"] == "1-108",

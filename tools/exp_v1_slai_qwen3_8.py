@@ -55,7 +55,7 @@ def rows():
         for user, end in MEMPA:
             out.append(dict(id=f"main-mempa-{user}-{method}", group="main", benchmark="mempa",
                             method=method, user=user, cases=[user],
-                            settings={"persona_id": user, "acc_range": f"1-{end}", "score": False},
+                            settings={"persona_id": user},
                             run_id=f"{NAME}-main-mempa-{user}-{method}", priority=2))
     return out
 
@@ -114,25 +114,24 @@ def claim(queue: Path, worker: str, row: dict, stale_seconds: float = 180.0):
 
 
 def worker(args):
+    from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
     root = Path(args.release).resolve()
     queue = Path(args.queue).resolve()
     plan = [r for r in rows() if args.group in ("all", r["group"])]
     deadline = time.monotonic() + 3600 * args.hours
-    for row in sorted(plan, key=lambda r: r["priority"]):
-        if time.monotonic() + 300 > deadline:
-            return 75
-        if verified(root, row):
-            continue
+    pending_plan = [r for r in sorted(plan, key=lambda r: r["priority"]) if not verified(root, r)]
+
+    def execute(row):
         lock = claim(queue, args.worker_id, row)
         if lock is None:
-            continue
+            return None
         try:
             argv = command(row, root, args.execute, args.group != "main" or args.development, args.calibration)
             if not args.execute:
                 print(json.dumps({"argv": argv}, ensure_ascii=False), flush=True)
-                continue
+                return row["id"]
             print(json.dumps({"start": row["id"], "run_id": row["run_id"]}), flush=True)
-            timeout = int(min(deadline - time.monotonic(), args.task_timeout))
+            timeout = int(max(1, min(deadline - time.monotonic(), args.task_timeout)))
             env = dict(os.environ, QWEN38_BASE_URL=args.actor_url,
                        QWEN38_API_KEY=os.environ.get("QWEN38_API_KEY", "local-i3agent-v1"))
             code = subprocess.run(argv, cwd=root, env=env, timeout=timeout).returncode
@@ -142,6 +141,7 @@ def worker(args):
                 {"id": row["id"], "run_id": row["run_id"], "exit_code": code,
                  "verified": ok, "time": time.time()}, ensure_ascii=False), encoding="utf8")
             print(json.dumps({"done": row["id"], "exit_code": code, "verified": ok}), flush=True)
+            return row["id"]
         finally:
             try:
                 data = json.loads(lock.read_text(encoding="utf8"))
@@ -149,6 +149,26 @@ def worker(args):
                     lock.unlink()
             except (OSError, ValueError):
                 pass
+
+    slots = max(1, int(getattr(args, "concurrency", 1)))
+    with ThreadPoolExecutor(max_workers=slots) as pool:
+        active = set()
+        while pending_plan or active:
+            if time.monotonic() + 300 > deadline and not active:
+                return 75
+            while pending_plan and len(active) < slots and time.monotonic() + 300 < deadline:
+                row = pending_plan.pop(0)
+                if verified(root, row):
+                    continue
+                active.add(pool.submit(execute, row))
+            if not active:
+                break
+            done, active = wait(active, timeout=1, return_when=FIRST_COMPLETED)
+            for future in done:
+                try:
+                    future.result()
+                except Exception as error:
+                    print(json.dumps({"worker_error": str(error)}), flush=True)
     return 0
 
 
@@ -171,6 +191,7 @@ def main():
     work.add_argument("--calibration", default=None)
     work.add_argument("--development", action="store_true")
     work.add_argument("--execute", action="store_true")
+    work.add_argument("--concurrency", type=int, default=1)
     args = parser.parse_args()
     if args.cmd == "plan":
         selected = [r for r in rows() if args.group in ("all", r["group"])]
