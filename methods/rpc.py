@@ -88,6 +88,9 @@ class RpcClient:
         return response.get("result")
 
     # convenience wrappers used by adapters
+    def configure(self, **changes: Any) -> Any:
+        return self.call("configure", changes)
+
     def initialize(self, **params: Any) -> Any:
         return self.call("initialize", params)
 

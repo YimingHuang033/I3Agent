@@ -2,28 +2,32 @@
 
 在 Pi-Bench、VitaBench 2.0、MemPABench、LifeSim 上接入通用决策策略，保留原生用户模拟、工具、终止与评测。
 
-**当前暂停安装、测试、实验、模型调用/服务和调度任务；Mac 禁止实验。本文所有命令均为后续运维恢复后的操作说明，本次未执行。** 当前任务仅四 baseline × 四 benchmark 的 16 格单 case smoke；后文完整实验是后续范围，不属于本轮必跑清单。
+**当前暂停安装、测试、实验、模型调用/服务和调度任务；Mac 禁止实验。本文所有命令均为后续运维恢复后的操作说明，本次未执行。** 当前实验排期见 [Qwen4 v1 任务单](doc/exp_v1_slai_qwen4/)，执行边界见 [AGENT.md](AGENT.md)。16 格单 case smoke 仅供历史接入验收参考。
 
 ## 1. 文档和目录
 
+- [Figma 单张全景图](https://www.figma.com/design/eCQSGyFw69qH9iF2wTc5HK/I3Agent?node-id=9-3)
+- [新方法与运行示例](doc/engineering/strategies.md) · `ours_full` 固定三项，`ours_partial` 支持 --strategies 独立切换。旧 `ours` 保留。
+
 - [AGENT.md](AGENT.md)：唯一的根工程规范文件，不另建 AGENTS.md。
-- [design.md](design.md)：第一部分纯 IDEA/数学/概念流程/模型限定，第二部分工程规约。
-- [modify.md](modify.md)：相对原 benchmark 的接入、选样、兼容变更与验证边界。
-- [当前 smoke 说明](AGENT/smoke-test2.md)、[16 格清单](AGENT/smoke2_matrix.json)、[历史 token 报告](AGENT/min_stat.md)。
+- [PRD.md](doc/PRD.md) 定义方法、研究模型与行为验收。
+- [TECH.md](doc/TECH.md) 定义单次 run、四库循环、工程规约与实验协议。
+- [modify.md](doc/modify.md)：相对原 benchmark 的接入、选样、兼容变更与验证边界。
+- [当前 smoke 说明](doc/smoke-test2.md)、[16 格清单](doc/smoke2_matrix.json)、[历史 token 报告](doc/min_stat.md)。
 
 ```text
 I3Agent/
-├── README.md / AGENT.md / design.md / modify.md
+├── README.md / AGENT.md
 ├── pyproject.toml / requirements.txt  Controller 依赖声明与安装入口
 ├── methods/                          策略、Controller、RPC、网关
 ├── adapters/                         四基准原生 worker/hook
 ├── tools/                            Python 命令、验收、统计、监控实现
 ├── scripts/                          .sh 入口；windows/ 为 PowerShell
 ├── config/                           模型、方法、基准、case 与实验配置
-├── AGENT/                            当前任务、矩阵、统计/结果简报
+├── doc/                              设计、当前任务、矩阵、统计/结果简报
 ├── logs/                             进程、模型审计、调度和运维记录
 ├── results/                          配置、native、traces、state、评分/验收
-├── tests/                            工程契约测试
+├── tests/                            unit / e2e / regressive
 ├── Pi-Bench/ / VitaBench-2.0/ / MemPABench/ / LifeSim/
 ├── vendor/                           STITCH upstream、embedding 等本地资源
 └── .venvs/                           各自独立的 Python 环境
@@ -199,23 +203,15 @@ bash scripts/run_one.sh --experiment smoke_full --benchmark mempa --method nativ
 
 ## 6. Subset / 主实验 E1
 
-配置：`config/experiments/subset/` 和 `main/`。当前 baseline 比较显式指定四方法；未来加入 ours 另作研究范围，不能默认为当前任务。
+[完整比较口径与验收](doc/engineering/comparison.md) 说明 main 的四库选样、八个基线、旧 p3 和两个新策略。省略 --methods 才会选中完整面板。按当前清单，每个模型配置包含 87 组样本和 957 个计划格。显式筛选属于子集。历史 Qwen4 v1 预算不涵盖该面板。
 
 ```bash
 bash scripts/run_matrix.sh --experiment subset --benchmarks pi,vita,mempa,lifesim \
   --methods stateforge,voi,revoir,stitch_official --model local-wsl --run-prefix subset_YYYYMMDD
-bash scripts/run_matrix.sh --experiment main --benchmarks pi,vita,mempa,lifesim \
-  --methods stateforge,voi,revoir,stitch_official --model local-wsl --run-prefix main_YYYYMMDD
+bash scripts/run_matrix.sh --experiment main --model local-wsl --run-prefix main_YYYYMMDD
 ```
 
-**这两个命令只展开当前 experiment YAML 的默认选择，不自动等于全部研究用户。** Vita 的 cases_file 可含多用户；Pi 默认 researcher，LifeSim 默认一个 sequence，MemPA 默认 user_a。完整覆盖须按 config/cases 清单展开，不可只跑默认项就声称 main 全部完成。
-
-- Pi：为各 persona 建独立 local-subset/local-main 配置，覆盖 user 与 cases_file；沿 episode 顺序保留依赖。
-- LifeSim：每个 sequence 单独配置，user、cases、settings.sequence_id 一起改，不能只传 --user。
-- MemPA：user_a/user_c/user_d 各独立配置，user、cases、settings.persona_id 一起改；正式研究排除开发用户 user_b。
-- Vita：按 subset/main 的 cases_file；完整研究不携带 smoke_subtask_ids。
-
-`config/cases/*_cells.yaml` 是选样描述，缺方法字段时不能原样当作可执行矩阵。`run_matrix` 只自动读取 `config/experiments/<experiment>/matrix.yaml`，每 cell 要明确 benchmark/method/model/cases/user；它不会展开 cell 内任意 settings 或自动修正 persona/sequence。跨用户需先生成有效逐用户实验配置，再逐项 run_one；全部数据与方法数以有效配置和 manifest 核算。
+上述均为规划命令。subset 使用原有默认选样。main 按 config/cases 冻结清单展开，正式执行新方法须提供独立校准文件。仅运行 run_one 的默认配置无法覆盖整个 main。
 
 科研多重复不能只改 repeat_count 就宣称已跑重复：当前 runner 主要将其写入 manifest，尚无完整 repeat 调度。需要每次独立 run/seed/有效配置并汇总，先补实现再作多 seed 实验。
 
@@ -266,15 +262,17 @@ bash scripts/monitor.sh --results-root results --json
 bash scripts/token_stats.sh
 ```
 
-收集/报告将写结果；监控只读；验收会重读原生解析与计算并写 checks。当前暂停期间这些命令也不执行。LifeSim/Vita 自动 checker 针对 smoke/smoke2/local-smoke2；正式 main/subset/RSI 验收仍要补对应条件，不能用单 case checker 声称正式实验已全部过。
+收集/报告将写结果；监控只读；验收会重读原生解析与计算并写 checks。当前暂停期间这些命令也不执行。main 使用四库原生检查和独立矩阵验收。subset 与 RSI 仍须按各自协议核验。
 
 - `logs/<experiment>/<benchmark>/<method>/<model>/<run>/attempts/aNN/`：worker/controller/transport/gateway/checks 输出。
 - `results/.../<run>/`：manifest/summary，attempt 内 worker_config/command/selection/native/traces/state/scores/checks/status；manifest 记录 logs_dir。
 - 原生会话/评测输入属于 results/native，即便原项目叫 sim_log，也不能当普通诊断日志丢弃。旧混放路径保留读取兼容，不迁移旧产物。
-- token 报告在 AGENT/min_stat.md，明细在 results/accounting。当前统计生成器仍包含旧实验范围/假设，运维须更新当前 16 格单 case 的 scope/模式/去重口径后再交付，单纯运行脚本不等于估算已正确。
+- token 报告在 doc/min_stat.md，明细在 results/accounting。当前统计生成器仍包含旧实验范围/假设，运维须更新当前 16 格单 case 的 scope/模式/去重口径后再交付，单纯运行脚本不等于估算已正确。
 - 本地 Qwen 与远程 Judge 分列；reasoning/cache 子集不重复加总，失败重试单列。最新改动未经运行验证，不能把旧 checks 当新提交回归。
 
-## 11. 工程测试（当前不执行）
+## 11. 工程测试
+
+可在 pytest 后追加 tests/unit、tests/e2e 或 tests/regressive。e2e 使用脚本模型与真实 JSONL 控制器，不依赖原 benchmark。
 
 ```bash
 .venvs/controller/bin/python -m pip install -e '.[dev]'
@@ -288,7 +286,7 @@ Git 同步顺序：本地改 → commit/push → SLAI-PC Projects/I3Agent pull�
 <a id="qwen4-v1"></a>
 ## Qwen4 v1 · 四张 H100 的 12 小时排期
 
-入口是 [四卡任务文件夹](AGENT/exp_v1_slai_qwen4/)。每个编号文件代表四张 H100 80GB 同时工作 12 个墙钟小时，四个独立模型服务各占一卡。v1 执行 exp_plan2 的**论文最小档在一个 Qwen4 基座上的基线部分**，原报告中的三基座最终档留给后续轮次。启用 native、StateForge、VoI、REVOIR。I3Agent 行留空；STITCH 暂不调度。文件中的 d01…d09 是稳定的任务组编号，实际运行日期和卡号以该文件的窗口、LANE 为准。
+入口是 [四卡任务文件夹](doc/exp_v1_slai_qwen4/)。每个编号文件代表四张 H100 80GB 同时工作 12 个墙钟小时，四个独立模型服务各占一卡。v1 执行 exp_plan2 的**论文最小档在一个 Qwen4 基座上的基线部分**，原报告中的三基座最终档留给后续轮次。启用 native、StateForge、VoI、REVOIR。I3Agent 行留空；STITCH 暂不调度。文件中的 d01…d09 是稳定的任务组编号，实际运行日期和卡号以该文件的窗口、LANE 为准。
 
 | 任务组 | v1 工作 | 单位与验收 |
 |---|---|---|

@@ -41,7 +41,7 @@ def verify(attempt: Path):
     selection = read("selection.json")
     recorded = read("eval_input.json")
     manifest = json.loads((attempt.parent.parent / "manifest.json").read_text(encoding="utf-8"))
-    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2"} and manifest["benchmark"] == "lifesim", "Expected a LifeSim smoke")
+    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2", "main"} and manifest["benchmark"] == "lifesim", "Expected a LifeSim smoke")
     require(result["status"] == "completed", "Worker did not complete")
     require(scores == recorded["scores"] == result["scores"], "Stored scores disagree")
     inputs = native_eval.get_eval_dataset("run", str(lifesim_native_logs(attempt)))
@@ -58,6 +58,9 @@ def verify(attempt: Path):
     require(digest(inputs) == recorded["native_input_sha256"], "Native evaluation input changed")
     require(len(inputs[2]) == recorded["evaluated_events"] == selection["event_count"], "Event coverage mismatch")
     require(manifest["cases"] == [selection["sequence_id"]], "Selected sequence mismatch")
+    if manifest["experiment"] == "main":
+        require(selection["event_count"] == read("worker_config.json")["settings"]["events"],
+                "incomplete selected event timeline")
     outputs = attempt / "eval_outputs" / "judge" / "run"
     for name, (_, filename) in native_eval.METRIC_RUNNERS.items():
         rows = [json.loads(line) for line in (outputs / filename).read_text(encoding="utf-8").splitlines()]

@@ -1,0 +1,5 @@
+benchmarks: [pi, vita, mempa, lifesim]
+baselines: [native, direct, stitch_official, stitch, stateforge, voi, revoir, stateforge_revoir]
+legacy: [ours]
+candidates: [ours_full, ours_partial]
+seed: 42

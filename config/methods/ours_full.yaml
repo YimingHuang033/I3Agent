@@ -1,0 +1,15 @@
+method_id: ours_full
+prompt_version: i3-dec-v2
+strategies:
+  retrieval: targeted
+  revision: scoped
+  decision: value
+chunk_size: 4
+max_reads: 2
+max_questions: 2
+read_cost: 0.03
+question_cost: 0.10
+acceptable_threshold: 0.80
+disabled: []
+byte_cost: 0.00001
+second_cost: 0.001

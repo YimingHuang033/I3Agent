@@ -11,7 +11,7 @@ from methods.run_lock import attempt_lock, terminal_smoke_exit
 def test_attempt_lock_serializes_processes(tmp_path):
     code = "from pathlib import Path; from methods.run_lock import attempt_lock; import sys\nwith attempt_lock(Path(sys.argv[1])): print('acquired', flush=True)"
     with attempt_lock(tmp_path):
-        child = subprocess.Popen([sys.executable, "-c", code, str(tmp_path)], stdout=subprocess.PIPE, cwd=Path(__file__).resolve().parents[1])
+        child = subprocess.Popen([sys.executable, "-c", code, str(tmp_path)], stdout=subprocess.PIPE, cwd=Path(__file__).resolve().parents[2])
         try:
             with pytest.raises(subprocess.TimeoutExpired):
                 child.wait(timeout=0.3)

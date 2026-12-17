@@ -31,7 +31,7 @@ def verify(attempt: Path):
         return json.loads(path.read_text(encoding="utf-8"))
 
     manifest = read(attempt.parent.parent / "manifest.json")
-    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2"} and manifest["benchmark"] == "mempa", "Expected a MemPA smoke")
+    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2", "main"} and manifest["benchmark"] == "mempa", "Expected a MemPA smoke")
     worker = read(attempt / "worker_result.json")
     require(worker.get("status") == "completed", "Worker did not complete")
 
@@ -39,11 +39,29 @@ def verify(attempt: Path):
     require(len(plans) == 1, f"expected exactly one run_plan.yaml, found {len(plans)}")
     run_dir = plans[0].parent
     plan = yaml.safe_load(plans[0].read_text(encoding="utf-8")) or {}
-    require(str(plan.get("acc_range") or "1-1") == "1-1", "Unexpected accumulation range")
+    formal = manifest["experiment"] == "main"
+    if formal:
+        config = read(attempt / "worker_config.json")
+        require(config["settings"]["score"] and config["settings"]["acc_range"] == "1-108",
+                "main requires the scored timeline")
+        require(plan["persona_id"] == config["user"] == config["settings"]["persona_id"],
+                "MemPA persona mismatch")
+        require(plan["memory_condition"] == config["settings"]["memory_condition"], "memory mismatch")
+        numbers = {s["acc_num"] for s in plan["steps"] if s["kind"] == "accumulation"}
+        require(numbers == set(range(1,109)), "incomplete accumulation plan")
+        metrics = {f.name: read(f) for f in (run_dir / "metrics").glob("llm__*.json")}
+        require(metrics and all(metrics.values()) and metrics == worker.get("metrics")
+                == read(attempt / "native_result.json").get("metrics"), "missing or mismatched native metrics")
+    else:
+        require(str(plan.get("acc_range") or "1-1") == "1-1", "Unexpected accumulation range")
 
     ledger = read(run_dir / "ledger.json")
     steps = ledger.get("steps") or {}
     require(steps, "Ledger has no steps")
+    if formal:
+        expected = {s["step_id"] for s in plan["steps"] if not s.get("placeholder")}
+        require(expected and expected <= steps.keys(), "ledger is missing planned steps")
+        steps = {k: steps[k] for k in expected}
     failed = {
         step_id: row.get("error") or row.get("failure_kind") or row.get("status")
         for step_id, row in steps.items()
@@ -83,9 +101,11 @@ def verify(attempt: Path):
         "transcripts": transcripts,
         "calls": len(calls),
         "judge_calls": len(judge_calls),
-        "score": False,
-        "score_note": "smoke2 uses score=false; no full-timeline metrics claimed",
+        "score": formal,
+        "score_note": "native timeline metrics verified" if formal else "smoke2 uses score=false; no full-timeline metrics claimed",
     }
+    if formal:
+        dump(attempt / "scores.json", metrics)
     dump(attempt / "checks.json", checks)
     print(json.dumps(checks, ensure_ascii=True))
     return 0

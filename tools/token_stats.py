@@ -19,7 +19,7 @@ audited gateway:
                "total_tokens": ...,
                "completion_tokens_details": {"reasoning_tokens": ...}}}
 
-Rules applied (see AGENT/min_stat.md §3):
+Rules applied (see doc/min_stat.md §3):
 * one JSONL line == one real upstream call, counted once (there is one audited
   gateway layer in these logs); duplicates would need an explicit response id,
   which older runs do not store, so this is recorded as a known limitation;
@@ -540,7 +540,7 @@ def main(argv: list[str]) -> int:
         "measured_units": measured_units(runs),
     }
     forecast = build_forecast(detail)
-    detail["forecast_note"] = "Forecast tables live in --forecast-out and AGENT/min_stat.md."
+    detail["forecast_note"] = "Forecast tables live in --forecast-out and doc/min_stat.md."
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(detail, ensure_ascii=False, indent=2), encoding="utf-8")
     Path(args.forecast_out).write_text(json.dumps(forecast, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -9,7 +9,9 @@ from typing import Any
 import yaml
 
 from .base import Controller, Method
+from .comparators import DirectMethod, StateForgeRevoirMethod
 from .core import Journal, Model
+from .i3 import FullMethod, PartialMethod
 from .ours import OursMethod
 from .revoir import RevoirMethod
 from .rsi import RsiUpdater, initial_theta
@@ -19,10 +21,14 @@ from .stitch_official import StitchOfficialMethod
 from .voi import VoiMethod
 
 METHODS: dict[str, type[Method]] = {
+    "direct": DirectMethod,
+    "stateforge_revoir": StateForgeRevoirMethod,
     "stateforge": StateForgeMethod,
     "voi": VoiMethod,
     "revoir": RevoirMethod,
     "ours": OursMethod,
+    "ours_full": FullMethod,
+    "ours_partial": PartialMethod,
     "stitch": StitchMethod,
     "stitch_official": StitchOfficialMethod,
 }

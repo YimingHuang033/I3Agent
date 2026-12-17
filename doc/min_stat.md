@@ -156,7 +156,7 @@ Set-Location C:\Users\260010191\Projects\I3Agent
 
 - `results/accounting/min_stat_detail.json`：逐 run 的 calls/prompt/completion/reasoning/total、role 拆分、checks/status。
 - `results/accounting/min_stat_forecast.json`：per-benchmark×method 的 per-unit profile、scope 单元数、低/基准/高。
-- 本文件：`AGENT/min_stat.md`。
+- 本文件：`doc/min_stat.md`。
 
 代表日志（可直接追溯）：
 

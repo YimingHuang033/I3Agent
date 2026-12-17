@@ -30,7 +30,7 @@ def verify(attempt: Path):
         return json.loads(path.read_text(encoding="utf-8"))
 
     manifest = read(attempt.parent.parent / "manifest.json")
-    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2"} and manifest["benchmark"] == "vita", "Expected a VitaBench smoke")
+    require(manifest["experiment"] in {"smoke", "smoke2", "local-smoke2", "main"} and manifest["benchmark"] == "vita", "Expected a VitaBench smoke")
     worker = read(attempt / "worker_result.json")
     require(worker["status"] == "completed", "Worker did not complete")
     filename = worker["native"].replace("\\", "/").rsplit("/", 1)[-1]
@@ -92,6 +92,8 @@ def verify(attempt: Path):
             json.loads(line).get("kind") == "rpc_error"
             for line in controller_log.read_text(encoding="utf-8").splitlines() if line.strip()
         )
+    if manifest["experiment"] == "main":
+        require(not rpc_errors and not warnings, "main has RPC errors or incomplete calls")
     score_path = attempt / "scores.json"
     copied_scores = not score_path.exists()
     if not copied_scores:

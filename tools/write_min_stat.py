@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render AGENT/min_stat.md from the offline detail/forecast JSON.
+"""Render doc/min_stat.md from the offline detail/forecast JSON.
 
 The report is generated, not hand-written, so every number in it is traceable
 to ``results/accounting/min_stat_detail.json`` and ``results/accounting/min_stat_forecast.json`` produced
@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DETAIL = ROOT / "results" / "accounting" / "min_stat_detail.json"
 FORECAST = ROOT / "results" / "accounting" / "min_stat_forecast.json"
-OUT = ROOT / "AGENT" / "min_stat.md"
+OUT = ROOT / "doc" / "min_stat.md"
 
 METHOD_LABEL = {
     "native": "native",
@@ -175,7 +175,7 @@ Set-Location C:\\Users\\260010191\\Projects\\I3Agent
 
 - `results/accounting/min_stat_detail.json`：逐 run 的 calls/prompt/completion/reasoning/total、role 拆分、checks/status。
 - `results/accounting/min_stat_forecast.json`：per-benchmark×method 的 per-unit profile、scope 单元数、低/基准/高。
-- 本文件：`AGENT/min_stat.md`。
+- 本文件：`doc/min_stat.md`。
 
 代表日志（可直接追溯）：
 

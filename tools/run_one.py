@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 from methods.artifacts import attempt_logs
 from methods.core import Journal, digest, dump  # noqa: E402
 from methods.gateway import Gateway  # noqa: E402
+from methods.i3 import features, resolve
 from methods.rpc import serve  # noqa: E402
 from methods.runtime import build_controller, load_yaml, merge  # noqa: E402
 from methods.run_lock import attempt_lock, terminal_smoke_exit  # noqa: E402
@@ -84,12 +85,38 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--user", default=None, help="override config user/persona")
     parser.add_argument("--cases", default=None, help="override comma-separated case list")
     parser.add_argument("--settings-json", type=json.loads, default={}, help="per-run worker settings (JSON object)")
+    parser.add_argument("--calibration", type=Path, help="held-out action profiles JSON")
+    parser.add_argument("--disable", nargs="+", help="ours_partial mechanism IDs")
+    parser.add_argument("--strategies", type=json.loads, help="ours_partial strategy overrides (JSON)")
     parser.add_argument("--seed", type=int, help="set the experiment and actor sampling seed")
     parser.add_argument("--execute", action="store_true", help="spawn the worker; default is dry run")
     parser.add_argument("--timeout", type=int, default=None, help="worker timeout seconds")
     args = parser.parse_args(argv)
 
     config = load_layers(args.experiment, args.benchmark, args.method, args.model)
+    if args.disable is not None and args.method != "ours_partial":
+        parser.error("--disable requires ours_partial")
+    if args.strategies is not None and (
+        args.method != "ours_partial" or not isinstance(args.strategies, dict)
+    ):
+        parser.error("--strategies requires ours_partial and a JSON object")
+    if args.method in {"ours_full", "ours_partial"}:
+        try:
+            config["fixed_run"] = args.experiment == "main"
+            config["disabled"] = args.disable or config.get("disabled", [])
+            features(args.method, config["disabled"])
+            if args.calibration:
+                profiles = json.loads(args.calibration.read_text(encoding="utf8"))
+                key = f"{args.benchmark}/{args.model}/{args.method}"
+                if key not in profiles:
+                    parser.error(f"missing calibration profile {key}")
+                config["calibration"] = profiles[key]
+            if args.execute and config["fixed_run"] and not config.get("calibration"):
+                parser.error("main requires --calibration for both I3 candidates")
+            strategies = resolve(args.method, config.get("strategies", {}))
+            config["strategies"] = resolve(args.method, {**strategies, **(args.strategies or {})})
+        except ValueError as error:
+            parser.error(str(error))
     if not isinstance(args.settings_json, dict):
         parser.error("--settings-json requires an object")
     if args.settings_json:
@@ -112,12 +139,19 @@ def main(argv: list[str] | None = None) -> int:
             if payload.get("user"):
                 config.setdefault("user", payload["user"])
     run_id = args.run_id or datetime.now().strftime("r%Y%m%d_%H%M%S")
+    if config.get("calibration"):
+        owners = (config.get("cases") or []) if args.benchmark == "vita" else [config.get("user")]
+        if set(map(str, owners)).intersection(config["calibration"]["users"]):
+            parser.error("calibration overlap with evaluated user")
     model_id = sanitize(str(config.get("model_id") or args.model))
     run_dir = ROOT / "results" / args.experiment / args.benchmark / args.method / model_id / run_id
     attempt_dir = run_dir / "attempts" / args.attempt_id
     attempt_dir.mkdir(parents=True, exist_ok=True)
 
     with attempt_lock(attempt_dir):
+        if args.experiment == "main" and (attempt_dir / "worker_result.json").exists():
+            print("main attempt already has results, choose a fresh run or attempt", file=sys.stderr)
+            return 2
         if args.execute and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in {"lifesim", "vita"}:
             previous = terminal_smoke_exit(attempt_dir)
             if previous is not None:
@@ -242,6 +276,14 @@ def run_attempt(args, config, run_dir, attempt_dir):
         "worker_config": str(worker_config_path),
         "logs_dir": str(logs),
     }
+    if args.method in {"ours_full", "ours_partial"}:
+        manifest.update(strategies=config["strategies"], disabled=config["disabled"],
+                        calibrated=bool(config.get("calibration")),
+                        calibration_digest=digest(config.get("calibration")))
+    manifest.update(model_profile=args.model, seed=worker_config["seed"], user=user_id,
+                    comparison_digest=digest([args.benchmark, user_id, cases, worker_config["seed"],
+                        config.get("settings"), config.get("experiment_settings"), upstream_roles,
+                        manifest["budgets"], manifest["upstream_lock"], manifest["repeat_count"]]))
     dump(run_dir / "manifest.json", manifest)
 
     worker_python = Path(str(config.get("worker_python") or ".venvs/" + args.benchmark + "/bin/python"))
@@ -317,7 +359,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
             log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
     if gateway is not None:
         gateway.stop()
-    if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in {"lifesim", "vita", "pi", "mempa"}:
+    if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2", "main"} and args.benchmark in {"lifesim", "vita", "pi", "mempa"}:
         with (logs / "checks.log").open("w", encoding="utf-8") as check_log:
             verification = subprocess.run(
                 [str(worker_python), str(ROOT / "tools" / f"check_{args.benchmark}_smoke.py"),

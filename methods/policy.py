@@ -174,6 +174,8 @@ def fold(
         "Only cite observed event IDs; never cite hypothetical replies. "
         "revision_of and depends_on contain state item ID strings, never nested objects."
     )
+    if applicability and public.get("revision_rules"):
+        prompt += " " + public["revision_rules"]
     visible = {event.get("id") for event in public.get("history", []) if event.get("id")}
     request: dict[str, Any] = {
         "public": public,
@@ -197,6 +199,11 @@ def fold(
         "required": ["id", "text", "active", "source_ids", "scope", "revision_of", "depends_on"],
         "additionalProperties": False,
     }
+    if applicability and public.get("i3_evidence"):
+        from .i3.revision import evidence_schema
+        fields = evidence_schema()
+        item_schema["properties"].update(fields)
+        item_schema["required"].extend(fields)
     interpretation_schema = {
         "type": "object",
         "properties": {
@@ -239,6 +246,17 @@ def fold(
                 )
             ):
                 invalid.append(item)
+        if applicability and public.get("i3_evidence") and not invalid:
+            entries = result.get("items", [])
+            by_id = {row["id"]: row for row in entries}
+            if len(by_id) != len(entries):
+                invalid.append("Give each claim a unique id. Do not repeat the example label.")
+            for row in entries:
+                if (not fields.keys() <= row.keys() or not row["id"].strip()
+                        or not set(row["choice_ids"]) <= set(row["source_ids"])
+                        or not set(row["depends_on"] + row["revision_of"]) <= by_id.keys()
+                        or row["id"] in row["depends_on"] + row["revision_of"]):
+                    invalid.append(row)
         if not invalid:
             break
         if attempt:
@@ -255,7 +273,8 @@ def fold(
     for item in list(result.get("items", [])) + list(result.get("interpretations", [])):
         for key in ablate:
             item.pop(key, None)
-    result["items"] = prune_dependencies(list(result.get("items", [])))
+    if not (applicability and public.get("i3_evidence")):
+        result["items"] = prune_dependencies(list(result.get("items", [])))
     if not applicability:
         result.pop("interpretations", None)
     return result

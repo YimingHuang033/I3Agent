@@ -1,0 +1,64 @@
+import pytest
+
+from methods.base import ContractError
+from methods.i3 import FULL, resolve
+from methods.i3.archive import retrieve
+from methods.i3.decision import choose, estimate
+
+
+def forecast(value):
+    return [{"p": 1, "value": value}]
+
+
+@pytest.mark.parametrize("read,ask,now,expected", [
+    (0.95, 0.7, 0.5, "read"), (0.55, 1, 0.5, "ask"),
+    (1, 1, 0.85, "act"), (0.5, 0.5, 0.5, "act"),
+])
+def test_information_value(read, ask, now, expected):
+    plan = dict(act=forecast(now), read=forecast(read), ask=forecast(ask),
+                query="address", question="Home?", ready=True)
+    assert choose(plan, "value", True, True, {})[0] == expected
+
+
+def test_missing_slot_and_exhaustion():
+    plan = dict(act=forecast(1), ask=forecast(0.1), ready=False, question="Where?", query="")
+    assert choose(plan, "value", False, True, {})[0] == "ask"
+    with pytest.raises(ContractError):
+        choose(plan, "value", False, False, {})
+
+
+@pytest.mark.parametrize("branches", [[], [{"p": 0.3, "value": 1}], forecast(float("nan"))])
+def test_bad_forecasts(branches):
+    with pytest.raises(ContractError):
+        estimate(branches)
+
+
+def test_composition_is_independent():
+    for key, alternative in zip(("retrieval", "revision", "decision"), ("recent", "flat", "direct")):
+        assert resolve("ours_partial", dict(FULL, **{key: alternative})) == {
+            **FULL, key: alternative}
+        with pytest.raises(ValueError):
+            resolve("ours_full", {key: alternative})
+    with pytest.raises(ValueError):
+        resolve("ours_partial", {"retrival": "targeted"})
+
+
+def test_original_and_adjacent_reply():
+    rows = [{"content": x} for x in ("改地址到家？", "只限今天", "无关")]
+    assert retrieve(rows, "地址", 2) == rows[:2]
+
+
+def test_between_turn_switch_and_restore():
+    from methods.i3 import PartialMethod
+
+    policy = PartialMethod(None)
+    policy.questions = 1
+    before = policy.checkpoint()
+    policy.configure(decision="value", retrieval="recent")
+    assert policy.strategies == dict(FULL, retrieval="recent")
+    with pytest.raises(ValueError):
+        policy.configure(revision="bad")
+    assert policy.strategies["revision"] == "scoped"
+    policy.restore(before)
+    assert policy.strategies == dict(FULL, decision="scope")
+    assert policy.questions == 1

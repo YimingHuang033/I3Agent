@@ -1,12 +1,12 @@
 # smoke2 本机单 case 执行结果（local-smoke2）
 
 执行日期：2026-12-08（CST）。机器：SLAI-PC，Windows + RTX 5060 8 GB + 32 GB RAM。
-代码基线：`8f8c44d` 加本轮本机接入修复（见根 `modify.md` 与 `logs/operations.md`）。
+代码基线：`8f8c44d` 加本轮本机接入修复（见`doc/modify.md` 与 `logs/operations.md`）。
 本轮 16 格全部为新跑，不复用旧 `results/smoke` 证据；旧 LifeSim/Vita 通过记录只作为历史背景，未计入本表。
 
 ## 1. 运行配置
 
-- 唯一清单：`AGENT/smoke2_matrix.json`，四 baseline × 四 benchmark，ours 不跑。
+- 唯一清单：`doc/smoke2_matrix.json`，四 baseline × 四 benchmark，ours 不跑。
 - case：Pi `researcher_task_001`；Vita `sub_U010122_1`；MemPA `user_a` acc 1-1；LifeSim `event_childcare_154910448` 第 1 event × 2 rounds。
 - 模型：LM Studio 本机 Qwen。actor 0.8B 用于快速规划；native user/复杂 PA 用 9B。实测 LM Studio `qwen3.5-0.8b` 以 `-c 131072 --parallel 2` 加载，单请求可接受 50,016 token prompt；`qwen/qwen3.5-9b` 以 `-c 65536 --parallel 2` 加载（单请求 32,768 token），满足“至少 32k、并发≥2”。两模型同时加载时显存约 7.8 GB。
 - judge：远程 Ark `deepseek-v4.1-flash-economy`，`reasoning_effort=none`，避免 reasoning 吃空答案。

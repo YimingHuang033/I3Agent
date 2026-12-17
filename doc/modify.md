@@ -1,8 +1,14 @@
 # I3Agent 相对原 benchmark 的修改
 
-本文与根 README.md 同级，集中记录接入边界和兼容修复。原仓库保留在根目录四个 benchmark 文件夹，接入代码在 adapters/；不修改原生评分定义、数据答案和用户模拟器。
+本文位于 doc/，集中记录接入边界和兼容修复。原仓库保留在根目录四个 benchmark 文件夹，接入代码在 adapters/；不修改原生评分定义、数据答案和用户模拟器。
 
-## 本次审阅与待验事项（2026-12-08）
+## 主实验选样与检查（2026-12-17）
+
+- main 从冻结清单展开 Pi 角色、Vita 用户、MemPA 人物和 LifeSim 序列。Vita 各用户独立进程，保留用户内部任务顺序，避免跨人复用策略状态。MemPA 同步 persona_id，LifeSim 同步 sequence_id。原生任务内容、模拟器和打分函数未改。
+- 四个检查器增加 main 分支。Vita 禁止 smoke 子任务裁剪并检查调用异常，LifeSim 要求完整事件数，Pi 复用已有任务与轨迹检验。MemPA 增加 1–108、非占位步骤、原生指标交叉核验与 scores.json 归档。检查失败不能列作正式完成。
+- 证据范围限于 SLAI-PC 本地 Qwen3.5 合成请求和配套清单核对。未运行原生 benchmark、正式校准或真实评分，原生检查器待实测。见 [对照规约](engineering/comparison.md)。
+
+## 历史审阅与待验事项（2026-12-08）
 
 - 用户明确这轮只做单 case 接入 smoke。Vita `smoke_subtask_ids: [sub_U010122_1]` 在 I3Agent adapter 包装原 `vita.run.get_tasks` 返回值，以深拷贝只保留该原始 subtask；用户 profile、case 内历史、原始 subtask 字段不改，原 native runner/orchestrator/evaluator 继续执行。finally 恢复 loader。原数据不写回，记录选样与原文件 hash。验收器按选中一个 case 核对 native coverage/reward/schema。未配置该字段的完整实验不受影响。当前未运行测试或实验。
 - 本轮 MemPA 从 1-15 缩为 1-1，LifeSim 一事件，Pi task_001；不再把 probe/演化/跨事件机制验证混入 smoke。
@@ -12,7 +18,7 @@
 - 接收 SLAI-PC 提交 `34a972e` 及其工作区修复，保留真实运行证据。Vita 的原生 actor/user completion 上限为 4096；规划分阶段限制为 1024/2048/4096，JSON schema 约束数量；length 时仅抢救完整可解析 JSON 前缀并记录警告，必要时单次重试。这些属于 I3Agent/模型兼容调整，不能称为原 benchmark 默认参数。
 - STITCH 修复 UTF-8、embedding 编码及 intent 诊断，仍使用固定 upstream；可导入不等于端到端通过。
 - MemPA 运维修复会在 disposable native 副本中把非 UTF-8 文本按 GBK/GB18030 解码，并删除 AppleDouble/.DS_Store。该转换尚无通过证据：WSL 优先使用原始 UTF-8 upstream；需要转换时必须列出文件、编码及转换前后哈希并证明内容一致，禁止把这批失败尝试当通过。Windows shim 位于未跟踪 vendor/win_shims，不能成为 Linux 必需依赖。
-- smoke2 仅测单 case：Pi task_001、MemPA 1-1、Vita sub_U010122_1；不改原生 evaluator。LifeSim smoke2 接入缩为第 1 event × 2 rounds；两事件记忆链仍为原 E0/扩展检查，不能声称单事件验证了跨事件持久化。详见 AGENT/smoke-test2.md。
+- smoke2 仅测单 case：Pi task_001、MemPA 1-1、Vita sub_U010122_1；不改原生 evaluator。LifeSim smoke2 接入缩为第 1 event × 2 rounds；两事件记忆链仍为原 E0/扩展检查，不能声称单事件验证了跨事件持久化。详见 doc/smoke-test2.md。
 - Pi/MemPA 标准 checks/scores、WSL 环境、原工具链仍待运维实际验收；本次没有执行测试或实验。
 
 # LifeSim integration
@@ -184,7 +190,7 @@ the audited message boundary and must not be bypassed.
 
 ## Shell 入口、日志分离与文档结构（2026-12-08）
 
-- 仅 I3Agent 工程结构改变：Python 命令移 tools，公开入口为 scripts/*.sh；Windows PowerShell 位于 scripts/windows，原计划任务旧路径需后续重建。根 AGENT.md 定义规则，design.md 分 IDEA/工程规约，AGENT 仅保留当前任务/报告。参考 rad_gym_final 的组织方式，未复制其业务逻辑。
+- 仅 I3Agent 工程结构改变：Python 命令移 tools，公开入口为 scripts/*.sh；Windows PowerShell 位于 scripts/windows，原计划任务旧路径需后续重建。根 AGENT.md 定义规则，PRD.md 和 TECH.md 分别保存方法与工程规约，doc 集中设计与任务记录。参考 rad_gym_final 的组织方式，未复制其业务逻辑。
 - 新 worker/controller/transport/gateway/check 输出写根 logs；manifest 记录 logs_dir。原生结果、真实轨迹、评分和验收仍写 results。历史 attempt/logs 与 gateway 保持原位，读路径通过 methods/artifacts.py 兼容。
 - LifeSim 原 sim_log 属于原 evaluator 输入，移新 attempt 的 native/lifesim 原层级；仍调用原 get_eval_dataset/eval/metric，checker 对历史路径保留兼容。不改原 benchmark 源文件、算法、工具或评分定义。
 - 当前用户禁止运行：本次未执行测试、脚本、模型调用或真实 smoke。重构后的运行、WSL 环境与 Pi/MemPA 验收仍由后续运维验证；不得把本次静态修改称为跑通。
@@ -212,3 +218,9 @@ the audited message boundary and must not be bypassed.
 新增独立 FP8 模型、按卡分配的 12 小时窗口、原生种子与显式每组配置。Vita v1 在选择的子任务前切换助手调用计数，同时保留 tokens 台账；E2 在目标题公开历史加入指定用户发言，E3 仅在受控诊断合并相邻配送目录并在同一会话接续第二个请求，另存双步地址结果。常规主表沿用原生评分和工具，未启用 smoke 自动停止。实际 H100 吞吐、复合案例的双人语义核验及远程评分仍须在开发窗口验证。
 
 Pi 的同一用户序列可含有检查清单和无清单的任务。按原生逐题输出核对适用题号、评分脚本和主动性覆盖，保留原生分数。已核对原始格式，待 H100 开发批执行验证。
+
+## 2026-12-16 · 三部分策略与目录迁移
+
+- 原 AGENT 目录改为 doc，保留根 AGENT.md。设计、变更、矩阵、任务和简报统一从 doc 访问。更新报告生成器、Windows 提示和调度文档路径，历史 logs、results 保留原样。
+- 新增 ours_full 与 ours_partial，共用四个现有 adapter。保持原生任务、工具、用户模拟与评测器不变。MemPA 的 native_messages 只在新方法的内部视图中移除。旧 ours 和既有实验默认列表不变。
+- 测试分 unit、e2e、regressive。离线控制器用例与原生 benchmark 的运行证据分开记录。新方法尚未做原生实验。

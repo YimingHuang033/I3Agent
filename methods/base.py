@@ -419,9 +419,15 @@ class Controller:
         return hashlib.sha256(payload.encode()).hexdigest()
 
     # -- convenience -------------------------------------------------------
+    def configure(self, params: dict[str, Any]) -> dict[str, Any]:
+        if self.method.method_id != "ours_partial" or self._frozen_theta_hash is not None:
+            raise ContractError("strategy changes require an unfrozen partial method")
+        return self.method.configure(**params)
+
     def rpc(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
         handler = {
             "initialize": self.initialize,
+            "configure": self.configure,
             "act": self.act,
             "finish": self.finish,
             "checkpoint": self.checkpoint,

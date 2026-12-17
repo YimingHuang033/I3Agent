@@ -1,6 +1,6 @@
 # smoke-test2：四 baseline × 四 benchmark，单 case 接入
 
-**当前暂停运行，只允许代码/文档整理及 Git 同步；Mac 禁止实验。后续运维恢复后可自行 debug 接入并用新 run 复跑，记录原因与有效配置。** 规则见根 [AGENT.md](../AGENT.md)，实现与依赖见 [design.md](../design.md) 第二部分。
+**当前暂停运行，只允许代码/文档整理及 Git 同步；Mac 禁止实验。后续运维恢复后可自行 debug 接入并用新 run 复跑，记录原因与有效配置。** 规则见根 [AGENT.md](../AGENT.md)，实现与依赖见 [TECH.md](TECH.md)。
 
 ## 1. 范围
 
@@ -19,7 +19,7 @@
 
 Vita 记录 selection.json 和原数据/单 case hash，核对一个子任务 coverage 与原生 reward；无此设置的完整实验仍按完整用户执行。MemPA 本轮不声称 full score 已过。Pi/MemPA 统一验收仍待运维补齐，不能手写 passed。
 
-新结果在 results/<experiment>/...，进程/模型/验收输出在对应 logs/<experiment>/...；manifest 指向日志目录。旧结果不迁移，读取器兼容旧布局。路径与字段见 design.md II.6。
+新结果在 results/<experiment>/...，进程/模型/验收输出在对应 logs/<experiment>/...；manifest 指向日志目录。旧结果不迁移，读取器兼容旧布局。路径与字段见 [产物索引](engineering/reference/layout.md)。
 
 ## 3. 现有证据与耗时
 
@@ -48,7 +48,7 @@ Windows LifeSim/Vita 的显式单项入口是 scripts/windows/start_smoke.ps1；
 
 ## 5. 交付
 
-- AGENT/smoke2_result.md：16 格本机 commit、case、模式、run/attempt、原生结果、checks、墙钟和未完成原因；区分旧证据复用与新版实跑。
-- 更新 AGENT/min_stat.md：分当前 smoke、科研 subset 和全部实验，给实测来源/命令/退出码及低中高预算；本地 Qwen 与远程 Judge 分列，失败重试单列，缺失写 unknown，不把 reasoning/cache 重复累加。
+- doc/smoke2_result.md：16 格本机 commit、case、模式、run/attempt、原生结果、checks、墙钟和未完成原因；区分旧证据复用与新版实跑。
+- 更新 doc/min_stat.md：分当前 smoke、科研 subset 和全部实验，给实测来源/命令/退出码及低中高预算；本地 Qwen 与远程 Judge 分列，失败重试单列，缺失写 unknown，不把 reasoning/cache 重复累加。
 - 机器明细写 results/accounting；诊断和运维记录写 logs。旧统计快照不等于新版单 case 预算；历史混模式/推断数字不一致/E7 缺配置等问题要说明，不以零值补空缺。
-- 基准相对修改写根 modify.md。当前只做静态修改和同步，尚未运行任何新检查、测试、实验或模型调用。
+- 基准相对修改写doc/modify.md。当前只做静态修改和同步，尚未运行任何新检查、测试、实验或模型调用。

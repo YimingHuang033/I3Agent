@@ -50,7 +50,8 @@ def main(argv: list[str] | None = None) -> int:
         run_dir = manifest_path.parent
         summary_path = run_dir / "summary.json"
         manifest = read_json(manifest_path)
-        require_checks = str(manifest.get("experiment") or "").startswith("smoke")
+        require_checks = (manifest.get("experiment") == "main" or
+                          str(manifest.get("experiment") or "").startswith("smoke"))
         attempts = []
         for attempt in sorted((run_dir / "attempts").glob("*")):
             if not attempt.is_dir():
@@ -73,6 +74,9 @@ def main(argv: list[str] | None = None) -> int:
             "experiment": manifest.get("experiment"),
             "benchmark": manifest.get("benchmark"),
             "method": manifest.get("method"),
+            "strategies": manifest.get("strategies"),
+            "disabled": manifest.get("disabled"),
+            "calibrated": manifest.get("calibrated"),
             "model_id": manifest.get("model_id"),
             "cases": manifest.get("cases"),
             "attempts": attempts,

@@ -1,0 +1,4 @@
+method_id: stitch
+implementation: STITCH-adapted
+embedding_path: vendor/models/Qwen3-Embedding-0.6B
+retrieval_top_k: 5

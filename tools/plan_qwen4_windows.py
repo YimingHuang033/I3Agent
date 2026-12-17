@@ -7,7 +7,7 @@ from exp_v1_slai_qwen4 import METHODS, NAME, ROOT, USERS, jobs
 
 COUNTS = dict(zip(USERS, (20, 14, 16, 11, 13, 11, 16, 14, 16, 14, 11, 14, 12, 11, 11, 12, 15, 11, 14, 14)))
 CONFIG = ROOT / "config/experiments" / NAME
-DOCS = ROOT / "AGENT" / NAME
+DOCS = ROOT / "doc" / NAME
 
 
 def coefficients():
