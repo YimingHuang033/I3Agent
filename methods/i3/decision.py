@@ -16,7 +16,10 @@ def estimate(branches):
             raise ContractError("invalid probability or value")
         total += p
         value += p * v
-    if not math.isclose(total, 1, abs_tol=0.001):
+    # One-step model forecasts often miss exact unit mass by rounding (for example
+    # thirds summing to 0.99). Accept a small deviation and renormalise; larger
+    # errors remain contract violations that go through the single repair attempt.
+    if not math.isclose(total, 1, abs_tol=0.05):
         raise ContractError("forecast mass must sum to one")
     return value / total
 
