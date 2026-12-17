@@ -110,7 +110,13 @@ def discriminate(plan, enabled, config, uid, view):
         if candidate.get("type") == "ask":
             raise ContractError("question cannot be an action hypothesis")
         if plan["ready"]:
-            validate_action(candidate, view, require_intent=False)
+            # Branch predictions may carry an empty respond/ask text; the final
+            # action is still strictly validated and gets its repair/guard, so
+            # validate branch shapes with placeholder text instead of aborting.
+            checked = candidate
+            if isinstance(candidate, dict) and candidate.get("type") in {"respond", "ask"}                     and not str(candidate.get("text") or "").strip():
+                checked = dict(candidate, text="(branch)")
+            validate_action(checked, view, require_intent=False)
         key = action_key(candidate)
         masses[key] = masses.get(key, 0.0) + b["p"]
         actions[key] = candidate
