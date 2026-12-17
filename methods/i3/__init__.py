@@ -5,7 +5,7 @@ import time
 
 from ..base import ContractError, Method, validate_action
 from ..policy import action_schema, fold, needs_intent, stop_hint, tool_requirements
-from .archive import partition
+from .archive import compact, partition
 from .evidence import candidates, dialogue, extract_answer, gate_archive, read_option
 from .decision import choose, discriminate
 from .revision import RULES, adjudicate
@@ -133,7 +133,7 @@ class FullMethod(Method):
             visible = [row for row in archive if row["id"] in seen]
             remaining = [row for row in archive if row["id"] not in seen]
             can_read = mode != "none" and bool(remaining) and step < limit
-            view["history"] = visible + current
+            view["history"] = compact(visible + current)
             view["archive_ids"] = [r["id"] for r in visible]
             view["can_read"], view["can_ask"] = can_read, can_ask
             view.pop("active_state", None)

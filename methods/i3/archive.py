@@ -29,8 +29,46 @@ def partition(observation, state):
         start = max((i for i, row in enumerate(rows) if row["role"] == "user"), default=0)
     next_state = dict(owner=owner, case=case, prior=archive, rows=rows, start=start,
                       serial=state.get("serial", 0) + 1)
-    view["history"] = [r for r in rows[:start] if r["role"] == "system"] + rows[start:]
+    view["history"] = compact([r for r in rows[:start] if r["role"] == "system"]
+                              + rows[start:])
     return view, archive + [r for r in rows[:start] if r["role"] != "system"], next_state
+
+
+ROW_CHARS = 5000
+HISTORY_CHARS = 32000
+
+
+def compact(rows, row_chars=ROW_CHARS, history_chars=HISTORY_CHARS):
+    """Bound the actor input while preserving the latest user request and recent rows."""
+    shaped = []
+    for row in rows:
+        copy_row = dict(row)
+        text = str(copy_row.get("content", ""))
+        if len(text) > row_chars:
+            head = row_chars * 2 // 3
+            tail = row_chars - head - 32
+            copy_row["content"] = text[:head] + " ... [older content omitted] ... " + text[-tail:]
+            copy_row["content_truncated"] = True
+        shaped.append(copy_row)
+    systems = [r for r in shaped if r.get("role") == "system"]
+    turns = [r for r in shaped if r.get("role") != "system"]
+    users = [i for i, r in enumerate(turns) if r.get("role") == "user"]
+    if not turns or sum(len(str(r.get("content", ""))) for r in shaped) <= history_chars:
+        return shaped
+    keep = set()
+    anchor = users[-1] if users else len(turns) - 1
+    keep.add(anchor)
+    total = sum(len(str(r.get("content", ""))) for r in systems) + len(str(turns[anchor].get("content", "")))
+    for i in range(len(turns) - 1, -1, -1):
+        if i == anchor:
+            continue
+        size = len(str(turns[i].get("content", "")))
+        if total + size > history_chars:
+            continue
+        keep.add(i)
+        total += size
+    kept = [r for r in systems] + [r for i, r in enumerate(turns) if i in keep]
+    return kept
 
 
 def terms(text):
