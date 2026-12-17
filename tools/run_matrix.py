@@ -45,12 +45,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-prefix", default=None)
     args = parser.parse_args(argv)
 
+    if args.experiment == "exp_v1_slai_qwen3_8":
+        parser.error("Use the dedicated two-policy queue in doc/exp_v1_slai_qwen3_8/v1.md")
     benchmarks = [item.strip() for item in args.benchmarks.split(",") if item.strip()]
     default_methods = "stateforge,voi,revoir,stitch_official" if args.experiment in {"smoke2", "local-smoke2"} else "native,stitch_official,stateforge,voi,revoir,ours"
     if args.experiment == "main":
         default_methods = ",".join(comparison.methods(ROOT))
     methods = [item.strip() for item in (args.methods or default_methods).split(",") if item.strip()]
-    if args.experiment in {"smoke2", "local-smoke2"} and {"ours", "ours_full", "ours_partial"}.intersection(methods):
+    if args.experiment in {"smoke2", "local-smoke2"} and {"ours", "ours_full", "ours_partial", "ours_full_scope", "ours_full_value"}.intersection(methods):
         parser.error("ours is outside the current baseline-only smoke2 scope")
     if args.experiment == "main":
         if not methods or not benchmarks:

@@ -40,7 +40,7 @@ def choose(plan, mode, can_read, can_ask, config):
     options = [k for k in scores if k != "act" or plan["ready"]]
     if not options:
         raise ContractError("missing parameters and no legal evidence source, propose a safe response")
-    if plan.get("prefer") in options:
+    if config.get("policy_id") not in ("ours_full_scope", "ours_full_value") and plan.get("prefer") in options:
         return plan["prefer"], scores
     if mode in ("scope", "ask_first"):
         order = ("read", "ask", "act") if mode == "scope" else ("ask", "read", "act")
@@ -126,7 +126,11 @@ def discriminate(plan, enabled, config, uid, view):
         plan["consensus"] = True
     if cutoff is not None:
         if len(options) != 1:
-            plan["ready"] = False
+            # In value mode a nonempty ambiguous set still permits a supported
+            # actionable candidate. Do not force a question over a higher-value read.
+            if (config.get("policy_id") != "ours_full_value" or not options
+                    or not plan["ready"] or action_key(plan["action"]) not in options):
+                plan["ready"] = False
             plan["prefer"] = "ask" if options else "read"
             if not plan["question"].strip():
                 plan["question"] = "请确认这次希望我怎么做，也可以补充其他选择。"

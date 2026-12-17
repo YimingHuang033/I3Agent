@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 from methods.artifacts import attempt_logs
 from methods.core import Journal, digest, dump  # noqa: E402
 from methods.gateway import Gateway  # noqa: E402
-from methods.i3 import features, resolve
+from methods.i3 import V1_POLICIES, features, resolve
 from tools.collect import attempt_status
 from tools.worker_paths import worker_interpreter
 from methods.rpc import serve  # noqa: E402
@@ -95,6 +95,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=int, default=None, help="worker timeout seconds")
     args = parser.parse_args(argv)
 
+    v1 = args.experiment == "exp_v1_slai_qwen3_8"
+    if v1 and (args.method not in V1_POLICIES or args.model != "qwen38-27b"
+               or args.seed not in (None, 17)):
+        parser.error("Qwen3.8 v1 requires ours_full_scope or ours_full_value, qwen38-27b, seed 17")
+    if v1:
+        args.seed = 17
     config = load_layers(args.experiment, args.benchmark, args.method, args.model)
     if args.disable is not None and args.method != "ours_partial":
         parser.error("--disable requires ours_partial")
@@ -102,9 +108,9 @@ def main(argv: list[str] | None = None) -> int:
         args.method != "ours_partial" or not isinstance(args.strategies, dict)
     ):
         parser.error("--strategies requires ours_partial and a JSON object")
-    if args.method in {"ours_full", "ours_partial"}:
+    if args.method in {"ours_full", "ours_partial", *V1_POLICIES}:
         try:
-            config["fixed_run"] = args.experiment == "main"
+            config["fixed_run"] = v1 or args.experiment == "main"
             config["disabled"] = args.disable or config.get("disabled", [])
             features(args.method, config["disabled"])
             if args.calibration:
@@ -114,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
                     parser.error(f"missing calibration profile {key}")
                 config["calibration"] = profiles[key]
             if args.execute and config["fixed_run"] and not config.get("calibration"):
-                parser.error("main requires --calibration for both I3 candidates")
+                parser.error("fixed runs require a method-specific --calibration profile")
             strategies = resolve(args.method, config.get("strategies", {}))
             config["strategies"] = resolve(args.method, {**strategies, **(args.strategies or {})})
         except ValueError as error:
@@ -283,7 +289,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
         "worker_config": str(worker_config_path),
         "logs_dir": str(logs),
     }
-    if args.method in {"ours_full", "ours_partial"}:
+    if args.method in {"ours_full", "ours_partial", *V1_POLICIES}:
         manifest.update(strategies=config["strategies"], disabled=config["disabled"],
                         calibrated=bool(config.get("calibration")),
                         calibration_digest=digest(config.get("calibration")))

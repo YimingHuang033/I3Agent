@@ -11,7 +11,7 @@ import yaml
 from .base import Controller, Method
 from .comparators import DirectMethod, StateForgeRevoirMethod
 from .core import Journal, Model
-from .i3 import FullMethod, PartialMethod
+from .i3 import FullMethod, PartialMethod, ScopeMethod, ValueMethod
 from .ours import OursMethod
 from .revoir import RevoirMethod
 from .rsi import RsiUpdater, initial_theta
@@ -28,6 +28,8 @@ METHODS: dict[str, type[Method]] = {
     "revoir": RevoirMethod,
     "ours": OursMethod,
     "ours_full": FullMethod,
+    "ours_full_scope": ScopeMethod,
+    "ours_full_value": ValueMethod,
     "ours_partial": PartialMethod,
     "stitch": StitchMethod,
     "stitch_official": StitchOfficialMethod,

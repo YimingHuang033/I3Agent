@@ -2,7 +2,7 @@
 
 在 Pi-Bench、VitaBench 2.0、MemPABench、LifeSim 上接入通用决策策略，保留原生用户模拟、工具、终止与评测。
 
-**用户授权 SLAI-PC 上 I3Agent1217 提交和续办云端 v1。禁止 Mac 实验与 PC 本机推理。** 当前实验排期见 [Qwen3.8-27B v1 交接单](doc/exp_v1_slai_qwen3_8/v1.md)，执行边界见 [AGENT.md](AGENT.md)。16 格单 case smoke 仅供历史接入验收参考。
+**用户授权 SLAI-PC 上 I3Agent1217 提交和续办云端 v1。本轮只跑 Notion 两套固定策略 `ours_full_scope` 与 `ours_full_value`。禁止 Mac 实验与 PC 本机推理。** 当前实验排期见 [Qwen3.8-27B v1 交接单](doc/exp_v1_slai_qwen3_8/v1.md)，执行边界见 [AGENT.md](AGENT.md)。16 格单 case smoke 仅供历史接入验收参考。
 
 ## 1. 文档和目录
 

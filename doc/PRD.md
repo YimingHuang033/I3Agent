@@ -4,6 +4,10 @@
 
 用户发来新请求时，助手要判断旧约定是否仍适用，只在可能改变行动时继续查档或提问。保持原始证据可回查，允许用相同环境、相同预算分别替换查档、修订和决策策略。工程入口见 [TECH.md](TECH.md)。
 
+## Notion 的两套完整候选策略
+
+[候选策略来源](https://www.notion.so/3ff200d7109280699628d1cf59d08625)。Qwen3.8 v1 只接受两种固定实现。策略一 ours_full_scope 先查旧约定及其有效范围，核实后仍有歧义才澄清。策略二 ours_full_value 在每轮对可行的执行、查档、询问做净收益比较。二者共享完整的取证与修订机制，所有功能开启。前者须通过原始记录重导后的单次与长期修改区分，后者须验档案可答、仅用户可答、解释不同但动作一致三种决策。下面的旧入口仅供其他实验使用。
+
 ## 新方法的三个可替换环节
 
 依据 [Notion「12月初 · 我们的方法」](https://www.notion.so/3ff200d7109280699628d1cf59d08625)。`ours` 固定旧 p3，`ours_full` 固定 targeted / scoped / value，`ours_partial` 允许独立覆盖 retrieval、revision、decision。见 [策略与消融](engineering/strategies.md)。

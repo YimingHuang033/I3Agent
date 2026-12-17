@@ -62,3 +62,27 @@ def test_between_turn_switch_and_restore():
     policy.restore(before)
     assert policy.strategies == dict(FULL, decision="scope")
     assert policy.questions == 1
+
+
+@pytest.mark.parametrize("method,mode", [
+    ("ours_full_scope", "scope"), ("ours_full_value", "value")
+])
+def test_both_notion_candidates_are_fixed(method, mode):
+    from methods.i3 import FEATURES, features
+    from methods.runtime import METHODS
+    policy = METHODS[method](None)
+    assert policy.strategies == dict(FULL, decision=mode)
+    assert policy.enabled == FEATURES and len(FEATURES) == 14
+    with pytest.raises(ValueError):
+        resolve(method, {"decision": "direct"})
+    with pytest.raises(ValueError):
+        features(method, ["C2"])
+
+
+def test_scope_checks_evidence_and_value_compares_net_gain():
+    plan = dict(act=forecast(.4), read=forecast(.6), ask=forecast(.95),
+                query="accepted address", question="Where?", ready=False, prefer="ask")
+    assert choose(plan, "scope", True, True, {"policy_id": "ours_full_scope"})[0] == "read"
+    assert choose(plan, "value", True, True, {"policy_id": "ours_full_value"})[0] == "ask"
+    plan.update(ready=True, explicit_actions=True, act=forecast(.9))
+    assert choose(plan, "value", True, True, {"policy_id": "ours_full_value"})[0] == "act"

@@ -14,6 +14,8 @@ from ..voi import VoiMethod
 
 FULL = dict(retrieval="targeted", revision="scoped", decision="value")
 PARTIAL = dict(FULL, decision="scope")
+V1_POLICIES = {"ours_full_scope": dict(FULL, decision="scope"), "ours_full_value": FULL.copy()}
+FIXED = {"ours_full": FULL, **V1_POLICIES}
 FEATURES = frozenset(f"{stage}{n}" for stage, count in (("A", 3), ("B", 8), ("C", 3))
                      for n in range(1, count+1))
 OPTIONS = dict(retrieval=("stitch", "targeted", "recent", "all", "none"),
@@ -24,11 +26,11 @@ OPTIONS = dict(retrieval=("stitch", "targeted", "recent", "all", "none"),
 def resolve(method_id, overrides):
     if not isinstance(overrides, dict):
         raise ValueError("strategies must be an object")
-    result = {**(FULL if method_id == "ours_full" else PARTIAL), **overrides}
+    result = {**FIXED.get(method_id, PARTIAL), **overrides}
     for key, value in result.items():
         if value not in OPTIONS.get(key, ()):
             raise ValueError(f"invalid strategy {key}={value}, choices: {OPTIONS}")
-    if method_id == "ours_full" and result != FULL:
+    if method_id in FIXED and result != FIXED[method_id]:
         raise ValueError("use ours_partial to override the full policy")
     return result
 
@@ -59,7 +61,7 @@ Report your best intent estimate. Do not treat forecasts as evidence."""
 
 def features(method, disabled):
     if (not isinstance(disabled, list) or not all(isinstance(k, str) for k in disabled)
-            or set(disabled) - FEATURES or (method == "ours_full" and disabled)):
+            or set(disabled) - FEATURES or (method in FIXED and disabled)):
         raise ValueError("disable only A1-A3, B1-B8 or C1-C3 in ours_partial")
     return FEATURES.difference(disabled)
 
@@ -178,6 +180,13 @@ Each answers array predicts one answer label per act branch in matching order.
 Estimate normalized incremental costs of understanding, answering and later correction.
 Use [] when no clarification is needed. All posterior distributions sum to one.
 """
+            if self.method_id == "ours_full_scope":
+                instructions += ("Verify the original agreement, acceptance, scope and later changes. "
+                                 "Read missing evidence first. Act on a unique valid resolution, "
+                                 "otherwise ask only about the remaining conflict.")
+            elif self.method_id == "ours_full_value":
+                instructions += ("Evaluate acting now and the posterior value of each feasible "
+                                 "read or question separately. Mark ready by feasibility alone.")
             plan = self.model.json(instructions + stop_hint(view) + tool_requirements(view), view,
                                    schema=contract, max_tokens=4096)
             if (not isinstance(plan, dict) or not set(contract["required"]) <= plan.keys()
@@ -186,10 +195,11 @@ Use [] when no clarification is needed. All posterior distributions sum to one.
                 raise ContractError("invalid decision fields")
             if (can_read and not seen and pending["gate"]["needs_history"]
                     and "A3" in enabled and self.strategies["decision"] != "direct"):
-                plan["ready"] = False
+                if self.method_id != "ours_full_value":
+                    plan["ready"] = False
                 plan["query"] = plan["query"].strip() or " ".join(
                     str(row["content"]) for row in current if row["role"] == "user")
-            effective = dict(self.config)
+            effective = dict(self.config, policy_id=self.method_id)
             plan["explicit_actions"] = "C1" in enabled
             info = discriminate(plan, enabled, effective, pending["owner"][1], view)
             audit, selected = {}, []
@@ -265,6 +275,16 @@ Use [] when no clarification is needed. All posterior distributions sum to one.
                              disabled=sorted(FEATURES-enabled), seconds=time.perf_counter()-started,
                              tokens=getattr(self.model, "tokens", 0)-initial_tokens)
         return action
+
+
+class ScopeMethod(FullMethod):
+    """Notion candidate 1: resolve applicable agreements before asking."""
+    method_id = "ours_full_scope"
+
+
+class ValueMethod(FullMethod):
+    """Notion candidate 2: compare immediate and net posterior utilities."""
+    method_id = "ours_full_value"
 
 
 class PartialMethod(FullMethod):

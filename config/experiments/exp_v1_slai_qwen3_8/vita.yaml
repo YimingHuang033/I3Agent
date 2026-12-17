@@ -1,0 +1,6 @@
+experiment: exp_v1_slai_qwen3_8
+benchmark: vita
+seed: 17
+repeat_count: 1
+budget:
+  wall_timeout_seconds: 42300
