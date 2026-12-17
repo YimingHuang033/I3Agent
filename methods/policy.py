@@ -222,7 +222,7 @@ def fold(
         "required": ["items", "interpretations"], "additionalProperties": False,
     }
     for attempt in range(2):
-        result = model.json(prompt, request, schema=response_schema, max_tokens=4096)
+        result = model.json(prompt, request, schema=response_schema, max_tokens=8192)
         items = list(result.get("items", [])) + list(result.get("interpretations", []))
         invalid = [
             item

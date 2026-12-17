@@ -197,7 +197,7 @@ Use [] when no clarification is needed. All posterior distributions sum to one.
                                  "non-empty useful text; never return an empty string. Rejected action: "
                                  + bad + "\n")
             plan = self.model.json(instructions + stop_hint(view) + tool_requirements(view), view,
-                                   schema=contract, max_tokens=4096)
+                                   schema=contract, max_tokens=8192)
             if (not isinstance(plan, dict) or not set(contract["required"]) <= plan.keys()
                     or not isinstance(plan["ready"], bool)
                     or not all(isinstance(plan[k], str) for k in ("query", "question", "intent"))):
