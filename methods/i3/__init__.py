@@ -260,13 +260,13 @@ Use [] when no clarification is needed. All posterior distributions sum to one.
                 action["text"] = quote
         if "B8" in enabled and action.get("type") == "tool":
             # A tool that fulfils a tracked promise must be tied to a live commitment.
-            promises = [i for i in view.get("active_state", {}).get("items", []) if i.get("commitment")]
+            tracked = [i for i in view.get("active_state", {}).get("items", []) if i.get("commitment")]
+            promises = [i for i in tracked if i.get("active")]
             if promises:
                 binding = self.model.json(
-                    "Identify which listed promise this exact tool invocation would fulfil. "
-                    "Only ids with active=true are valid; return an empty id for a distinct "
-                    "independent request, a read-only check, or an inactive, cancelled, "
-                    "completed or condition-awaiting promise.",
+                    "Identify which listed live promise this exact tool invocation would fulfil. "
+                    "Only live promises are listed; return an empty id for a distinct "
+                    "independent request, a read-only check, or when no listed promise matches.",
                     {"action": action, "promises": promises, "current": current},
                     schema={"type":"object","properties":{"id":{"type":"string",
                             "enum":[""]+[i["id"] for i in promises]}},
