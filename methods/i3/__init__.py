@@ -272,6 +272,16 @@ Use [] when no clarification is needed. All posterior distributions sum to one.
                             "required":["id"],"additionalProperties":False},max_tokens=128)
                 if binding["id"] and not any(i["id"] == binding["id"] and i["active"] for i in promises):
                     raise ContractError("commitment inactive, cancelled, completed or awaiting conditions")
+        if repair and action.get("type") in {"respond", "ask"} and not str(action.get("text") or "").strip():
+            # One repair attempt already asked the model for non-empty text. If it
+            # still returns an empty turn, use the method's existing safe abstain
+            # wording and record the guard instead of aborting the whole task.
+            if action.get("type") == "respond" and "respond" in view["capabilities"]:
+                action = {"type": "respond", "text": "I lack enough verified information to proceed."}
+                trace.append({"choice": "safe_response", "empty_text_guard": True})
+            elif "ask" in view["capabilities"]:
+                action = {"type": "ask", "text": plan["question"].strip() or "Could you clarify what you would like me to do?"}
+                trace.append({"choice": "ask", "empty_text_guard": True})
         if needs_intent(view):
             action["diagnostics"] = {"intent": plan["intent"]}
         validate_action(action, observation, require_intent=needs_intent(view))
