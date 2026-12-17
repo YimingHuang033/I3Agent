@@ -151,3 +151,10 @@ initialize 建立会话并重置提问计数。显式重置、跨任务保留原
 - 离线测试分 [unit](../tests/unit/)、[e2e](../tests/e2e/) 与 [regressive](../tests/regressive/)。脚本模型覆盖控制器和 JSONL，真实运行还需核对各库上游依赖与评分。运行许可与机器限制以根工程约定和当前用户指令为准。
 - Agent 接手任务时按 [任务单说明](tasks/README.md) 与 [AGENT.md](../AGENT.md) 检查子目录。现有 [Qwen4 排期](exp_v1_slai_qwen4/) 按窗口和卡号定位，先冻结开发集选择，再进入正式阶段。进度写入持久记录，不能覆盖自动生成的排期。
 - 查精确字段时打开 [RPC 与状态参考](engineering/reference/rpc.md)。长目录树和旧布局见 [文件索引](engineering/reference/layout.md)，原库依赖见 [兼容约束](engineering/reference/adapters.md)，历史运行方案见 [实验口径](engineering/reference/protocols.md)。
+
+## 8. 历史故障与续跑约束
+
+- LM Studio 的本机 Qwen 配置在网关处理聊天模板与工具选择。强制指定工具时只转发对应的那个函数，并要求调用。找不到指定函数就明确报错，不能放宽到其他工具。控制器内部校验仍拒绝空白回复、漏参及越权动作。
+- 动作修复使用失败动作与真实校验错误。失败时回滚本轮方法状态和提问计数，避免重复消耗用户预算。已经发生的模型调用、日志和费用不能回滚。
+- local-smoke2 与 smoke2 均要求 checks 通过。只有显式关闭评分、检查器确认无需评分且有完整原生执行证据的 MemPA 连通检查，才可以没有 scores.json。正式 main 不适用例外。
+- Qwen4 排期按冻结后的实际方法定位运行目录。断点复用必须匹配用户、方法、样本、种子和设置，并核对原生输出。外部 worker 环境由 I3_Q4_WORKERS 指定，只替换默认虚拟环境路径。每次窗口执行前先检查所需解释器，禁止静默使用其他环境。窗口截止时保留中断记录，下一次使用新的 attempt。暂停和恢复记录见 [SLAI-PC 复盘](engineering/slai-pause.md)。

@@ -13,6 +13,7 @@ if curl -fsS --max-time 2 "$QWEN4_BASE_URL/models" >/dev/null 2>&1; then
     echo "Port $PORT already occupied. Allocate another PORT." >&2; exit 2
 fi
 deadline=$((SECONDS+43200))
+"$run_python" tools/exp_v1_slai_qwen4.py --preflight --day "$DAY" --lane "$LANE" --phase "${PHASE:-all}"
 scripts/serve_qwen4_h100.sh >"$logs/service-$(date +%s).log" 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT

@@ -29,6 +29,8 @@ from methods.artifacts import attempt_logs
 from methods.core import Journal, digest, dump  # noqa: E402
 from methods.gateway import Gateway  # noqa: E402
 from methods.i3 import features, resolve
+from tools.collect import attempt_status
+from tools.worker_paths import worker_interpreter
 from methods.rpc import serve  # noqa: E402
 from methods.runtime import build_controller, load_yaml, merge  # noqa: E402
 from methods.run_lock import attempt_lock, terminal_smoke_exit  # noqa: E402
@@ -152,8 +154,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.experiment == "main" and (attempt_dir / "worker_result.json").exists():
             print("main attempt already has results, choose a fresh run or attempt", file=sys.stderr)
             return 2
-        if args.execute and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in {"lifesim", "vita"}:
+        if args.execute and args.experiment in {"smoke", "smoke2", "local-smoke2"} and args.benchmark in ADAPTERS:
             previous = terminal_smoke_exit(attempt_dir)
+            if previous == 0 and attempt_status(
+                attempt_dir, require_checks=True, unscored_mempa=args.benchmark == "mempa"
+            ) != "completed":
+                print("Incomplete smoke evidence, use a fresh attempt-id", file=sys.stderr)
+                return 2
             if previous is not None:
                 print(json.dumps({"status": "reused_terminal_attempt", "exit_code": previous, "run_dir": str(run_dir)}))
                 return previous
@@ -286,11 +293,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
                         manifest["budgets"], manifest["upstream_lock"], manifest["repeat_count"]]))
     dump(run_dir / "manifest.json", manifest)
 
-    worker_python = Path(str(config.get("worker_python") or ".venvs/" + args.benchmark + "/bin/python"))
-    if os.name == "nt" and worker_python.parts[-2:] == ("bin", "python"):
-        worker_python = worker_python.parent.parent / "Scripts" / "python.exe"
-    if not worker_python.is_absolute():
-        worker_python = ROOT / worker_python
+    worker_python = worker_interpreter(ROOT, args.benchmark, config.get("worker_python"))
     command = [str(worker_python), "-m", ADAPTERS[args.benchmark], "--config", str(worker_config_path)]
     dump(attempt_dir / "command.json", {"argv": command, "cwd": str(ROOT), "execute": args.execute})
 
@@ -298,7 +301,9 @@ def run_attempt(args, config, run_dir, attempt_dir):
         print(json.dumps({"status": "planned", "run_dir": str(run_dir), "command": command}, ensure_ascii=False, indent=2))
         return 0
 
-    if not worker_python.exists():
+    if not worker_python.is_file() or not os.access(worker_python, os.X_OK):
+        if gateway is not None:
+            gateway.stop()
         dump(
             attempt_dir / "status.json",
             {"stages": {"worker": {"status": "blocked", "detail": {"reason": f"worker python missing: {worker_python}"}}}},
@@ -359,6 +364,8 @@ def run_attempt(args, config, run_dir, attempt_dir):
             log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
     if gateway is not None:
         gateway.stop()
+    worker_code = code
+    checker_code = None
     if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2", "main"} and args.benchmark in {"lifesim", "vita", "pi", "mempa"}:
         with (logs / "checks.log").open("w", encoding="utf-8") as check_log:
             verification = subprocess.run(
@@ -366,25 +373,29 @@ def run_attempt(args, config, run_dir, attempt_dir):
                  "--attempt", str(attempt_dir)],
                 cwd=str(ROOT), env=env, stdout=check_log, stderr=subprocess.STDOUT,
             )
-            code = verification.returncode
+            checker_code = code = verification.returncode
     elapsed = time.monotonic() - started
     result_path = attempt_dir / "worker_result.json"
     result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
-    dump(
-        attempt_dir / "status.json",
-        {
-            "stages": {
-                "worker": {
-                    "status": "completed" if code == 0 else "failed",
-                    "exit_code": code,
-                    "elapsed_sec": elapsed,
-                    "result": result,
-                }
-            },
-            "updated_at": datetime.now().isoformat(),
-        },
-    )
-    print(json.dumps({"status": "completed" if code == 0 else "failed", "exit_code": code, "run_dir": str(run_dir)}, ensure_ascii=False, indent=2))
+    status_path = attempt_dir / "status.json"
+    try:
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        status = {}
+    stages = status.setdefault("stages", {})
+    worker = stages.setdefault("worker", {})
+    final = "completed" if code == 0 else "failed"
+    if worker_code != 0 and (worker.get("status") == "blocked" or result.get("status") == "blocked"):
+        final = "blocked"
+    # Retain the adapter traceback and distinguish a checker failure from a worker crash.
+    worker.update(status=final, exit_code=code, worker_exit_code=worker_code,
+                  elapsed_sec=elapsed, result=result)
+    if checker_code is not None:
+        stages["verification"] = {"status": "passed" if checker_code == 0 else "failed",
+                                  "exit_code": checker_code}
+    status["updated_at"] = datetime.now().isoformat()
+    dump(status_path, status)
+    print(json.dumps({"status": final, "exit_code": code, "run_dir": str(run_dir)}, ensure_ascii=False, indent=2))
     return code
 
 

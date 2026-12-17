@@ -14,26 +14,76 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def read_json(path: Path) -> dict[str, Any]:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
     except Exception:
         return {}
 
 
-def attempt_status(attempt: Path, *, require_checks: bool = False) -> str:
+def mempa_evidence(attempt: Path, checks: dict) -> bool:
+    """Short, unscored MemPA runs prove connectivity with a ledger and transcripts."""
+    worker = read_json(attempt / "worker_config.json")
+    if (worker.get("settings", {}).get("score") is not False or checks.get("score") is not False
+            or read_json(attempt / "native_result.json").get("status") != "completed"
+            or type(checks.get("judge_calls")) is not int or checks["judge_calls"] < 1):
+        return False
+    steps = checks.get("steps")
+    files = checks.get("transcripts")
+    if not isinstance(steps, dict) or not steps or not isinstance(files, list) or len(files) != len(steps):
+        return False
+    base = (attempt / str(checks.get("native_run_dir", "")).replace("\\", "/")).resolve()
+    if not base.is_relative_to((attempt / "native").resolve()):
+        return False
+    ledger = read_json(base / "ledger.json").get("steps") or {}
+    if not isinstance(ledger, dict) or set(ledger) != set(steps):
+        return False
+    for step, status in steps.items():
+        row = ledger[step]
+        if (not isinstance(row, dict) or not isinstance(row.get("artifacts"), dict)
+                or status not in ("done", "completed") or row.get("status") != status
+                or row.get("error") or row.get("failure_kind")):
+            return False
+        relative = (row.get("artifacts") or {}).get("transcript_jsonl")
+        if not isinstance(relative, str) or relative.replace("\\", "/") not in {
+            str(f).replace("\\", "/") for f in files
+        }:
+            return False
+        path = (base / relative.replace("\\", "/")).resolve()
+        if not path.is_relative_to(base) or not path.is_file() or not path.stat().st_size:
+            return False
+    return True
+
+
+def attempt_status(attempt: Path, *, require_checks: bool = False, unscored_mempa=False) -> str:
     status = read_json(attempt / "status.json")
     stages = status.get("stages") or {}
     worker = stages.get("worker") or {}
     state = str(worker.get("status") or "")
-    if not state and (attempt / "worker_result.json").exists():
-        state = str(read_json(attempt / "worker_result.json").get("status") or "completed")
+    result_file = attempt / "worker_result.json"
+    if result_file.exists():
+        result_state = read_json(result_file).get("status")
+        if not result_state:
+            return "incomplete_artifacts"
+        if not state or (state == "completed" and result_state != "completed"):
+            state = str(result_state)
+    elif require_checks and state == "completed":
+        return "incomplete_artifacts"
     state = state or "not_started"
+    if (stages.get("verification") or {}).get("status") == "failed":
+        return "checks_failed"
     if state in {"completed", "smoke_passed", "formal_passed"}:
         checks = read_json(attempt / "checks.json")
         if checks.get("status") == "failed":
             return "checks_failed"
+        if (require_checks and checks.get("run_id")
+                and checks["run_id"] != attempt.parent.parent.name):
+            return "checks_mismatch"
         if require_checks and checks.get("status") != "passed":
             return "unverified"
-        if require_checks and not (attempt / "scores.json").exists():
+        if require_checks and unscored_mempa and checks.get("score") is False:
+            if not mempa_evidence(attempt, checks):
+                return "incomplete_artifacts"
+        elif require_checks and not read_json(attempt / "scores.json"):
             return "incomplete_artifacts"
     return state
 
@@ -50,8 +100,9 @@ def main(argv: list[str] | None = None) -> int:
         run_dir = manifest_path.parent
         summary_path = run_dir / "summary.json"
         manifest = read_json(manifest_path)
-        require_checks = (manifest.get("experiment") == "main" or
-                          str(manifest.get("experiment") or "").startswith("smoke"))
+        experiment = manifest_path.parts[-6]
+        require_checks = experiment in {"main", "local-smoke2"} or experiment.startswith("smoke")
+        unscored = experiment in {"smoke", "smoke2", "local-smoke2"} and manifest_path.parts[-5] == "mempa"
         attempts = []
         for attempt in sorted((run_dir / "attempts").glob("*")):
             if not attempt.is_dir():
@@ -59,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             attempts.append(
                 {
                     "attempt_id": attempt.name,
-                    "status": attempt_status(attempt, require_checks=require_checks),
+                    "status": attempt_status(attempt, require_checks=require_checks, unscored_mempa=unscored),
                     "updated_at": datetime.fromtimestamp(attempt.stat().st_mtime).isoformat(),
                     "scores": str(attempt / "scores.json") if (attempt / "scores.json").exists() else None,
                     "worker_result": str(attempt / "worker_result.json") if (attempt / "worker_result.json").exists() else None,
@@ -69,6 +120,9 @@ def main(argv: list[str] | None = None) -> int:
             )
         successful = [item for item in attempts if item["status"] in {"completed", "smoke_passed", "formal_passed"}]
         selected = max(successful, key=lambda item: item["updated_at"]) if successful else None
+        # A check can finish after a retry. Directory mtime is not execution order.
+        if successful and all(a["attempt_id"][1:].isdigit() for a in successful):
+            selected = max(successful, key=lambda item: int(item["attempt_id"][1:]))
         summary = {
             "run_id": manifest.get("run_id"),
             "experiment": manifest.get("experiment"),

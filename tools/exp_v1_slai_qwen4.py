@@ -12,6 +12,10 @@ import time
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.collect import read_json
+from tools.worker_paths import worker_interpreter
+
 NAME = "exp_v1_slai_qwen4"
 MODEL = "qwen4-35b-a3b-fp8"
 METHODS = ("native", "stateforge", "voi", "revoir")
@@ -112,6 +116,64 @@ def command(row):
             "--settings-json", json.dumps(settings)]
 
 
+def preflight(records):
+    """Resolve all selected worker environments before starting the model."""
+    missing = []
+    for bench in sorted({r["benchmark"] for r in records}):
+        config = {}
+        for path in (ROOT / f"config/benchmarks/{bench}.yaml",
+                     ROOT / f"config/experiments/{NAME}/{bench}.yaml"):
+            if path.exists():
+                config.update(yaml.safe_load(path.read_text(encoding="utf8")) or {})
+        path = worker_interpreter(ROOT, bench, config.get("worker_python"))
+        if not path.is_file() or not os.access(path, os.X_OK):
+            missing.append(f"{bench}={path}")
+    if missing:
+        raise RuntimeError("Missing worker interpreters: " + ", ".join(missing))
+
+
+def reusable(attempt, row):
+    _, bench, method, user, cases, settings, run = row
+    state = read_json(attempt / "status.json").get("stages", {}).get("worker", {})
+    result = read_json(attempt / "worker_result.json")
+    if state.get("status") != "completed" or result.get("status") != "completed":
+        return False
+    saved = read_json(attempt / "worker_config.json")
+    expected = dict(benchmark=bench, method=method, user=user, cases=cases, seed=17)
+    if (any(saved.get(k) != v for k,v in expected.items())
+            or any(saved.get("settings", {}).get(k) != v for k,v in settings.items())):
+        raise RuntimeError(f"frozen settings differ for completed run {run}")
+    if read_json(attempt / "checks.json").get("status") == "failed":
+        return False
+    if bench == "mempa" and settings.get("score") is False:
+        # Scheduled accumulation is deliberately unscored. Check its frozen plan
+        # and native ledger rather than rerunning solely because scores are absent.
+        plans = list((attempt / "native/runs").rglob("run_plan.yaml"))
+        if len(plans) != 1 or read_json(attempt / "native_result.json").get("status") != "completed":
+            return False
+        plan = yaml.safe_load(plans[0].read_text(encoding="utf8")) or {}
+        steps = read_json(plans[0].parent / "ledger.json").get("steps", {})
+        required = [s["step_id"] for s in plan.get("steps", []) if not s.get("placeholder")]
+        return bool(required) and plan.get("persona_id") == user and all(
+            steps.get(k, {}).get("status") in {"done", "completed"}
+            and not steps[k].get("error") and not steps[k].get("failure_kind") for k in required)
+    scores = read_json(attempt / "scores.json")
+    return bool(scores) and scores == result.get("scores")
+
+
+def record_timeout(attempt):
+    attempt.mkdir(parents=True, exist_ok=True)
+    path = attempt / "status.json"
+    status = read_json(path)
+    stages = status.setdefault("stages", {})
+    worker = stages.setdefault("worker", {})
+    if worker.get("status") not in ("completed", "failed", "blocked"):
+        worker.update(status="interrupted", exit_code=75, reason="allocation deadline")
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(status, indent=2), encoding="utf8")
+        tmp.replace(path)
+
+
 def execute(row, deadline):
     import fcntl
     _, bench, method, _, _, _, run = row
@@ -119,14 +181,9 @@ def execute(row, deadline):
     path.mkdir(parents=True, exist_ok=True)
     with (path / ".allocation.lock").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        for status in path.glob("attempts/*/status.json"):
-            state = json.loads(status.read_text())["stages"].get("worker", {})
-            if state.get("status") == "completed" and (status.parent / "worker_result.json").exists():
-                saved = json.loads((status.parent / "worker_config.json").read_text())
-                if (saved["cases"] != row[4] or saved["seed"] != 17 or
-                        any(saved["settings"].get(k) != v for k, v in row[5].items())):
-                    raise RuntimeError(f"frozen settings differ for completed run {run}")
-                print(f"Already executed {run}", flush=True)
+        for status in sorted(path.glob("attempts/*/status.json"), reverse=True):
+            if reusable(status.parent, row):
+                print(f"Already executed {run}/{status.parent.name}", flush=True)
                 return 0
         remaining = int(deadline - time.monotonic())
         if remaining < 60:
@@ -140,13 +197,17 @@ def execute(row, deadline):
         try:
             return proc.wait(timeout=remaining)
         except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGTERM)
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
             time.sleep(2)
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
             proc.wait()
+            record_timeout(attempts / attempt)
             print(f"Window ended: {run}/{attempt}; resume in a new attempt", flush=True)
             return 75
 
@@ -160,7 +221,9 @@ def main():
     p.add_argument("--budget", type=int, default=int(os.environ.get("VITA_B", "512")))
     p.add_argument("--parallel", type=int, default=2)
     p.add_argument("--hours", type=float, default=11.75)
-    p.add_argument("--execute", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--execute", action="store_true")
+    mode.add_argument("--preflight", action="store_true")
     args = p.parse_args()
     if not 0 < args.hours <= 12 or args.parallel < 1 or args.budget < 1:
         p.error("hours must be in (0,12], parallel must be positive")
@@ -168,6 +231,13 @@ def main():
     if not 1 <= args.day <= len(schedule):
         p.error(f"day must be in 1..{len(schedule)}")
     records = [r for r in schedule[args.day-1] if args.lane is None or r["lane"] == args.lane]
+    if args.execute or args.preflight:
+        selected = [r for r in records if args.phase == "all" or (r["group"] == 1) == (args.phase == "dev")]
+        if not selected:
+            p.error("no tasks for this lane and phase")
+        preflight(selected)
+        if args.preflight:
+            return 0
     deadline = time.monotonic() + 3600 * args.hours
     if args.execute:
         if os.name != "posix" or args.lane is None:

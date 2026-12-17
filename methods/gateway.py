@@ -20,7 +20,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
 
-from .core import Journal, normalize_messages, normalize_response_format, normalize_tool_choice
+from .core import Journal, failure_kind, normalize_messages, normalize_response_format, normalize_tool_choice
 
 
 class Gateway:
@@ -176,12 +176,9 @@ class Gateway:
                 except KeyError as error:
                     self._send(404, {"error": str(error)})
                     return
-                upstream_payload = dict(payload)
-                upstream_payload["model"] = config["model"]
-                upstream_payload.update(config.get("extra_body") or {})
-                normalize_response_format(upstream_payload, config)
-                normalize_tool_choice(upstream_payload, config)
-                normalize_messages(upstream_payload, config)
+                upstream_payload = self._prepare_chat(payload, config, role)
+                if upstream_payload is None:
+                    return
                 started = time.monotonic()
                 call_id = uuid.uuid4().hex
                 status, data = gateway._forward(config, "/chat/completions", upstream_payload)
@@ -203,8 +200,24 @@ class Gateway:
                         finish_reasons=[choice.get("finish_reason") for choice in (data or {}).get("choices", [])],
                         usage=(data or {}).get("usage") if isinstance(data, dict) else None,
                         error=None if status < 400 else (data or {}).get("error"),
+                        failure_kind=failure_kind(data) if status >= 400 else None,
                     )
                 self._send(status, data if isinstance(data, dict) else {"error": "invalid upstream response"})
+
+            def _prepare_chat(self, payload, config, role):
+                upstream = dict(payload, model=config["model"])
+                upstream.update(config.get("extra_body") or {})
+                normalize_response_format(upstream, config)
+                try:
+                    normalize_tool_choice(upstream, config)
+                except ValueError as exc:
+                    if gateway.journal is not None:
+                        gateway.journal.add("gateway_call", role=role, status=400, error=str(exc),
+                                            failure_kind="tool_choice", rejected_locally=True)
+                    self._send(400, {"error": str(exc)})
+                    return None
+                normalize_messages(upstream, config)
+                return upstream
 
             def _chat_stream(self, payload: dict[str, Any]) -> None:
                 """Relay SSE frames unchanged; MemPABench's judge only streams."""
@@ -214,12 +227,9 @@ class Gateway:
                 except KeyError as error:
                     self._send(404, {"error": str(error)})
                     return
-                upstream_payload = dict(payload)
-                upstream_payload["model"] = config["model"]
-                upstream_payload.update(config.get("extra_body") or {})
-                normalize_response_format(upstream_payload, config)
-                normalize_tool_choice(upstream_payload, config)
-                normalize_messages(upstream_payload, config)
+                upstream_payload = self._prepare_chat(payload, config, role)
+                if upstream_payload is None:
+                    return
                 started = time.monotonic()
                 call_id = uuid.uuid4().hex
                 usage = None
@@ -288,6 +298,7 @@ class Gateway:
                             finish_reasons=finish_reasons,
                             usage=usage,
                             error=error,
+                            failure_kind=failure_kind(error) if error else None,
                             streamed=True,
                         )
 

@@ -224,3 +224,7 @@ Pi 的同一用户序列可含有检查清单和无清单的任务。按原生�
 - 原 AGENT 目录改为 doc，保留根 AGENT.md。设计、变更、矩阵、任务和简报统一从 doc 访问。更新报告生成器、Windows 提示和调度文档路径，历史 logs、results 保留原样。
 - 新增 ours_full 与 ours_partial，共用四个现有 adapter。保持原生任务、工具、用户模拟与评测器不变。MemPA 的 native_messages 只在新方法的内部视图中移除。旧 ours 和既有实验默认列表不变。
 - 测试分 unit、e2e、regressive。离线控制器用例与原生 benchmark 的运行证据分开记录。新方法尚未做原生实验。
+
+## 2026-12-17 运行兼容性与验收
+
+依据 [SLAI-PC 历史记录](engineering/slai-pause.md) 统一 LM Studio 工具选择与聊天模板处理，补充动作修复回滚、四库连通检查证据核验和 Qwen4 窗口恢复约束。保留原库数据、评分逻辑与已产生的结果。暂停期间没有重跑。

@@ -4,6 +4,8 @@ roles:
     base_url: http://127.0.0.1:1234/v1
     model: qwen/qwen3.5-9b
     json_object_as_schema: true
+    strict_chat_template: true
+    tool_choice_as_required: true
     temperature: 1.0
     # Gateway also applies this profile to native worker requests.
     extra_body:

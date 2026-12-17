@@ -85,6 +85,20 @@ class Journal:
             handle.write(line + "\n")
 
 
+def failure_kind(detail: Any) -> str:
+    text = str(detail).casefold()
+    for kind, markers in (
+        ("context_overflow", ("exceeds the available context", "context_length_exceeded")),
+        ("chat_template", ("jinja exception", "system message must be at the beginning")),
+        ("tool_choice", ("invalid tool_choice", "forced tool_choice")),
+        ("transport", ("fetch failed", "connection refused", "timed out")),
+        ("output_truncated", ("truncated at token limit",)),
+    ):
+        if any(marker in text for marker in markers):
+            return kind
+    return "other"
+
+
 def normalize_response_format(payload: dict[str, Any], config: dict[str, Any]) -> None:
     """Express JSON-object output using the schema format required by LM Studio."""
     if config.get("json_object_as_schema") and payload.get("response_format") == {"type": "json_object"}:
@@ -99,8 +113,20 @@ def normalize_response_format(payload: dict[str, Any], config: dict[str, Any]) -
 
 def normalize_tool_choice(payload: dict[str, Any], config: dict[str, Any]) -> None:
     """LM Studio only accepts string tool_choice values, not forced-call objects."""
-    if config.get("tool_choice_as_required") and isinstance(payload.get("tool_choice"), dict):
-        payload["tool_choice"] = "required"
+    choice = payload.get("tool_choice")
+    if not config.get("tool_choice_as_required") or not isinstance(choice, dict):
+        return
+    function = choice.get("function")
+    target = function.get("name") if isinstance(function, dict) else None
+    if choice.get("type") != "function" or not isinstance(target, str) or not target:
+        raise ValueError("unsupported forced tool_choice")
+    matches = [t for t in payload.get("tools") or [] if isinstance(t, dict)
+               and t.get("type") == "function" and isinstance(t.get("function"), dict)
+               and t["function"].get("name") == target]
+    if len(matches) != 1:
+        raise ValueError("forced tool_choice must match exactly one offered tool")
+    payload["tools"] = matches
+    payload["tool_choice"] = "required"
 
 
 def normalize_messages(payload: dict[str, Any], config: dict[str, Any]) -> None:
@@ -265,6 +291,7 @@ class Model:
                     stage=self.stage,
                     request=payload,
                     error=type(error).__name__,
+                    failure_kind=failure_kind(detail or error),
                     detail=detail,
                     status=getattr(error, "code", None),
                     elapsed=time.monotonic() - started,

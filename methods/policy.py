@@ -91,7 +91,7 @@ def action_schema(public: dict[str, Any], *, require_intent: bool | None = None)
         "type": "object",
         "properties": {
             "type": {"type": "string", "enum": capabilities},
-            "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+            "text": {"type": "string", "minLength": 1},
             "name": (
                 {"type": "string", "enum": available_tools}
                 if available_tools
@@ -291,22 +291,23 @@ def propose_actions(
     action_view["capabilities"] = [c for c in public.get("capabilities", []) if c != "ask"]
     schema = ACTION_SCHEMA.replace("Return one action JSON:", "Each candidate action has this shape:")
     schema = schema.replace("ask|respond|tool|wait", "|".join(action_view["capabilities"]))
+    candidate = action_schema(action_view, require_intent=False)
+    # Wait needs no text. A mixed tool/text response is checked by validate_action
+    # before scoring, without forcing a fictitious tool name on a plain response.
+    candidate["required"] = ["type"]
+    if action_view["capabilities"] == ["respond"]:
+        candidate["required"].append("text")
+    if action_view["capabilities"] == ["tool"]:
+        candidate["required"].extend(["name", "arguments"])
+    if "tool" not in action_view["capabilities"]:
+        candidate["properties"].pop("arguments")
+        candidate["properties"].pop("name")
     response_schema = {
         "type": "object",
         "properties": {
             "actions": {
                 "type": "array", "minItems": 1, "maxItems": k,
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "type": {"type": "string", "enum": action_view["capabilities"]},
-                        "text": {"type": "string"},
-                        "name": {"type": "string"},
-                        "arguments": {"type": "object", "additionalProperties": True},
-                        "diagnostics": {"type": "object", "additionalProperties": True},
-                    },
-                    "required": ["type"],
-                },
+                "items": candidate,
             },
         },
         "required": ["actions"],

@@ -342,25 +342,25 @@ class Controller:
     def act(self, params: dict[str, Any]) -> dict[str, Any]:
         observation: Observation = dict(params["observation"])
         observation["context"] = strip_hidden_fields(observation.get("context") or {})
-        try:
-            action = self.method.act(observation)
-            validate_action(
-                action,
-                observation,
-                require_intent=observation["context"].get("benchmark") == "lifesim" or getattr(self.method, "requires_intent", False),
-            )
-        except ContractError as error:
-            # Exactly one repair attempt, with the error visible to the method.
-            action = self.method.act(
-                observation,
-                repair={"error": str(error), "bad_action": params.get("action")},
-            )
-            validate_action(
-                action,
-                observation,
-                require_intent=observation["context"].get("benchmark") == "lifesim" or getattr(self.method, "requires_intent", False),
-            )
-        return {"action": action, "theta_hash": self.theta_hash()}
+        initial = self.method.checkpoint()
+        require_intent = (observation["context"].get("benchmark") == "lifesim"
+                          or getattr(self.method, "requires_intent", False))
+        repair = None
+        for attempt in range(2):
+            action = None
+            try:
+                action = self.method.act(observation, repair=repair)
+                validate_action(action, observation, require_intent=require_intent)
+                return {"action": action, "theta_hash": self.theta_hash()}
+            except ContractError as error:
+                self.method.restore(initial)
+                if attempt:
+                    raise
+                repair = {"error": str(error), "bad_action": action}
+            except Exception:
+                self.method.restore(initial)
+                raise
+        raise AssertionError("unreachable")
 
     def finish(self, params: dict[str, Any]) -> dict[str, Any]:
         trace = params.get("public_trace") or []

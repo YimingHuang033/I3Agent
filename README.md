@@ -33,7 +33,7 @@ I3Agent/
 └── .venvs/                           各自独立的 Python 环境
 ```
 
-原基准、权重、环境、secret 和运行产物默认不进 Git；少量历史审阅与 accounting 参考 JSON 是已跟踪例外。SLAI-PC 唯一项目是 `Projects/I3Agent`，分支 `slai-pc/smoke`；旧 clone 在 `Projects/backup`。
+原基准、权重、环境、secret 和运行产物默认不进 Git；少量历史审阅与 accounting 参考 JSON 是已跟踪例外。SLAI-PC 唯一项目是 `Projects/I3Agent`，当前分支 `exp_v1_slai_qwen4`，本机与远端工作树分叉，调度[已暂停](doc/engineering/slai-pause.md)；旧 clone 在 `Projects/backup`。
 
 ## 2. 依赖与安装
 
@@ -281,7 +281,7 @@ bash scripts/token_stats.sh
 
 这是工程契约测试，不启动 benchmark，也不能替代真实 smoke。各原 benchmark 测试按其锁定版本和独立环境运行；当前没有执行安装、pytest 或原工程测试。
 
-Git 同步顺序：本地改 → commit/push → SLAI-PC Projects/I3Agent pull；pull 不启动任务。依赖安装、系统服务、模型 serve 与实验执行由后续运维负责。
+暂停期间只从 Mac 提交并推送。恢复前先备份并核对 SLAI-PC 未提交的修改和分叉提交，单独合并，不自动拉取或恢复调度。依赖安装、系统服务、模型 serve 与实验执行由后续运维负责。
 
 <a id="qwen4-v1"></a>
 ## Qwen4 v1 · 四张 H100 的 12 小时排期
