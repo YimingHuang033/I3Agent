@@ -329,8 +329,8 @@ class Model:
                 requested = self.config.get("max_tokens", 4096)
             retry_kwargs = {
                 **kwargs,
-                "temperature": 0.2,
-                "max_tokens": min(max(int(requested) * 4, 2048), 16384),
+                "temperature": 0.0,
+                "max_tokens": min(max(int(requested), 2048), 16384),
             }
             strict = copy.deepcopy(messages)
             if strict and strict[0].get("role") == "system":
