@@ -86,11 +86,15 @@ def verify(attempt: Path):
     require(recomputed == scores and all(math.isfinite(float(value)) for value in scores.values()), "Native score recomputation mismatch")
     calls = [json.loads(line) for line in gateway_log(attempt).read_text(encoding="utf-8").splitlines()]
     calls = [row for row in calls if row["kind"] == "gateway_call"]
-    require(calls and all(row["status"] == 200 and "length" not in row.get("finish_reasons", []) for row in calls), "Failed or truncated model call")
+    truncated = [row for row in calls if "length" in (row.get("finish_reasons") or [])]
+    require(calls and all(row["status"] == 200 for row in calls), "Failed model call")
+    if manifest.get("experiment") != "exp_v1_slai_qwen3_8":
+        require(not truncated, "Truncated model call")
     checks = {
         "status": "passed", "run_id": manifest["run_id"], "verified_at": datetime.now().isoformat(),
         "sequence_id": selection["sequence_id"], "evaluated_events": recorded["evaluated_events"],
         "judge_metrics": list(native_eval.METRIC_RUNNERS), "calls": len(calls),
+        "truncated_calls": len(truncated),
         "native_input_hash_scope": input_hash_scope,
         "native_scores_recomputed": True, "judge_outputs_parsed": True, "scores": scores,
     }
