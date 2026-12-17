@@ -1,5 +1,6 @@
 """Composable public-history policy for the four native workers."""
 import copy
+import json
 import time
 
 from ..base import ContractError, Method, validate_action
@@ -187,6 +188,13 @@ Use [] when no clarification is needed. All posterior distributions sum to one.
             elif self.method_id == "ours_full_value":
                 instructions += ("Evaluate acting now and the posterior value of each feasible "
                                  "read or question separately. Mark ready by feasibility alone.")
+            if repair:
+                bad = json.dumps(repair.get("bad_action"), ensure_ascii=False)[:300]
+                instructions += ("\nA previous response was rejected by the action validator: "
+                                 + str(repair.get("error"))
+                                 + ". Correct that exact issue now. A respond or ask action requires "
+                                 "non-empty useful text; never return an empty string. Rejected action: "
+                                 + bad + "\n")
             plan = self.model.json(instructions + stop_hint(view) + tool_requirements(view), view,
                                    schema=contract, max_tokens=4096)
             if (not isinstance(plan, dict) or not set(contract["required"]) <= plan.keys()
