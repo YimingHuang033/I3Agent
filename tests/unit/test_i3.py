@@ -27,7 +27,7 @@ def test_missing_slot_and_exhaustion():
         choose(plan, "value", False, False, {})
 
 
-@pytest.mark.parametrize("branches", [[], [{"p": 0.3, "value": 1}], forecast(float("nan"))])
+@pytest.mark.parametrize("branches", [[], [{"p": 0.3, "value": 1}, {"p": 0.3, "value": 0}], forecast(float("nan"))])
 def test_bad_forecasts(branches):
     with pytest.raises(ContractError):
         estimate(branches)
