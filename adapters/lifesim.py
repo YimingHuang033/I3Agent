@@ -179,6 +179,17 @@ def _model(config: dict[str, Any], role: str) -> Model:
 
 
 def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
+    import os
+    threads = int(config.settings.get("embedding_cpu_threads", 1))
+    if threads < 1:
+        raise ValueError("embedding_cpu_threads must be positive")
+    for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+                "RAYON_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        os.environ[key] = str(threads)
+    os.environ["TOKENIZERS_PARALLELISM"] = "false"
+    import torch
+    torch.set_num_threads(threads)
+    torch.set_num_interop_threads(1)
     root = load_native(config.native_root)
     from agents.assistant_agent import AssistantAgent
     from agents.user_agent import UserAgent

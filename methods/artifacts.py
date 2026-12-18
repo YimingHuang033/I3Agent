@@ -24,3 +24,10 @@ def gateway_log(attempt: Path) -> Path:
 def lifesim_native_logs(attempt: Path) -> Path:
     native = Path(attempt) / "native" / "lifesim"
     return native if native.exists() else Path(attempt) / "logs"
+
+
+def mempa_plans(attempt: Path) -> list[Path]:
+    """A snapshot also contains a plan. Only live run roots count."""
+    root = attempt / "native" / "runs"
+    return [p for p in root.rglob("run_plan.yaml")
+            if "checkpoints" not in p.relative_to(root).parts]

@@ -168,3 +168,11 @@ Qwen3.8 v1 的模拟用户、Judge、live Judge 从同一 OPENCODE_GO_API_KEY �
 Qwen3.8 v1 实验 0 开发门禁允许 `run_one.py --development` 在缺少独立校准 profile 时执行，manifest 记 `development_uncalibrated: true`；该模式只用于开发门禁诊断，不进入正式配对表，正式运行仍必须提供 --calibration。
 
 v1 开发排障约束：B8 绑定只提供 active=true 的 live commitment，非活跃项不再作为候选；计划输出字段加 `maxLength` 并明确 JSON 预算（1500 tokens）；`core.json` 截断重试保持原 max_tokens 且温度 0，不再 4 倍放大；`methods/i3/archive.compact` 限制 actor 输入行内容与历史总长（5000/32000 字符）避免上下文超限；Pi 原生 intent 解析增加兼容 JSON/属性块与近似 content 的保守回退（仍校验 idx/YES-NO）；`check_pi_smoke.py` 与 `check_lifesim_smoke.py` 对 exp_v1_slai_qwen3_8 只记录 gateway 截断计数与角色，main 保持严格失败规则。
+
+## 10. 多进程诊断与原生约束
+
+LifeSim 同卡运行时限制每个 worker 的 CPU 数学库和检索线程。原生 Embedding、数据及评分不变。按每分钟新增事件、完成轨迹和排队情况调整并发，不能只看 GPU 使用率。
+
+MemPA 只读取当前 run 根目录的计划，排除 checkpoints 中的副本，拒绝多个根计划。在评分前检查原生 ledger，失败、漏步和带错误的跳过必须保留。原生引擎强制某个 IX 函数时，只允许该函数，参数由 Actor 根据当前证据和原生 schema 生成，不能伪造成功回执。延长 Judge 等待并只在原生允许的瞬时错误上重试一次，保留全部调用证据。单轮无分诊断不能计入正式成绩。
+
+队列只调度当前清单中允许的两种方法。开发、未校准诊断和正式执行分开命名。领取时对每个任务加跨进程锁，运行中每 30 秒更新租约，不能仅凭文件年龄抢占仍持锁的任务。重试使用递增 attempt。窗口截止时回收本次进程组，保留超时证据。正式执行须配置校准文件，并核对 worker、checks、分数和清单。按照用户与条件交错排列两种方法供空闲槽领取。

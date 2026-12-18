@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from methods.artifacts import mempa_plans
 from methods.core import Journal
 from methods.gateway import Gateway
 from methods.rpc import RpcClient
@@ -253,10 +254,20 @@ def _run_native(config: WorkerConfig, rpc: RpcClient, native: Path, gateway: Gat
     finally:
         sys.argv = old_argv
 
-    plans = list((config.out_dir / "native" / "runs").rglob("run_plan.yaml"))
+    plans = mempa_plans(config.out_dir)
     if len(plans) != 1:
         return {"status": "failed", "reason": f"expected exactly one native run_plan.yaml, found {len(plans)}"}
     run_dir = plans[0].parent
+    if run_dir.name != settings.get("run_id", "i3agent"):
+        return {"status": "failed", "reason": "unexpected native MemPA run id"}
+    ledger = json.loads((run_dir / "ledger.json").read_text(encoding="utf8"))
+    steps = ledger.get("steps") or {}
+    errors = {k: v.get("error") or v.get("failure_kind") or v.get("status")
+              for k, v in steps.items() if v.get("error") or v.get("failure_kind")
+              or v.get("status") not in ("done", "completed", "skipped")}
+    if errors or not steps:
+        return {"status": "failed", "reason": "native MemPA ledger incomplete",
+                "step_errors": errors, "run_dir": str(run_dir)}
     result: dict[str, Any] = {"status": "completed", "run_dir": str(run_dir)}
     if settings.get("score"):
         score_argv = ["mempabench", "score", "--run-dir", str(run_dir)]
@@ -314,7 +325,8 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
                 "MEMPA_JUDGE_PIN": "i3agent local smoke2 audited gateway",
                 "MEMPA_JUDGE_API_KEY": "LOCAL_GATEWAY",
                 "MEMPA_JUDGE_MODEL": str((config.settings.get("live_judge") or config.settings["judge"])["model"]),
-                "MEMPA_JUDGE_RETRIES": "0",
+                "MEMPA_JUDGE_RETRIES": str(config.settings.get("judge_retries", 0)),
+                "MEMPA_JUDGE_DEADLINE_S": str(config.settings.get("judge_deadline_s", 60)),
                 "MEMPA_JUDGE_POOL_ROUNDS": "1",
                 "PYTHONPATH": str(native) + os.pathsep + str(shim) + os.pathsep + str(Path(__file__).resolve().parents[1]),
             }

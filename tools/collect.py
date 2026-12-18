@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         summary_path = run_dir / "summary.json"
         manifest = read_json(manifest_path)
         experiment = manifest_path.parts[-6]
-        require_checks = experiment in {"main", "local-smoke2"} or experiment.startswith("smoke")
+        require_checks = experiment in {"main", "local-smoke2", "exp_v1_slai_qwen3_8"} or experiment.startswith("smoke")
         unscored = experiment in {"smoke", "smoke2", "local-smoke2"} and manifest_path.parts[-5] == "mempa"
         attempts = []
         for attempt in sorted((run_dir / "attempts").glob("*")):
@@ -129,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
             "benchmark": manifest.get("benchmark"),
             "method": manifest.get("method"),
             "strategies": manifest.get("strategies"),
+            "development_uncalibrated": manifest.get("development_uncalibrated"),
             "disabled": manifest.get("disabled"),
             "calibrated": manifest.get("calibrated"),
             "model_id": manifest.get("model_id"),

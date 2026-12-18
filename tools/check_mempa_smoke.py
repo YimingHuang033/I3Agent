@@ -17,7 +17,7 @@ if __name__ == "__main__" and os.name == "nt" and not sys.flags.utf8_mode:
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from methods.artifacts import attempt_logs, gateway_log
+from methods.artifacts import attempt_logs, gateway_log, mempa_plans
 from methods.core import dump
 
 
@@ -35,13 +35,17 @@ def verify(attempt: Path):
     worker = read(attempt / "worker_result.json")
     require(worker.get("status") == "completed", "Worker did not complete")
 
-    plans = list((attempt / "native" / "runs").rglob("run_plan.yaml"))
+    plans = mempa_plans(attempt)
     require(len(plans) == 1, f"expected exactly one run_plan.yaml, found {len(plans)}")
     run_dir = plans[0].parent
     plan = yaml.safe_load(plans[0].read_text(encoding="utf-8")) or {}
-    formal = manifest["experiment"] in {"main", "exp_v1_slai_qwen3_8"}
+    config = read(attempt / "worker_config.json")
+    diagnostic = (manifest["experiment"] == "exp_v1_slai_qwen3_8"
+                  and manifest.get("development_uncalibrated") is True
+                  and config["settings"].get("score") is False
+                  and config["settings"].get("acc_range") == "1-1")
+    formal = manifest["experiment"] in {"main", "exp_v1_slai_qwen3_8"} and not diagnostic
     if formal:
-        config = read(attempt / "worker_config.json")
         require(config["settings"]["score"] and config["settings"]["acc_range"] == "1-108",
                 "main requires the scored timeline")
         require(plan["persona_id"] == config["user"] == config["settings"]["persona_id"],
@@ -102,7 +106,7 @@ def verify(attempt: Path):
         "calls": len(calls),
         "judge_calls": len(judge_calls),
         "score": formal,
-        "score_note": "native timeline metrics verified" if formal else "smoke2 uses score=false; no full-timeline metrics claimed",
+        "score_note": "native timeline metrics verified" if formal else "unscored connectivity diagnostic only",
     }
     if formal:
         dump(attempt / "scores.json", metrics)

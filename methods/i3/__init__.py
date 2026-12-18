@@ -151,6 +151,27 @@ class FullMethod(Method):
                 if revision == "scoped":
                     adjudicate(view["active_state"], view["history"], set(view["archive_ids"]),
                                enabled, self.model)
+            pin = view["context"].get("required_tool_choice")
+            if (view["context"].get("benchmark") == "mempa" and isinstance(pin, dict)
+                    and view["capabilities"] == ["tool"]):
+                # This native retry fixes the action; only its payload is undecided.
+                tool = view["tools"][0]["function"]
+                if tool["name"] != pin["function"]["name"]:
+                    raise ContractError("MemPA forced tool mismatch")
+                params = copy.deepcopy(tool["parameters"])
+                params.setdefault("additionalProperties", False)
+                args = self.model.json(
+                    "Fill the pinned tool's arguments using its exact schema and the current "
+                    "public turn. Include supported evidence and application when offered. "
+                    "For render tools write the actual requested content, not a promise or "
+                    "a description of the tool. Do not invent facts or tool results.",
+                    view, schema=params, max_tokens=2048)
+                kind = "tool"
+                scores = {}
+                plan = {"action": {"type": "tool", "name": tool["name"], "arguments": args},
+                        "intent": "native forced call"}
+                trace.append(dict(choice=kind, pinned=tool["name"]))
+                break
             if self.strategies["decision"] in ("voi", "revoir"):
                 if can_read and not seen:
                     query = " ".join(str(row["content"]) for row in current)

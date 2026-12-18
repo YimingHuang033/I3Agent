@@ -13,6 +13,7 @@ def test_collect_discovers_run_without_preexisting_summary(tmp_path, monkeypatch
     attempt.mkdir(parents=True)
     write(run / "manifest.json", {"run_id": "r1", "experiment": "smoke", "benchmark": "vita", "method": "native", "model_id": "model", "cases": ["U010122"]})
     write(attempt / "status.json", {"stages": {"worker": {"status": "completed"}}})
+    write(attempt / "worker_result.json", {"status": "completed"})
     write(attempt / "scores.json", {"reward": 0.1})
     monkeypatch.setattr(collect, "ROOT", tmp_path)
     assert collect.main(["--experiment", "smoke"]) == 0
@@ -34,4 +35,11 @@ def test_collect_discovers_run_without_preexisting_summary(tmp_path, monkeypatch
 def test_verified_smoke_still_requires_score_artifact(tmp_path):
     write(tmp_path / "status.json", {"stages": {"worker": {"status": "completed"}}})
     write(tmp_path / "checks.json", {"status": "passed"})
+    assert collect.attempt_status(tmp_path, require_checks=True) == "incomplete_artifacts"
+
+
+def test_missing_worker_result_cannot_pass(tmp_path):
+    write(tmp_path / "status.json", {"stages": {"worker": {"status": "completed"}}})
+    write(tmp_path / "checks.json", {"status": "passed"})
+    write(tmp_path / "scores.json", {"reward": 1})
     assert collect.attempt_status(tmp_path, require_checks=True) == "incomplete_artifacts"

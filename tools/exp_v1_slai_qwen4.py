@@ -14,6 +14,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.collect import read_json
+from methods.artifacts import mempa_plans
 from tools.worker_paths import worker_interpreter
 
 NAME = "exp_v1_slai_qwen4"
@@ -148,7 +149,7 @@ def reusable(attempt, row):
     if bench == "mempa" and settings.get("score") is False:
         # Scheduled accumulation is deliberately unscored. Check its frozen plan
         # and native ledger rather than rerunning solely because scores are absent.
-        plans = list((attempt / "native/runs").rglob("run_plan.yaml"))
+        plans = mempa_plans(attempt)
         if len(plans) != 1 or read_json(attempt / "native_result.json").get("status") != "completed":
             return False
         plan = yaml.safe_load(plans[0].read_text(encoding="utf8")) or {}

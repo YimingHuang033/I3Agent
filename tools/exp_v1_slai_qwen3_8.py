@@ -9,6 +9,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
+import threading
+from contextlib import contextmanager
 import subprocess
 import sys
 import time
@@ -57,13 +60,14 @@ def rows():
                             method=method, user=user, cases=[user],
                             settings={"persona_id": user},
                             run_id=f"{NAME}-main-mempa-{user}-{method}", priority=2))
-    return out
+    # Interleave the two methods for each user instead of exhausting one first.
+    return sorted(out, key=lambda r: (r["priority"], r["benchmark"], r["user"], r["method"]))
 
 
 def command(row, root: Path, execute: bool, development: bool, calibration: str | None):
     argv = [sys.executable, str(root / "tools/run_one.py"), "--experiment", NAME,
             "--model", MODEL, "--benchmark", row["benchmark"], "--method", row["method"],
-            "--seed", "17", "--run-id", row["run_id"], "--attempt-id", "a01",
+            "--seed", "17", "--run-id", row["run_id"], "--attempt-id", row.get("attempt_id", "a01"),
             "--user", row["user"], "--cases", ",".join(row["cases"]),
             "--settings-json", json.dumps(row["settings"])]
     if development:
@@ -75,42 +79,88 @@ def command(row, root: Path, execute: bool, development: bool, calibration: str 
     return argv
 
 
-def attempt_dir(root: Path, row: dict) -> Path:
-    return (root / "results" / NAME / row["benchmark"] / row["method"] / MODEL /
-            row["run_id"] / "attempts" / "a01")
+def attempts(root: Path, row: dict) -> Path:
+    return root / "results" / NAME / row["benchmark"] / row["method"] / MODEL / row["run_id"] / "attempts"
 
 
 def verified(root: Path, row: dict) -> bool:
-    path = attempt_dir(root, row)
+    folder = attempts(root, row)
     try:
-        status = json.loads((path / "status.json").read_text(encoding="utf8"))
-        result = json.loads((path / "worker_result.json").read_text(encoding="utf8"))
-    except (OSError, ValueError):
+        def read(f):
+            return json.loads(f.read_text(encoding="utf8"))
+        manifest = read(folder.parent / "manifest.json")
+        attempt = manifest["attempt_id"]
+        if row.get("attempt_id", attempt) != attempt:
+            return False
+        path = folder / attempt
+        stages = read(path / "status.json")["stages"]
+        checks = read(path / "checks.json")
+        saved = read(path / "worker_config.json")
+        return (stages["worker"]["status"] == "completed"
+                and stages["verification"]["status"] == "passed"
+                and read(path / "worker_result.json")["status"] == "completed"
+                and checks["status"] == "passed" and checks["run_id"] == row["run_id"]
+                and manifest["run_id"] == row["run_id"]
+                and manifest["model_profile"] == MODEL and manifest["seed"] == 17
+                and all(saved[k] == row[k] for k in ("method", "user", "cases", "benchmark"))
+                and all(saved["settings"].get(k) == v for k, v in row["settings"].items())
+                and (row["group"] != "main" or
+                     (manifest["calibrated"] and not manifest.get("development_uncalibrated")))
+                and bool(read(path / "scores.json")))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return False
-    worker = status.get("stages", {}).get("worker", {})
-    verification = status.get("stages", {}).get("verification", {})
-    return (worker.get("status") == "completed" and result.get("status") == "completed"
-            and verification.get("status") == "passed")
 
 
-def claim(queue: Path, worker: str, row: dict, stale_seconds: float = 180.0):
-    """Atomically claim one row; reclaim only leases older than stale_seconds."""
+@contextmanager
+def claim(queue, worker_id, row):
+    import fcntl
     queue.mkdir(parents=True, exist_ok=True)
-    lock = queue / f"{row['id']}.claim"
-    for _ in range(2):
+    marker = queue / (row["id"] + ".claim")
+    # Never unlink the inode used for locking. A fresh inode permits double claims.
+    with marker.with_suffix(".lock").open("a+b") as file:
         try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-            with os.fdopen(fd, "w", encoding="utf8") as handle:
-                json.dump({"worker": worker, "run_id": row["run_id"], "time": time.time()}, handle)
-            return lock
-        except FileExistsError:
+            fcntllock = fcntl.LOCK_EX | fcntl.LOCK_NB
+            fcntl.flock(file, fcntllock)
+        except BlockingIOError:
+            yield False
+            return
+        if marker.exists():
+            # A crashed job or an earlier dispatcher may still own child processes.
+            # Only the supervisor may clear this marker after checking the platform.
+            yield False
+            return
+        with marker.open("x") as out:
+            json.dump(dict(worker=worker_id, run_id=row["run_id"], time=time.time()), out)
+        stop = threading.Event()
+
+        def renew():
+            while not stop.wait(30):
+                os.utime(marker, None)
+
+        thread = threading.Thread(target=renew, daemon=True)
+        thread.start()
+        try:
+            yield True
+        finally:
+            stop.set()
+            thread.join()
+            marker.unlink(missing_ok=True)
+
+
+def run_group(argv, root, env, timeout):
+    proc = subprocess.Popen(argv, cwd=root, env=env, start_new_session=True)
+    try:
+        return proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        for sig in (signal.SIGTERM, signal.SIGKILL):
             try:
-                if time.time() - lock.stat().st_mtime < stale_seconds:
-                    return None
-                lock.rename(queue / f"{row['id']}.stale.{int(time.time())}")
-            except FileNotFoundError:
-                continue
-    return None
+                os.killpg(proc.pid, sig)
+            except ProcessLookupError:
+                break
+            if sig == signal.SIGTERM:
+                time.sleep(2)
+        proc.wait()
+        return 75
 
 
 def worker(args):
@@ -118,45 +168,59 @@ def worker(args):
     root = Path(args.release).resolve()
     queue = Path(args.queue).resolve()
     plan = [r for r in rows() if args.group in ("all", r["group"])]
+    if args.development:
+        for r in plan:
+            if r["group"] == "main":
+                r.update(group="diagnostic", id="diagnostic-" + r["id"],
+                         run_id="diagnostic-" + r["run_id"])
     deadline = time.monotonic() + 3600 * args.hours
     pending_plan = [r for r in sorted(plan, key=lambda r: r["priority"]) if not verified(root, r)]
 
+    failed = threading.Event()
+
     def execute(row):
-        lock = claim(queue, args.worker_id, row)
-        if lock is None:
-            return None
-        try:
-            argv = command(row, root, args.execute, args.group != "main" or args.development, args.calibration)
-            if not args.execute:
-                print(json.dumps({"argv": argv}, ensure_ascii=False), flush=True)
-                return row["id"]
-            print(json.dumps({"start": row["id"], "run_id": row["run_id"]}), flush=True)
-            timeout = int(max(1, min(deadline - time.monotonic(), args.task_timeout)))
+        is_dev = row["group"] != "main"
+        if not args.execute:
+            print(json.dumps({"argv": command(row, root, False, is_dev, args.calibration)}))
+            return
+        with claim(queue, args.worker_id, row) as held:
+            if not held or verified(root, row):
+                return
+            folder = attempts(root, row)
+            seq = max((int(d.name[1:]) for d in folder.glob("a*") if d.name[1:].isdigit()), default=0)
+            if seq and not args.retry_failed:
+                print(json.dumps({"needs_review": row["id"]}), flush=True)
+                failed.set()
+                return
+            row = dict(row, attempt_id=f"a{seq+1:02d}")
+            argv = command(row, root, True, is_dev, args.calibration)
+            timeout = int(min(deadline - time.monotonic() - 30, args.task_timeout))
+            if timeout < 60:
+                failed.set()
+                return
             env = dict(os.environ, QWEN38_BASE_URL=args.actor_url,
-                       QWEN38_API_KEY=os.environ.get("QWEN38_API_KEY", "local-i3agent-v1"))
-            code = subprocess.run(argv, cwd=root, env=env, timeout=timeout).returncode
+                       QWEN38_API_KEY=os.environ.get("QWEN38_API_KEY", "EMPTY"))
+            print(json.dumps({"start": row["id"], "attempt": row["attempt_id"]}), flush=True)
+            code = run_group(argv, root, env, timeout)
             ok = code == 0 and verified(root, row)
-            (queue / "results").mkdir(exist_ok=True)
-            (queue / "results" / f"{row['id']}.json").write_text(json.dumps(
-                {"id": row["id"], "run_id": row["run_id"], "exit_code": code,
-                 "verified": ok, "time": time.time()}, ensure_ascii=False), encoding="utf8")
-            print(json.dumps({"done": row["id"], "exit_code": code, "verified": ok}), flush=True)
-            return row["id"]
-        finally:
-            try:
-                data = json.loads(lock.read_text(encoding="utf8"))
-                if data.get("worker") == args.worker_id:
-                    lock.unlink()
-            except (OSError, ValueError):
-                pass
+            if not ok:
+                failed.set()
+            report = dict(id=row["id"], run_id=row["run_id"], attempt=row["attempt_id"],
+                          exit_code=code, verified=ok, time=time.time())
+            dest = queue / "results" / (row["id"] + ".json")
+            dest.parent.mkdir(exist_ok=True)
+            tmp = dest.with_suffix(".tmp")
+            tmp.write_text(json.dumps(report), encoding="utf8")
+            tmp.replace(dest)
+            print(json.dumps(report), flush=True)
 
     slots = max(1, int(getattr(args, "concurrency", 1)))
     with ThreadPoolExecutor(max_workers=slots) as pool:
         active = set()
         while pending_plan or active:
-            if time.monotonic() + 300 > deadline and not active:
+            if time.monotonic() + 600 > deadline and not active:
                 return 75
-            while pending_plan and len(active) < slots and time.monotonic() + 300 < deadline:
+            while pending_plan and len(active) < slots and time.monotonic() + 600 < deadline:
                 row = pending_plan.pop(0)
                 if verified(root, row):
                     continue
@@ -168,8 +232,9 @@ def worker(args):
                 try:
                     future.result()
                 except Exception as error:
+                    failed.set()
                     print(json.dumps({"worker_error": str(error)}), flush=True)
-    return 0
+    return 1 if failed.is_set() else 0
 
 
 def main():
@@ -187,8 +252,9 @@ def main():
     work.add_argument("--actor-url", default="http://127.0.0.1:8100/v1")
     work.add_argument("--group", choices=("dev", "main", "all"), default="dev")
     work.add_argument("--hours", type=float, default=11.5)
-    work.add_argument("--task-timeout", type=int, default=7200)
+    work.add_argument("--task-timeout", type=int, default=39600)
     work.add_argument("--calibration", default=None)
+    work.add_argument("--retry-failed", action="store_true", help="only after confirming old workers have exited")
     work.add_argument("--development", action="store_true")
     work.add_argument("--execute", action="store_true")
     work.add_argument("--concurrency", type=int, default=1)
@@ -201,12 +267,14 @@ def main():
                 handle.write(json.dumps(row, ensure_ascii=False) + "\n")
         for row in selected:
             print(json.dumps({"id": row["id"], "argv": command(row, ROOT, False,
-                              args.group != "main" or False, args.calibration)}, ensure_ascii=False))
+                              row["group"] == "dev", args.calibration)}, ensure_ascii=False))
         print(f"planned {len(selected)} rows", file=sys.stderr)
         return 0
     if os.name != "posix":
         parser.error("worker runs on the Linux cloud allocation only")
-    if args.execute and args.group == "main" and not args.calibration:
+    if not 0 < args.hours <= 12 or args.concurrency < 1 or args.task_timeout <= 0:
+        parser.error("invalid window, concurrency or timeout")
+    if args.execute and args.group in ("all", "main") and not args.development and not args.calibration:
         parser.error("main table requires --calibration")
     return worker(args)
 

@@ -71,6 +71,15 @@ def install(config: dict[str, Any], rpc: RpcClient, *, out_dir: str) -> None:
                 return config["actor"]["model"]
 
             async def chat(self, messages, tools=None, **kw):
+                offered = tools or []
+                caps = ["ask", "respond", "tool"]
+                pin = kw.get("tool_choice")
+                if isinstance(pin, dict):
+                    target = (pin.get("function") or {}).get("name")
+                    offered = [t for t in offered if t.get("function", {}).get("name") == target]
+                    if pin.get("type") != "function" or not target or len(offered) != 1:
+                        raise ValueError("MemPA pinned tool is unavailable or ambiguous")
+                    caps = ["tool"]
                 observation = {
                     "native_ids": {
                         "user_id": config.get("persona_id", "user_a"),
@@ -85,8 +94,8 @@ def install(config: dict[str, Any], rpc: RpcClient, *, out_dir: str) -> None:
                         "required_tool_choice": kw.get("tool_choice"),
                     },
                     "history": _history(messages),
-                    "tools": tools or [],
-                    "capabilities": ["ask", "respond", "tool"],
+                    "tools": offered,
+                    "capabilities": caps,
                 }
                 response = await asyncio.to_thread(rpc.act, observation)
                 action = response["action"]
