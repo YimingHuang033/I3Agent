@@ -32,3 +32,23 @@ def test_correlated_transcript_excludes_credentials(tmp_path):
     assert trace["response"]["choices"][0]["message"]["content"] == "ok"
     assert "UPSTREAM_SECRET" not in trace_text
     assert "LOCAL_AUTH_SECRET" not in trace_text
+
+
+def test_go_timeout_retry_is_bounded_and_credential_not_logged(tmp_path, monkeypatch):
+    from methods import gateway as module
+    monkeypatch.setenv("OPENCODE_GO_API_KEY", "private-test-only")
+    monkeypatch.setattr(module.time, "sleep", lambda _: None)
+    log = tmp_path / "gateway.jsonl"
+    config = dict(base_url="https://opencode.ai/zen/go/v1", key_env="OPENCODE_GO_API_KEY",
+                  timeout=600, model="test")
+    calls = []
+    def timeout(req, timeout):
+        calls.append((req.get_header("X-opencode-session"), timeout))
+        raise TimeoutError("test timeout")
+    monkeypatch.setattr(urllib.request, "urlopen", timeout)
+    with Gateway({"user": (config, "user")}, Journal(log)) as gateway:
+        status, _ = gateway._forward(config, "/chat/completions", {})
+    assert status == 500 and len(calls) == 2
+    assert calls[0] == calls[1] and calls[0][1] == 90
+    assert json.loads(log.read_text())["kind"] == "gateway_retry"
+    assert "private-test-only" not in log.read_text()

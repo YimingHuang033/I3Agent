@@ -10,6 +10,7 @@ Streaming and non-streaming requests share the same credential policy.
 from __future__ import annotations
 
 import json
+import http.client
 from pathlib import Path
 import threading
 import time
@@ -110,7 +111,7 @@ class Gateway:
                 raise RuntimeError(f"missing credential environment variable {key_env}")
         return str(api_key)
 
-    def _open(self, request, config):
+    def _open(self, request, config, *, timeout=None):
         if config.get("key_env") == "OPENCODE_GO_API_KEY":
             if request.full_url != "https://opencode.ai/zen/go/v1/chat/completions":
                 raise ValueError("unexpected OpenCode Go endpoint")
@@ -118,7 +119,7 @@ class Gateway:
             request.add_header("x-opencode-session", f"i3agent-{self._go_session}-{role}")
             request.add_header("User-Agent", "I3Agent/1.0")
             request.add_unredirected_header("Authorization", request.headers.pop("Authorization"))
-        return urllib.request.urlopen(request, timeout=config.get("timeout", 180))
+        return urllib.request.urlopen(request, timeout=timeout or config.get("timeout", 180))
 
     def _handler_class(self) -> type[BaseHTTPRequestHandler]:
         gateway = self
@@ -376,18 +377,43 @@ class Gateway:
             api_key = os.environ.get(str(key_env))
             if not api_key:
                 return 500, {"error": f"missing credential environment variable {key_env}"}
-        request = urllib.request.Request(
-            base_url + path,
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
-        )
-        try:
-            with self._open(request, config) as response:
-                return response.status, json.load(response)
-        except urllib.error.HTTPError as error:
+        go = key_env == "OPENCODE_GO_API_KEY"
+        timeout = config.get("timeout", 180)
+        attempts = 2 if go and timeout >= 200 else 1
+        for index in range(attempts):
+            request = urllib.request.Request(
+                base_url + path,
+                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+            )
+            started = time.monotonic()
+            delay = 2
             try:
-                return error.code, json.loads(error.read().decode("utf-8", "replace"))
-            except Exception:
-                return error.code, {"error": f"upstream HTTP {error.code}"}
-        except Exception as error:
-            return 500, {"error": f"{type(error).__name__}: {error}"}
+                with self._open(request, config, timeout=90 if attempts == 2 else timeout) as response:
+                    return response.status, json.load(response)
+            except urllib.error.HTTPError as error:
+                retry_after = (error.headers or {}).get("Retry-After")
+                if retry_after:
+                    delay = int(retry_after) if retry_after.isdigit() else 31
+                if (index+1 >= attempts or error.code not in (429, 502, 503, 504)
+                        or delay > 30 or timeout < delay + 180):
+                    try:
+                        return error.code, json.loads(error.read().decode("utf-8", "replace"))
+                    except Exception:
+                        return error.code, {"error": f"upstream HTTP {error.code}"}
+                    finally:
+                        error.close()
+                reason = f"http_{error.code}"
+                error.close()
+            except Exception as error:
+                transient = isinstance(getattr(error, "reason", error),
+                                       (TimeoutError, ConnectionError, http.client.IncompleteRead))
+                if not transient or index+1 >= attempts:
+                    return 500, {"error": f"{type(error).__name__}: {error}"}
+                reason = type(error).__name__
+            if self.journal:
+                role = next(name for route, name in self.routes.values() if route is config)
+                self.journal.add("gateway_retry", role=role, reason=reason, usage=None,
+                                 delay=delay, elapsed=time.monotonic()-started)
+            time.sleep(delay)
+        raise AssertionError("request attempts exhausted")
