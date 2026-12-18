@@ -25,6 +25,26 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def validate_prefix(manifest, settings, tasks):
+    ids = settings["smoke_subtask_ids"]
+    if manifest["experiment"] != "exp_v1_slai_qwen3_8":
+        require(manifest["experiment"] in {"smoke2", "local-smoke2"}, "Subtask smoke selection outside smoke2")
+        require(isinstance(ids, list) and len(ids) == 1, "Expected exactly one smoke subtask")
+        return
+    require(manifest.get("development_uncalibrated") is True, "Only development prefixes allowed")
+    require(manifest.get("method") in ("ours_full_scope", "ours_full_value"), "Not a v1 method")
+    users = manifest["cases"]
+    require(len(users) == 1 and users[0] in ("A891207", "B471882", "B865629"), "Unknown V3 user")
+    task = next(t for t in tasks if t["id"] == users[0])
+    require(len(ids) == 4 and ids == [r["subtask_id"] for r in task["subtasks"][:4]],
+            "Expected first four subtasks in source order")
+    require((settings.get("selection_scope"), settings.get("memory_type"),
+             settings.get("actor_calls_per_case")) in {
+        ("e8-reference", "rewrite", 512), ("e8-history", "full_context", 512),
+        ("e8-budget", "rewrite", 1024)}, "Invalid E8 condition")
+    require(not settings.get("history_condition") and not settings.get("compound"), "Modified history")
+
+
 def verify(attempt: Path):
     def read(path):
         return json.loads(path.read_text(encoding="utf-8"))
@@ -47,8 +67,7 @@ def verify(attempt: Path):
     expected = {task["id"]: len(task["subtasks"]) for task in tasks}
     selected_ids = (read(attempt / "worker_config.json").get("settings") or {}).get("smoke_subtask_ids")
     if selected_ids is not None:
-        require(manifest["experiment"] in {"smoke2", "local-smoke2"}, "Subtask smoke selection outside smoke2")
-        require(isinstance(selected_ids, list) and len(selected_ids) == 1, "Expected exactly one smoke subtask")
+        validate_prefix(manifest, read(attempt / "worker_config.json")["settings"], tasks)
         selected = [sub for task in tasks if task["id"] in manifest["cases"]
                     for sub in task["subtasks"] if sub["subtask_id"] in selected_ids]
         require({sub["subtask_id"] for sub in selected} == set(selected_ids), "Unknown selected subtask")

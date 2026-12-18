@@ -209,17 +209,6 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     sys.path.insert(0, str(root / "src"))
     os.chdir(root)
     settings = config.settings
-    if settings.get("actor_calls_per_case") is not None:
-        # Vita calls this hook once per subtask, before reading/updating memory.
-        from vita.memory.base import BaseMemory
-        marker = config.out_dir / "active_case.txt"
-
-        def set_location(memory, user, case):
-            temp = marker.with_suffix(".tmp")
-            temp.write_text(str(case), encoding="utf-8")
-            temp.replace(marker)
-
-        BaseMemory.set_current_location = set_location
     # The native SDK resolves every role through this official configuration hook.
     import yaml
     model_path = config.out_dir / "vita-models.yaml"
@@ -234,6 +223,17 @@ def _run(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     ]
     model_path.write_text(yaml.safe_dump({"models": models}), encoding="utf-8")
     os.environ["VITA_MODEL_CONFIG_PATH"] = str(model_path)
+    if settings.get("actor_calls_per_case") is not None:
+        # Vita calls this hook once per subtask, before reading/updating memory.
+        from vita.memory.base import BaseMemory
+        marker = config.out_dir / "active_case.txt"
+
+        def set_location(memory, user, case):
+            temp = marker.with_suffix(".tmp")
+            temp.write_text(str(case), encoding="utf-8")
+            temp.replace(marker)
+
+        BaseMemory.set_current_location = set_location
     if config.method != "native":
         install_patch(config, rpc, root)
 
