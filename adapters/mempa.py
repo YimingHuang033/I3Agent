@@ -213,9 +213,9 @@ def _install_windows_fs_shims() -> None:
 
 
 def _run_native(config: WorkerConfig, rpc: RpcClient, native: Path, gateway: Gateway) -> dict[str, Any]:
+    _install_httpx_timeout_bridge()
     if os.name == "nt":
         _install_windows_process_start()
-        _install_httpx_timeout_bridge()
         _install_windows_fs_shims()
     from mempabench.cli import main as mempa_main
 
