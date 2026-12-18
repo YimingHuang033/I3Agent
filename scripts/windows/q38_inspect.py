@@ -41,6 +41,10 @@ try:
     r["engine"]={{key:float(line.split()[-1]) for key in keys for line in lines if line.startswith("vllm:"+key+"{{")}}
 except Exception as e:
     r["engine_error"]=type(e).__name__
+try:
+    r["gpu"]=subprocess.check_output(["nvidia-smi","--query-gpu=utilization.gpu,memory.used,memory.total,power.draw","--format=csv,noheader"],text=True).strip()
+except Exception as e:
+    r["gpu_error"]=type(e).__name__
 print("{marker}="+base64.b64encode(zlib.compress(json.dumps(r).encode())).decode()+"=END")
 SAMPLE
 """
