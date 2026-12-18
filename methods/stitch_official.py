@@ -30,7 +30,8 @@ class StitchOfficialMethod(Method):
         self.upstream = self.upstream.resolve()
         if os.name == "nt" and self.python.parts[-2:] == ("bin", "python"):
             self.python = self.python.parent.parent / "Scripts" / "python.exe"
-        self.python = self.python.resolve()
+        # Keep the venv entry point even when bin/python is a symlink.
+        self.python = self.python.absolute()
         self._encoder = None
 
     def _require(self) -> None:
@@ -59,7 +60,9 @@ class StitchOfficialMethod(Method):
 
     def retrieve(self, public: dict[str, Any], state: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         self._require()
-        out = self.root / "results" / "stitch" / digest(public.get("history", []))[:16]
+        # Simultaneous attempts can have identical histories but distinct gateway URLs.
+        parent = self.journal.path.parent if self.journal is not None else self.root / "results"
+        out = parent / "stitch" / digest(public.get("history", []))[:16]
         out.mkdir(parents=True, exist_ok=True)
         (out / "notes").mkdir(exist_ok=True)
         turns = [
