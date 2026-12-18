@@ -1,6 +1,6 @@
-"""Qwen3.8-27B v1 queue: plan the two fixed Ours methods and run them on one card.
+"""Qwen3.8-27B v1 queue: plan two Ours methods and five baselines and run them on one card.
 
-Only ours_full_scope / ours_full_value, qwen38-27b, seed 17. Baselines, old ours,
+Use qwen38-27b, seed 17. Old ours,
 ours_full, ours_partial and ablations are rejected. Claims are atomic files on the
 shared queue with a renewable lease; completed evidence stays under shared results.
 """
@@ -22,7 +22,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "exp_v1_slai_qwen3_8"
 MODEL = "qwen38-27b"
-METHODS = ("ours_full_scope", "ours_full_value")
+OURS = ("ours_full_scope", "ours_full_value")
+BASELINES = ("native", "stateforge", "voi", "revoir", "stitch_official")
+METHODS = OURS + BASELINES
 USERS = """A891207 B471882 B865629 D975700 E057330 F360923 J681677 K585155
 B048564 E941775 J365414 J528498 L725289 M793481 N453690 O309411
 P581430 P722245 P978297 Q089190""".split()
@@ -36,7 +38,7 @@ DEV_LIFE = ("154910448", "event_childcare_154910448", {"events": 2})
 def rows():
     out = []
     for method in METHODS:
-        # Experiment 0 development gate chains (6 total). Never main-table evidence.
+        # Experiment 0 development gate chains (21 total). Never main-table evidence.
         for bench, user, cases, settings in (
             ("vita", DEV_VITA, [DEV_VITA], {}),
             ("pi", DEV_PI[0], list(DEV_PI[1]), {}),
@@ -48,7 +50,7 @@ def rows():
         # Main table: 27 independent mainlines per method.
         for user in USERS:
             out.append(dict(id=f"main-vita-{user}-{method}", group="main", benchmark="vita",
-                            method=method, user=user, cases=[user], settings={},
+                            method=method, user=user, cases=[user], settings={"actor_calls_per_case": 512, "native_seed": 17},
                             run_id=f"{NAME}-main-vita-{user}-{method}", priority=2))
         for persona in PERSONAS:
             cases = yaml.safe_load((ROOT / f"config/cases/pi_main_{persona}.yaml").read_text(encoding="utf8"))["cases"]
@@ -58,9 +60,9 @@ def rows():
         for user, end in MEMPA:
             out.append(dict(id=f"main-mempa-{user}-{method}", group="main", benchmark="mempa",
                             method=method, user=user, cases=[user],
-                            settings={"persona_id": user},
+                            settings={"persona_id": user, "acc_range": f"1-{end}", "score": False},
                             run_id=f"{NAME}-main-mempa-{user}-{method}", priority=2))
-    # Interleave the two methods for each user instead of exhausting one first.
+    # Interleave the seven methods for each user instead of exhausting one first.
     return sorted(out, key=lambda r: (r["priority"], r["benchmark"], r["user"], r["method"]))
 
 
@@ -105,7 +107,7 @@ def verified(root: Path, row: dict) -> bool:
                 and all(saved[k] == row[k] for k in ("method", "user", "cases", "benchmark"))
                 and all(saved["settings"].get(k) == v for k, v in row["settings"].items())
                 and (row["group"] != "main" or
-                     (manifest["calibrated"] and not manifest.get("development_uncalibrated")))
+                     ((row["method"] in BASELINES or manifest.get("calibrated")) and not manifest.get("development_uncalibrated")))
                 and bool(read(path / "scores.json")))
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return False
@@ -167,7 +169,9 @@ def worker(args):
     from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
     root = Path(args.release).resolve()
     queue = Path(args.queue).resolve()
-    plan = [r for r in rows() if args.group in ("all", r["group"])]
+    plan = [r for r in rows() if args.group in ("all", r["group"])
+            and r["method"] in getattr(args, "methods", METHODS)
+            and r["benchmark"] in getattr(args, "benchmarks", ("vita","pi","lifesim","mempa"))]
     if args.development:
         for r in plan:
             if r["group"] == "main":
@@ -248,6 +252,8 @@ def main():
     work = sub.add_parser("worker")
     work.add_argument("--release", required=True)
     work.add_argument("--queue", required=True)
+    work.add_argument("--methods", choices=METHODS, nargs="+", default=METHODS)
+    work.add_argument("--benchmarks", nargs="+", choices=("vita","pi","lifesim","mempa"), default=("vita","pi","lifesim","mempa"))
     work.add_argument("--worker-id", required=True)
     work.add_argument("--actor-url", default="http://127.0.0.1:8100/v1")
     work.add_argument("--group", choices=("dev", "main", "all"), default="dev")
@@ -274,7 +280,7 @@ def main():
         parser.error("worker runs on the Linux cloud allocation only")
     if not 0 < args.hours <= 12 or args.concurrency < 1 or args.task_timeout <= 0:
         parser.error("invalid window, concurrency or timeout")
-    if args.execute and args.group in ("all", "main") and not args.development and not args.calibration:
+    if args.execute and args.group in ("all", "main") and set(args.methods).intersection(OURS) and not args.development and not args.calibration:
         parser.error("main table requires --calibration")
     return worker(args)
 

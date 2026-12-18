@@ -98,9 +98,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     v1 = args.experiment == "exp_v1_slai_qwen3_8"
-    if v1 and (args.method not in V1_POLICIES or args.model != "qwen38-27b"
+    if v1 and (args.method not in {*V1_POLICIES, "native", "stateforge", "voi", "revoir", "stitch_official"} or args.model != "qwen38-27b"
                or args.seed not in (None, 17)):
-        parser.error("Qwen3.8 v1 requires ours_full_scope or ours_full_value, qwen38-27b, seed 17")
+        parser.error("Qwen3.8 v1 requires a v1 baseline or fixed Ours method, qwen38-27b, seed 17")
     if v1:
         args.seed = 17
     if args.development and not v1:
@@ -293,6 +293,8 @@ def run_attempt(args, config, run_dir, attempt_dir):
         "worker_config": str(worker_config_path),
         "logs_dir": str(logs),
     }
+    if args.experiment == "exp_v1_slai_qwen3_8":
+        manifest["development_uncalibrated"] = bool(args.development)
     if args.method in {"ours_full", "ours_partial", *V1_POLICIES}:
         manifest.update(strategies=config["strategies"], disabled=config["disabled"],
                         calibrated=bool(config.get("calibration")),

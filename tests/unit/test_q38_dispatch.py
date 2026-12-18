@@ -18,10 +18,11 @@ def test_claim_rejects_live_and_abandoned(tmp_path):
 
 def test_dispatch_pairs_all_cases():
     plan = q.rows()
-    assert len(plan) == 60
-    for a, b in zip(plan[::2], plan[1::2]):
-        assert (a["benchmark"], a["user"], a["cases"]) == (b["benchmark"], b["user"], b["cases"])
-        assert {a["method"], b["method"]} == set(q.METHODS)
+    assert len(plan) == 210
+    for i in range(0, len(plan), 7):
+        batch = plan[i:i+7]
+        assert len({(r["benchmark"], r["user"], tuple(r["cases"])) for r in batch}) == 1
+        assert {r["method"] for r in batch} == set(q.METHODS)
 
 
 def test_failure_does_not_drop_other_jobs_or_overwrite_attempts(tmp_path, monkeypatch):

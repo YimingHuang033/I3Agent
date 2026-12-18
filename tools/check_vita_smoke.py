@@ -32,7 +32,7 @@ def validate_prefix(manifest, settings, tasks):
         require(isinstance(ids, list) and len(ids) == 1, "Expected exactly one smoke subtask")
         return
     require(manifest.get("development_uncalibrated") is True, "Only development prefixes allowed")
-    require(manifest.get("method") in ("ours_full_scope", "ours_full_value"), "Not a v1 method")
+    require(manifest.get("method") in ("ours_full_scope", "ours_full_value", "native", "stateforge", "voi", "revoir", "stitch_official"), "Not a v1 method")
     users = manifest["cases"]
     require(len(users) == 1 and users[0] in ("A891207", "B471882", "B865629"), "Unknown V3 user")
     task = next(t for t in tasks if t["id"] == users[0])
