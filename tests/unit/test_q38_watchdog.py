@@ -39,3 +39,27 @@ def test_all_experiments_are_indexed():
     assert {r["experiment"].rstrip("ab") for r in rows} == {f"E{i}" for i in range(1,11)}
     assert {r["id"] for r in rows if r["experiment"] != "E1"} == {
         json.loads(l)["id"] for l in (folder / "auxiliary.jsonl").read_text().splitlines()}
+
+
+def test_only_failed_oversize_requests_are_migrated(tmp_path):
+    from tools.q38_retry_context import retries, EXP
+    from pathlib import Path
+    row = dict(id="x",benchmark="pi",method="voi")
+    base = Path(EXP, "pi", "voi", "qwen38-27b", "x")
+    def write(p, data):
+        p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_text(json.dumps(data))
+    write(tmp_path/"logs/watchdog/card0/context_requests/x.a01.json",
+          dict(run="x.a01",time=1,prompt=66000,current=65536))
+    result = tmp_path/"results"/base
+    att = result/"attempts/a01"
+    write(result/"manifest.json", dict(attempt_id="a01",run_id="x"))
+    write(tmp_path/"logs"/base/"attempts/a01/gateway.jsonl",
+          dict(role="actor", kind="gateway_call", failure_kind="context_overflow"))
+    write(att/"status.json", dict(stages=dict(worker=dict(status="running"))))
+    assert list(retries(tmp_path,[row],131072)) == []
+    write(att/"status.json", dict(stages=dict(worker=dict(status="failed"))))
+    retry, = retries(tmp_path,[row],131072)
+    assert retry["min_context"] == 98304 and retry["parent_run"] == "x"
+    write(att/"worker_result.json",dict(status="completed"))
+    assert list(retries(tmp_path,[row],131072)) == []
