@@ -26,6 +26,25 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def validate_cut(plan, config):
+    """Native plans describe ranges in steps, not necessarily in acc_range."""
+    user = config["user"]
+    require(plan["persona_id"] == config["settings"]["persona_id"] == user, "persona mismatch")
+    require(plan["memory_condition"] == config["settings"]["memory_condition"], "memory mismatch")
+    end = int(config["settings"]["acc_range"].split("-")[1])
+    steps = plan["steps"]
+    actual = [s["acc_num"] for s in steps if s["kind"] in ("accumulation", "forced_event")]
+    require(actual == list(range(1, end + 1)), "unexpected native timeline")
+    require(len({s["step_id"] for s in steps}) == len(steps), "duplicate step")
+    probes = [s["before_acc_num"] for s in steps if s["kind"] == "pre_event_probe"]
+    require(probes == list(range(15, end + 1, 15)), "unexpected probe times")
+    require(not any(s["kind"] == "final_probe" for s in steps), "unexpected final probe")
+    if end > 1:
+        counts = {"user_a":35, "user_c":30, "user_d":43}
+        require(sum(not s.get("placeholder") and s["kind"] != "pre_event_probe"
+                    for s in steps) == counts[user], "interaction count mismatch")
+
+
 def verify(attempt: Path):
     def read(path):
         return json.loads(path.read_text(encoding="utf-8"))
@@ -43,7 +62,10 @@ def verify(attempt: Path):
     diagnostic = (manifest["experiment"] == "exp_v1_slai_qwen3_8"
                   and manifest.get("development_uncalibrated") is True
                   and config["settings"].get("score") is False
-                  and config["settings"].get("acc_range") == "1-1")
+                  and (config["settings"].get("acc_range") == "1-1"
+                       or (str(config.get("user")) in {"user_a", "user_c", "user_d"}
+                           and config["settings"].get("acc_range") ==
+                           {"user_a": "1-36", "user_c": "1-31", "user_d": "1-45"}[str(config.get("user"))])))
     formal = manifest["experiment"] in {"main", "exp_v1_slai_qwen3_8"} and not diagnostic
     if formal:
         require(config["settings"]["score"] and config["settings"]["acc_range"] == "1-108",
@@ -56,13 +78,16 @@ def verify(attempt: Path):
         metrics = {f.name: read(f) for f in (run_dir / "metrics").glob("llm__*.json")}
         require(metrics and all(metrics.values()) and metrics == worker.get("metrics")
                 == read(attempt / "native_result.json").get("metrics"), "missing or mismatched native metrics")
+    elif diagnostic:
+        validate_cut(plan, config)
     else:
-        require(str(plan.get("acc_range") or "1-1") == "1-1", "Unexpected accumulation range")
+        require(str(plan.get("acc_range") or "1-1") == str(config["settings"].get("acc_range") or "1-1"),
+                "Unexpected accumulation range")
 
     ledger = read(run_dir / "ledger.json")
     steps = ledger.get("steps") or {}
     require(steps, "Ledger has no steps")
-    if formal:
+    if formal or diagnostic:
         expected = {s["step_id"] for s in plan["steps"] if not s.get("placeholder")}
         require(expected and expected <= steps.keys(), "ledger is missing planned steps")
         steps = {k: steps[k] for k in expected}
@@ -98,7 +123,7 @@ def verify(attempt: Path):
         "run_id": manifest["run_id"],
         "verified_at": datetime.now().isoformat(),
         "persona_id": plan.get("persona_id"),
-        "acc_range": plan.get("acc_range"),
+        "acc_range": config["settings"].get("acc_range"),
         "memory_condition": plan.get("memory_condition"),
         "native_run_dir": str(run_dir.relative_to(attempt)),
         "steps": {step_id: row.get("status") for step_id, row in steps.items()},

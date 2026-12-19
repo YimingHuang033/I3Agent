@@ -27,6 +27,7 @@ def require(condition, message):
 
 def validate_prefix(manifest, settings, tasks):
     ids = settings["smoke_subtask_ids"]
+    scope = settings.get("selection_scope")
     if manifest["experiment"] != "exp_v1_slai_qwen3_8":
         require(manifest["experiment"] in {"smoke2", "local-smoke2"}, "Subtask smoke selection outside smoke2")
         require(isinstance(ids, list) and len(ids) == 1, "Expected exactly one smoke subtask")
@@ -36,12 +37,30 @@ def validate_prefix(manifest, settings, tasks):
     users = manifest["cases"]
     require(len(users) == 1 and users[0] in ("A891207", "B471882", "B865629"), "Unknown V3 user")
     task = next(t for t in tasks if t["id"] == users[0])
-    require(len(ids) == 4 and ids == [r["subtask_id"] for r in task["subtasks"][:4]],
-            "Expected first four subtasks in source order")
-    require((settings.get("selection_scope"), settings.get("memory_type"),
-             settings.get("actor_calls_per_case")) in {
+    prefix_ids = [r["subtask_id"] for r in task["subtasks"]]
+    require(isinstance(ids, list) and ids and ids == prefix_ids[:len(ids)], "Expected a sequential native prefix")
+    if scope in ("history_diagnostic", "compound_scope"):
+        require(len(ids) == {"A891207":16,"B471882":7,"B865629":11}[users[0]], "wrong user endpoint")
+    if scope == "history_diagnostic":
+        require(len(ids) in (7, 11, 16), "Unexpected E2 history endpoint")
+        require(settings.get("memory_type") == "full_context" and settings.get("actor_calls_per_case") == 512,
+                "Invalid E2 condition")
+        require(isinstance(settings.get("history_condition"), str) and not settings.get("compound"),
+                "Invalid E2 history condition")
+        return
+    if scope == "compound_scope":
+        compound = settings.get("compound")
+        require(isinstance(compound, dict) and len(ids) in (16, 7, 11), "Unexpected E3 endpoint")
+        require(ids[-1] == compound.get("target"), "E3 target differs from prefix endpoint")
+        require(compound.get("variant") in ("keep", "once", "persistent"), "Invalid E3 variant")
+        require(all(str(compound.get(k) or "").strip() for k in ("feedback", "followup")), "Missing E3 branch input")
+        require(compound.get("next") == prefix_ids[len(ids)], "incorrect second task")
+        require(not settings.get("history_condition"), "E3 cannot mix history condition")
+        return
+    require((scope, settings.get("memory_type"), settings.get("actor_calls_per_case")) in {
         ("e8-reference", "rewrite", 512), ("e8-history", "full_context", 512),
         ("e8-budget", "rewrite", 1024)}, "Invalid E8 condition")
+    require(len(ids) == 4, "Expected first four subtasks in source order")
     require(not settings.get("history_condition") and not settings.get("compound"), "Modified history")
 
 
@@ -127,6 +146,15 @@ def verify(attempt: Path):
         "copied_legacy_native_scores": copied_scores, "calls": len(calls), "warnings": warnings,
         "native_retry_warnings": native_retries, "controller_rpc_errors": rpc_errors,
     }
+    settings = read(attempt / "worker_config.json")["settings"]
+    if settings.get("selection_scope") == "compound_scope":
+        proof = read(attempt / "scope_result.json")
+        require(proof["case"] == settings["compound"]["target"], "wrong compound case")
+        a, b = proof["expected"]
+        correct = (proof["followup_reached"] and proof["first_addresses"] == [a]
+                   and proof["second_addresses"] == [b])
+        require(correct == proof["both_correct"], "inconsistent compound score")
+        checks["both_correct"] = correct
     dump(attempt / "checks.json", checks)
     print(json.dumps(checks, ensure_ascii=True))
     return 0
