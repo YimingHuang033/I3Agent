@@ -14,6 +14,35 @@ from tools.collect import read_json
 EXP = "exp_v1_slai_qwen3_8"
 
 
+def monitors(root, now):
+    result = {}
+    for hb in (root / "logs/watchdog").glob("*/heartbeat.json"):
+        h = read_json(hb)
+        age = int(now - h.get("time", 0))
+        stats = h.get("metrics", {})
+        issues = Counter()
+        events = hb.with_name("events.jsonl")
+        if events.is_file():
+            with events.open(encoding="utf8", errors="replace") as f:
+                for line in f:
+                    try:
+                        event = json.loads(line)
+                        if now - event["time"] <= 1800:
+                            issues[event["kind"]] += 1
+                    except (ValueError, KeyError, TypeError):
+                        continue
+        targets = Counter()
+        for request in (hb.parent / "context_requests").glob("*.json"):
+            row = read_json(request)
+            targets[str(row.get("suggested") or "review")] += 1
+        result[hb.parent.name] = dict(age_s=age, stale=age>60, context=h.get("context"),
+            workers=len(h.get("workers", [])), running=stats.get("num_requests_running"),
+            waiting=stats.get("num_requests_waiting"), preemptions=stats.get("num_preemptions_total"),
+            seconds_without_engine_progress=int(now-h.get("progress",now)),
+            recent_events=dict(issues), context_requests=dict(targets))
+    return result
+
+
 def summarize(root, prefixes, now=None, idle=600):
     now = time.time() if now is None else now
     groups = defaultdict(Counter)
@@ -83,7 +112,7 @@ def summarize(root, prefixes, now=None, idle=600):
             group["diagnostics_passed"] += 1
         elif manifest.get("calibrated") and read_json(latest / "scores.json"):
             group["calibrated_passed"] += 1
-    return {"groups": dict(groups), "idle_attempts": sorted(stale)}
+    return {"groups": dict(groups), "idle_attempts": sorted(stale), "watchdogs": monitors(root, now)}
 
 
 if __name__ == "__main__":

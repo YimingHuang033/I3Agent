@@ -63,3 +63,15 @@ def test_only_failed_oversize_requests_are_migrated(tmp_path):
     assert retry["min_context"] == 98304 and retry["parent_run"] == "x"
     write(att/"worker_result.json",dict(status="completed"))
     assert list(retries(tmp_path,[row],131072)) == []
+
+
+def test_stale_heartbeat_and_context_ticket(tmp_path):
+    from tools.q38_progress import monitors
+    d = tmp_path / "logs/watchdog/card0"
+    (d/"context_requests").mkdir(parents=True)
+    (d/"heartbeat.json").write_text('{"time": 10,"context":65536}')
+    (d/"events.jsonl").write_text('{"time":60,"kind":"context"}\n{')
+    (d/"context_requests/a.json").write_text('{"suggested":98304}')
+    result = monitors(tmp_path,80)["card0"]
+    assert result["stale"] and result["recent_events"] == {"context":1}
+    assert result["context_requests"] == {"98304":1}
