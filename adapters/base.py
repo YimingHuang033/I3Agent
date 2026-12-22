@@ -182,6 +182,36 @@ def record_usage(
     )
 
 
+def record_rsi_feedback(out_dir: Path, case_id: str, response: Any, *, extra: dict[str, Any] | None = None) -> None:
+    """Persist the public theta/feedback result of one native case boundary."""
+    if not isinstance(response, dict):
+        return
+    safe = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in str(case_id or "case"))[:120]
+    payload = {
+        "case_id": str(case_id or ""),
+        "theta": response.get("theta"),
+        "theta_hash": response.get("theta_hash"),
+        "theta_updated": response.get("theta_updated"),
+        "metadata": (response.get("metadata") if isinstance(response, dict) else None),
+    }
+    if extra:
+        payload.update(extra)
+    write_json(Path(out_dir) / "rsi" / f"{safe}.json", payload)
+
+
+def record_rsi_summary(out_dir: Path, case_id: str, response: Any) -> None:
+    if not isinstance(response, dict):
+        return
+    safe = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in str(case_id or "summary"))[:120]
+    write_json(Path(out_dir) / "rsi" / f"summary_{safe}.json", {
+        "case_id": str(case_id or ""),
+        "summary": response.get("summary"),
+        "token_count": response.get("token_count"),
+        "rule_token_limit": response.get("rule_token_limit"),
+        "theta_hash": response.get("theta_hash"),
+    })
+
+
 def write_trace(out_dir: Path, user: str, case: str, rows: Iterable[dict[str, Any]]) -> None:
     path = out_dir / "traces" / user / f"{case}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)

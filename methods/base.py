@@ -387,13 +387,23 @@ class Controller:
             "snapshot": self.method.checkpoint(),
             "theta": copy.deepcopy(self.theta),
             "theta_hash": self.theta_hash(),
+            "rsi": {
+                "summary_text": self.method.config.get("rsi_summary_text"),
+                "summary_case": self.method.config.get("rsi_summary_case"),
+            },
         }
 
-    def restore(self, params: dict[str, Any]) -> dict[str, Any]:
-        payload = params.get("snapshot") or {}
+    def restore(self, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        payload = (params or {}).get("snapshot") or {}
         self.method.restore(payload.get("snapshot") or payload)
         if "theta" in payload:
             self.theta = copy.deepcopy(payload["theta"])
+        rsi_state = payload.get("rsi") if isinstance(payload, dict) else None
+        if isinstance(rsi_state, dict):
+            if "summary_text" in rsi_state:
+                self.method.config["rsi_summary_text"] = rsi_state.get("summary_text")
+            if "summary_case" in rsi_state:
+                self.method.config["rsi_summary_case"] = rsi_state.get("summary_case")
         return {"theta_hash": self.theta_hash()}
 
     def discard(self, params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -406,6 +416,29 @@ class Controller:
         else:
             self._frozen_theta_hash = self.theta_hash()
         return {"theta_hash": self._frozen_theta_hash}
+
+    def rsi_summary(self, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Build an equal-budget public feedback summary for E6-style arms."""
+        if self.rsi_updater is None:
+            raise ContractError("rsi summary requires an enabled RSI updater")
+        params = params or {}
+        trace = params.get("public_trace") or []
+        limit = max(1, int(params.get("rule_token_limit") or 128))
+        text = str(self.rsi_updater.summary(public_trace=trace, rule_token_limit=limit) or "").strip()
+        self.method.config["rsi_summary_text"] = text
+        self.method.config["rsi_summary_case"] = str(params.get("case_id") or "")
+        try:
+            from .core import count_tokens
+            tokens = int(count_tokens(text))
+        except Exception:
+            tokens = len(text.split())
+        return {
+            "summary": text,
+            "token_count": tokens,
+            "rule_token_limit": limit,
+            "case_id": str(params.get("case_id") or ""),
+            "theta_hash": self.theta_hash(),
+        }
 
     def theta_hash(self) -> str:
         if self._frozen_theta_hash is not None:
@@ -434,6 +467,7 @@ class Controller:
             "restore": self.restore,
             "discard": self.discard,
             "freeze": self.freeze,
+            "rsi_summary": self.rsi_summary,
         }.get(method)
         if handler is None:
             raise ContractError(f"unknown RPC method: {method!r}")

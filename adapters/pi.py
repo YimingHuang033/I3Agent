@@ -22,12 +22,26 @@ from .base import (
     WorkerConfig,
     blocked,
     observation,
+    record_rsi_feedback,
+    record_rsi_summary,
     record_usage,
     run_worker,
     write_json,
     write_status,
     write_trace,
 )
+
+
+def mark_budget_case(config, task_id):
+    """Use Pi's native identity boundary; /new does not create another budget."""
+    if config.settings.get("actor_calls_per_case") is None:
+        return
+    if not task_id or (config.cases and task_id not in config.cases):
+        raise ValueError("Pi received an unselected task identity")
+    marker = config.out_dir / "active_case.txt"
+    tmp = marker.with_suffix(".tmp")
+    tmp.write_text(task_id, encoding="utf8")
+    tmp.replace(marker)
 
 
 def load_native(root: Path) -> Path:
@@ -107,6 +121,7 @@ def _run_native(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
 
     class Channel(BaseChannel):
         def set_runtime_identity(self, *, sender_id: str, chat_id: str):
+            mark_budget_case(config, chat_id)
             self.sender, self.chat = sender_id, chat_id
 
         async def connect(self):
@@ -242,6 +257,8 @@ def _run_method(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     workspace.mkdir(parents=True, exist_ok=True)
     trace_rows: list[dict[str, Any]] = []
     current_task = config.cases[0] if config.cases else "task"
+    e5a_done: set[str] = set()
+    e5a_cfg = settings.get("e5a") if isinstance(settings.get("e5a"), dict) else None
 
     class MethodProvider(LLMProvider):
         def get_default_model(self):
@@ -267,8 +284,49 @@ def _run_method(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
                 tools=tools or [],
                 capabilities=["ask", "respond", "tool"],
             )
+            e5a_trigger = int(e5a_cfg.get("trigger_turn", 0)) if e5a_cfg else 0
+            e5a_key = f"{current_task}:{e5a_trigger}"
+            e5a_active = bool(e5a_cfg and current_task == str(e5a_cfg.get("target") or "")
+                              and e5a_key not in e5a_done and len(trace_rows) == e5a_trigger)
+            e5a_rec: dict[str, Any] = {}
+            if e5a_active:
+                snap = rpc.checkpoint()
+                e5a_rec = {
+                    "target": current_task,
+                    "fact": e5a_cfg.get("fact"),
+                    "first_action": e5a_cfg.get("first_action"),
+                    "history_len": len(obs.get("history") or []),
+                    "checkpoint": snap,
+                }
+                fact_text = e5a_cfg.get("fact_text")
+                if e5a_cfg.get("fact") == "after" and fact_text:
+                    obs.setdefault("history", []).append({
+                        "id": "e5a_fact_injected", "role": "user", "content": str(fact_text),
+                    })
+                write_json(config.out_dir / "e5a" / f"{current_task}_pre_action.json", {
+                    k: v for k, v in e5a_rec.items() if k != "checkpoint"
+                } | {"theta_hash": (snap or {}).get("theta_hash") if isinstance(snap, dict) else None})
             response = rpc.act(obs)
             action = response["action"]
+            if e5a_active:
+                original_type = action.get("type")
+                forced = str(e5a_cfg.get("first_action") or "act")
+                override = False
+                if forced == "ask" and action.get("type") != "ask":
+                    action = {"type": "ask", "text": str(action.get("text") or
+                              "Could you clarify the missing details before I proceed?")[:500]}
+                    override = True
+                elif forced in {"act", "respond"} and action.get("type") == "ask":
+                    action = {"type": "respond", "text": str(action.get("text") or
+                              "Proceeding with the available information.")[:500]}
+                    override = True
+                e5a_done.add(e5a_key)
+                write_json(config.out_dir / "e5a" / f"{current_task}_first_action.json", {
+                    "target": current_task, "fact": e5a_cfg.get("fact"), "required": forced,
+                    "original_type": original_type, "final_type": action.get("type"),
+                    "forced_override": override, "history_len": len(obs.get("history") or []),
+                    "theta_hash": response.get("theta_hash"),
+                })
             trace_rows.append(
                 {
                     "event_id": f"a{len(trace_rows) + 1:04d}",
@@ -296,7 +354,15 @@ def _run_method(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
 
     def finish_task(task: str) -> None:
         write_trace(config.out_dir, config.user, task, trace_rows)
-        rpc.finish(public_trace=trace_rows, case_id=task, calibration=is_calibration(task))
+        finish_resp = rpc.finish(public_trace=trace_rows, case_id=task, calibration=is_calibration(task))
+        record_rsi_feedback(config.out_dir, task, finish_resp)
+        summary_cases = set(settings.get("rsi_summary_after_cases") or [])
+        if settings.get("rsi_summary_after_case"):
+            summary_cases.add(str(settings["rsi_summary_after_case"]))
+        if task in summary_cases:
+            summary_resp = rpc.rsi_summary(public_trace=trace_rows, case_id=task,
+                                           rule_token_limit=int(settings.get("rsi_summary_tokens", 128)))
+            record_rsi_summary(config.out_dir, task, summary_resp)
         if settings.get("freeze_after_case") == task:
             rpc.freeze()
         trace_rows.clear()
@@ -304,6 +370,7 @@ def _run_method(config: WorkerConfig, rpc: RpcClient) -> dict[str, Any]:
     class Channel(BaseChannel):
         def set_runtime_identity(self, *, sender_id: str, chat_id: str):
             nonlocal current_task
+            mark_budget_case(config, chat_id)
             self.sender, self.chat = sender_id, chat_id
             current_task = chat_id or current_task
 

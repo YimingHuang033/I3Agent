@@ -15,7 +15,7 @@ def test_retrieval_retains_native_system_memory_and_current_tool_result(tmp_path
         value = {f"{name}_config": {}} if name in {"dataset_description", "event_type_labeler"} else {}
         (config_dir / f"{name}_config.json").write_text(json.dumps(value))
     monkeypatch.setattr(method, "_require", lambda: None)
-    monkeypatch.setattr("methods.stitch_official.subprocess.run", lambda *args, **kwargs: None)
+    monkeypatch.setattr(method, "_run_stage", lambda *args, **kwargs: None)
     public = {
         "history": [
             {"id": "sys", "role": "system", "content": "Native memory: choose Korean food within 2 km."},

@@ -11,6 +11,11 @@ import copy
 import json
 import os
 import subprocess
+import threading
+import signal
+import time
+
+from .stitch_encoder import EncoderProcess, request
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +38,9 @@ class StitchOfficialMethod(Method):
         # Keep the venv entry point even when bin/python is a symlink.
         self.python = self.python.absolute()
         self._encoder = None
+        self._encoder_lock = threading.Lock()
+        self._stage = None
+        self.failed = threading.Event()
 
     def _require(self) -> None:
         if not self.upstream.exists():
@@ -47,16 +55,79 @@ class StitchOfficialMethod(Method):
             )
 
     def _encode(self, texts: list[str]) -> list[list[float]]:
-        if self._encoder is None:
-            try:
-                from sentence_transformers import SentenceTransformer
-            except Exception as error:  # pragma: no cover
-                raise BlockedError(f"sentence-transformers required for STITCH embeddings: {error}") from error
-            model_path = Path(self.config.get("embedding_path") or self.root / "vendor/models/Qwen3-Embedding-0.6B")
-            if not model_path.exists():
-                raise BlockedError(f"STITCH embedding model not found at {model_path}")
-            self._encoder = SentenceTransformer(str(model_path), device=self.config.get("device", "cpu"))
-        return [vector.tolist() for vector in self._encoder.encode(texts, normalize_embeddings=True)]
+        self._require()
+        model_path = Path(self.config.get("embedding_path") or self.root / "vendor/models/Qwen3-Embedding-0.6B")
+        if not model_path.exists():
+            raise BlockedError(f"STITCH embedding model not found at {model_path}")
+        endpoint = os.getenv("I3_STITCH_ENDPOINT")
+        if not endpoint:
+            with self._encoder_lock:
+                if self._encoder is None:
+                    interpreter = self.root / ".venvs/lifesim/bin/python"
+                    log = self.journal.path.parent if self.journal else self.root / "logs"
+                    self._encoder = EncoderProcess(interpreter if interpreter.exists() else self.python,
+                                                   model_path, log/"encoder.log")
+                endpoint = self._encoder.start()
+        return request(endpoint, model_path, texts)
+
+    def cancel_stage(self):
+        proc = self._stage
+        if proc is None or proc.poll() is not None:
+            return
+        try:
+            if os.name == "posix":
+                os.killpg(proc.pid, signal.SIGKILL)
+            else:
+                proc.kill()
+            proc.wait(timeout=5)
+        except ProcessLookupError:
+            pass
+
+    def _run_stage(self, stage, command, env, log, deadline):
+        started = last = time.monotonic()
+        journal = self.journal
+        files = [Path(log.name)]
+        if journal:
+            files.append(journal.path.parent / "gateway.jsonl")
+        def progress():
+            return tuple(f.stat().st_size if f.is_file() else 0 for f in files)
+        previous = progress()
+        outcome = "failed"
+        try:
+            if self.failed.is_set() or started >= deadline:
+                raise TimeoutError("STITCH pipeline deadline reached")
+            if journal:
+                journal.add("stitch_stage_start", stage=stage)
+            proc = self._stage = subprocess.Popen(
+                [str(self.python), *command], cwd=self.upstream, env=env, stdout=log,
+                stderr=subprocess.STDOUT, start_new_session=os.name=="posix",
+                stdin=subprocess.DEVNULL)
+            idle = float(self.config.get("stage_idle_seconds", 240))
+            limit = min(started + float(self.config.get("stage_timeout", 600)), deadline)
+            while True:
+                now = time.monotonic()
+                if now >= limit or now-last >= idle:
+                    outcome = "deadline" if now >= limit else "no_progress"
+                    raise TimeoutError(f"STITCH {stage}: {outcome} after {now-started:.1f}s")
+                try:
+                    rc = proc.wait(timeout=min(3, limit-now, idle-(now-last)))
+                except subprocess.TimeoutExpired:
+                    current = progress()
+                    if current != previous:
+                        previous, last = current, time.monotonic()
+                    continue
+                if rc:
+                    raise RuntimeError(f"STITCH {stage} exited {rc}; see pipeline.log")
+                outcome = "ok"
+                return
+        finally:
+            if outcome != "ok":
+                self.failed.set()
+                self.cancel_stage()
+            self._stage = None
+            if journal:
+                journal.add("stitch_stage_end", stage=stage, outcome=outcome,
+                            elapsed=time.monotonic()-started)
 
     def retrieve(self, public: dict[str, Any], state: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
         self._require()
@@ -109,7 +180,7 @@ class StitchOfficialMethod(Method):
         }
         emb = {
             "provider": "EMBEDDING_MODEL_PROVIDER_OPENAI",
-            "model_name": "text-embedding-3-small",
+            "model_name": "openai/text-embedding-3-small",
             "max_concurrent": 1,
             "openai_config": {"api_key": "LOCAL", "api_base": base_url},
         }
@@ -161,8 +232,10 @@ class StitchOfficialMethod(Method):
             ["-m", "method_stitch.turn_level_note_generator", "-c", str(out / "turn_level_note_generator.json"), "--overwrite"],
             ["-m", "method_stitch.label_based_context_retrieval", "--config", str(out / "label_based_context_retrieval.json"), "--overwrite"],
         ]
+        deadline = time.monotonic() + float(self.config.get("pipeline_timeout", 900))
         with (out / "pipeline.log").open("a", encoding="utf-8") as log:
             for command in commands:
+                stage = command[1] if command[0] == "-m" else "import_check"
                 log.write("COMMAND " + json.dumps(command) + "\n")
                 log.flush()
                 if command[0] == "-m":
@@ -185,15 +258,12 @@ class StitchOfficialMethod(Method):
                     "PYTHONIOENCODING": "utf-8",
                     "DSPY_CACHEDIR": str(out / "dspy_cache"),
                 }
-                subprocess.run(
-                    [str(self.python), *command],
-                    cwd=self.upstream,
-                    env=env,
-                    stdout=log,
-                    stderr=subprocess.STDOUT,
-                    timeout=int(self.config.get("pipeline_timeout", 600)),
-                    check=True,
-                )
+                for key in list(env):
+                    if key.endswith(("_KEY","_TOKEN","_SECRET")):
+                        env.pop(key)
+                env["PYTHONUNBUFFERED"] = "1"
+                env["OPENAI_MAX_RETRIES"] = "0"
+                self._run_stage(stage, command, env, log, deadline)
         result = json.loads((out / "label_based_retrieval.json").read_text(encoding="utf-8"))
         questions = result.get("question_results", [])
         if len(questions) != 1:

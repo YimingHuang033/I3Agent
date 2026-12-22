@@ -119,7 +119,10 @@ class Gateway:
             request.add_header("x-opencode-session", f"i3agent-{self._go_session}-{role}")
             request.add_header("User-Agent", "I3Agent/1.0")
             request.add_unredirected_header("Authorization", request.headers.pop("Authorization"))
-        return urllib.request.urlopen(request, timeout=timeout or config.get("timeout", 180))
+        seconds = timeout or config.get("timeout", 300)
+        if config.get("key_env") == "QWEN38_API_KEY":
+            seconds = min(seconds, config.get("upstream_timeout", 360))
+        return urllib.request.urlopen(request, timeout=seconds)
 
     def _handler_class(self) -> type[BaseHTTPRequestHandler]:
         gateway = self
@@ -332,7 +335,15 @@ class Gateway:
                     config, role = ({}, "retrieval")
                 started = time.monotonic()
                 if gateway.embed is not None:
-                    vectors = gateway.embed(inputs)
+                    try:
+                        vectors = gateway.embed(inputs)
+                    except Exception as exc:
+                        if gateway.journal:
+                            gateway.journal.add("gateway_embedding", role=role, model=model, status=422,
+                                                count=len(inputs), elapsed=time.monotonic()-started,
+                                                error=type(exc).__name__)
+                        self._send(422, {"error": "embedding unavailable: " + type(exc).__name__})
+                        return
                     status = 200
                     data = {
                         "object": "list",
@@ -378,7 +389,7 @@ class Gateway:
             if not api_key:
                 return 500, {"error": f"missing credential environment variable {key_env}"}
         go = key_env == "OPENCODE_GO_API_KEY"
-        timeout = config.get("timeout", 180)
+        timeout = config.get("timeout", 300)
         attempts = 2 if go and timeout >= 200 else 1
         for index in range(attempts):
             request = urllib.request.Request(

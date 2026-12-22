@@ -9,6 +9,10 @@ import time
 import urllib.request
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from methods.artifacts import attempt_logs
+
 LEVELS = (65536, 98304, 131072, 196608, 262144)
 BASE = "http://127.0.0.1:8100"
 
@@ -158,9 +162,12 @@ def main():
                 alert("engine_stalled", seconds=int(now-progress))
         for pid, root, rel in workers():
             key = rel.parts[-3]+"."+rel.name
-            logs, result = root/"logs"/rel, root/"results"/rel
+            result = root/"results"/rel
+            logs = attempt_logs(result)
             files = [logs/name for name in ("gateway.jsonl","controller.jsonl","worker.log","checks.log")]
             files += [result/"status.json", result/"native_result.json", result/"worker_result.json"]
+            if (logs/"stitch").is_dir():
+                files.extend((logs/"stitch").glob("*/pipeline.log"))
             state = seen.setdefault((pid,key), {"last":now,"offset":0,"idle_samples":0})
             try:
                 state["last"] = max(state["last"], changed(files))
@@ -184,7 +191,8 @@ def main():
                 alert("worker_quiet",key,seconds=age)
             if age >= 1200 and state["idle_samples"] >= 4:
                 alert("worker_stalled",key,seconds=age)
-                if args.isolate and (pid, root, rel) in workers() and not state.get("stopped"):
+                if (args.isolate and logs.is_dir() and files[0].is_file()
+                        and (pid, root, rel) in workers() and not state.get("stopped")):
                     # Stop only the worker child. Keep run_one alive to record exit and logs.
                     try:
                         for child in Path(f"/proc/{pid}/task/{pid}/children").read_text().split():

@@ -88,6 +88,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cases", default=None, help="override comma-separated case list")
     parser.add_argument("--settings-json", type=json.loads, default={}, help="per-run worker settings (JSON object)")
     parser.add_argument("--calibration", type=Path, help="held-out action profiles JSON")
+    parser.add_argument("--initial-controller-state", type=Path, default=None,
+                        help="restore theta/method checkpoint from an earlier feedback arm (E6/E7)")
     parser.add_argument("--disable", nargs="+", help="ours_partial mechanism IDs")
     parser.add_argument("--strategies", type=json.loads, help="ours_partial strategy overrides (JSON)")
     parser.add_argument("--seed", type=int, help="set the experiment and actor sampling seed")
@@ -231,6 +233,14 @@ def run_attempt(args, config, run_dir, attempt_dir):
             for role, role_config in upstream_roles.items()
             if role_config.get("model")
         }
+        if args.experiment == "exp_v1_slai_qwen3_8":
+            for role, (route, _) in routes.items():
+                key = route.get("key_env")
+                if (key and not os.environ.get(key)) or not str(route.get("base_url", "")).startswith(("http://","https://")):
+                    reason = f"missing runtime config for {role} (check endpoint and {key})"
+                    dump(attempt_dir / "status.json", {"stages":{"worker":{"status":"blocked","detail":{"reason":reason}}}})
+                    print(reason, file=sys.stderr)
+                    return 2
         limit = (config.get("experiment_settings") or {}).get("actor_calls_per_case")
         gateway = Gateway(
             routes, Journal(logs / "gateway.jsonl"),
@@ -332,8 +342,36 @@ def run_attempt(args, config, run_dir, attempt_dir):
             model_config=actor,
             journal=Journal(logs / "controller.jsonl"),
             theta=config.get("theta"),
-            enable_rsi=bool(config.get("rsi_enabled")),
+            enable_rsi=bool(
+                config.get("rsi_enabled")
+                or (config.get("settings") or {}).get("rsi_enabled")
+                or (config.get("experiment_settings") or {}).get("rsi_enabled")
+            ),
         )
+        state_spec = args.initial_controller_state
+        if state_spec is None:
+            for blob in (config.get("settings") or {}, config.get("experiment_settings") or {}):
+                if isinstance(blob, dict) and blob.get("initial_controller_state"):
+                    state_spec = Path(str(blob["initial_controller_state"]))
+                    break
+        if state_spec is not None:
+            state_path = state_spec if state_spec.is_absolute() else ROOT / state_spec
+            initial_state = json.loads(state_path.read_text(encoding="utf-8"))
+            if not isinstance(initial_state, dict):
+                raise ValueError("initial controller state must be a JSON object")
+            if config.get("clear_rsi_summary") or any(
+                isinstance(b, dict) and b.get("clear_rsi_summary")
+                for b in (config.get("settings") or {}, config.get("experiment_settings") or {})
+            ):
+                if isinstance(initial_state.get("rsi"), dict):
+                    initial_state["rsi"] = {}
+            if config.get("reset_theta") or any(
+                isinstance(b, dict) and b.get("reset_theta")
+                for b in (config.get("settings") or {}, config.get("experiment_settings") or {})
+            ):
+                initial_state.pop("theta", None)
+                initial_state.pop("theta_hash", None)
+            controller.restore({"snapshot": initial_state})
     if args.method == "stitch_official" and gateway is not None:
         gateway.embed = controller.method._encode
     log_path = logs / "worker.log"
@@ -370,11 +408,27 @@ def run_attempt(args, config, run_dir, attempt_dir):
             threading.Thread(target=_serve_rpc, name="i3agent-rpc", daemon=True).start()
         timeout = args.timeout or int(config.get("budget", {}).get("wall_timeout_seconds") or 108000)
         try:
-            code = process.wait(timeout=timeout)
+            stop = time.monotonic() + timeout
+            stitch = controller.method if args.method == "stitch_official" else None
+            while True:
+                left = max(0, stop - time.monotonic())
+                try:
+                    code = process.wait(timeout=min(2, left) if stitch else left)
+                    break
+                except subprocess.TimeoutExpired:
+                    if stitch and stitch.failed.is_set():
+                        log.write("Fatal STITCH stage; refusing repeated native retries\n")
+                        process.kill()
+                        code = process.wait()
+                        break
+                    if time.monotonic() >= stop:
+                        raise
         except subprocess.TimeoutExpired:
             process.kill()
             code = process.wait()
             log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
+    if args.method == "stitch_official":
+        controller.method.cancel_stage()
     if gateway is not None:
         gateway.stop()
     worker_code = code
@@ -387,6 +441,15 @@ def run_attempt(args, config, run_dir, attempt_dir):
                 cwd=str(ROOT), env=env, stdout=check_log, stderr=subprocess.STDOUT,
             )
             checker_code = code = verification.returncode
+    if controller is not None:
+        try:
+            state = controller.checkpoint()
+            dump(attempt_dir / "controller_state.json", state)
+            if isinstance(state.get("snapshot"), dict):
+                dump(attempt_dir / "method_snapshot.json", state["snapshot"])
+        except Exception as state_error:
+            log.write(f"\ncontroller state persistence error: {type(state_error).__name__}: {state_error}\n")
+            log.flush()
     elapsed = time.monotonic() - started
     result_path = attempt_dir / "worker_result.json"
     result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}

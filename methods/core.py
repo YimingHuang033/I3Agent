@@ -228,7 +228,7 @@ class Model:
         )
         started = time.monotonic()
         try:
-            with urllib.request.urlopen(request, timeout=self.config.get("timeout", 180)) as response:
+            with urllib.request.urlopen(request, timeout=self.config.get("timeout", 300)) as response:
                 data = json.load(response)
             choice = data["choices"][0]
             usage = data.get("usage") or {}
@@ -330,7 +330,8 @@ class Model:
             retry_kwargs = {
                 **kwargs,
                 "temperature": 0.0,
-                "max_tokens": min(max(int(requested), 2048), 16384),
+                "max_tokens": min(max(2 * int(requested), 2048),
+                                  max(int(requested), int(self.config.get("retry_max_tokens", 16384)))),
             }
             strict = copy.deepcopy(messages)
             if strict and strict[0].get("role") == "system":

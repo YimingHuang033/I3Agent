@@ -5,4 +5,6 @@ embedding_path: vendor/models/Qwen3-Embedding-0.6B
 upstream_path: vendor/stitch
 python_path: vendor/stitch-venv/bin/python
 retrieval_top_k: 5
-pipeline_timeout: 600
+stage_idle_seconds: 240
+stage_timeout: 600
+pipeline_timeout: 900

@@ -112,6 +112,9 @@ class RpcClient:
     def freeze(self) -> Any:
         return self.call("freeze", {})
 
+    def rsi_summary(self, **params: Any) -> Any:
+        return self.call("rsi_summary", params)
+
 
 def dispatch(controller: Controller, message: dict[str, Any]) -> dict[str, Any]:
     """Dispatch one decoded request; used by the server and tests."""

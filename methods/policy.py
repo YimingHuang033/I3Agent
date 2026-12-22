@@ -498,7 +498,7 @@ def lookahead(
 ) -> tuple[float, list[dict[str, Any]]]:
     total = 0.0
     branches: list[dict[str, Any]] = []
-    for hypothesis in belief:
+    def evaluate(hypothesis):
         forecast = model.json(
             "Predict user feedback under this HYPOTHETICAL intent using public context only. "
             'Return {"reply":"...","terminate":false}. '
@@ -522,13 +522,16 @@ def lookahead(
             posterior = beliefs(model, future, belief, config)
             (value, _, _), _ = best_action(model, future, posterior, config)
         cost = float(config.get("correction_cost", 0.05)) if correction and not forecast.get("terminate") else 0.0
-        total += hypothesis["weight"] * (value - cost)
-        branches.append(
-            {
-                "hypothesis": hypothesis["text"],
-                "forecast": forecast,
-                "future_value": value,
-                "cost": cost,
-            }
-        )
+        return {"hypothesis": hypothesis["text"], "forecast": forecast,
+                "future_value": value, "cost": cost}
+
+    parallel = min(len(belief), int(config.get("lookahead_workers", 1)))
+    if parallel > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=parallel) as pool:
+            branches = list(pool.map(evaluate, belief))
+    else:
+        branches = [evaluate(h) for h in belief]
+    for hypothesis, branch in zip(belief, branches):
+        total += hypothesis["weight"] * (branch["future_value"] - branch["cost"])
     return total, branches
