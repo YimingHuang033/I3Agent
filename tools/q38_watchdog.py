@@ -150,7 +150,7 @@ def main():
             failures = 0
         except (ValueError, TypeError, IndexError, KeyError, OSError):
             failures += 1
-            if failures >= 3 and (signature is not None or now-start > 1200):
+            if failures >= 3 and (signature is not None or now-max(start, changed([folder.parent.parent / f"vllm-{folder.name}.log"])) > 240):
                 alert("engine_unresponsive")
         busy = metric.get("num_requests_running", 0)+metric.get("num_requests_waiting", 0)
         if metric:
@@ -158,7 +158,7 @@ def main():
             if last != signature or not busy:
                 progress = now
             signature = last
-            if busy and now-progress > 600:
+            if busy and now-progress > 150:
                 alert("engine_stalled", seconds=int(now-progress))
         for pid, root, rel in workers():
             key = rel.parts[-3]+"."+rel.name
@@ -186,10 +186,10 @@ def main():
                 alert("read_error",key)
             age = int(max(0,now-state["last"]))
             active.append(dict(pid=pid,run=key,idle=age))
-            state["idle_samples"] = state["idle_samples"]+1 if metric and not busy and age>=300 else 0
-            if age >= 300:
+            state["idle_samples"] = state["idle_samples"]+1 if metric and not busy and age>=90 else 0
+            if age >= 90:
                 alert("worker_quiet",key,seconds=age)
-            if age >= 1200 and state["idle_samples"] >= 4:
+            if age >= 240 and state["idle_samples"] >= 4:
                 alert("worker_stalled",key,seconds=age)
                 if (args.isolate and logs.is_dir() and files[0].is_file()
                         and (pid, root, rel) in workers() and not state.get("stopped")):

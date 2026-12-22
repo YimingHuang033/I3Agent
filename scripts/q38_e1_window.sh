@@ -40,7 +40,10 @@ timeout -k 30 "$((END-$(date +%s)))" "$I3_RUNTIME/venv-vllm4/bin/vllm" serve "$I
 server=$!
 until curl -fs --max-time 3 "$QWEN38_BASE_URL/models" >/dev/null; do
     kill -0 "$server" "$watch"
-    (( SECONDS < 1500 )) || exit 78
+    # A legitimately busy cold start can span minutes; a silent one must not
+    # consume the allocation if vLLM never comes up.
+    last=$(stat -c %Y "logs/vllm-$JOB.log" 2>/dev/null || echo "$((END-42600))")
+    (( $(date +%s) - last < 240 && SECONDS < 1200 )) || exit 78
     sleep 5
 done
 echo "ready $JOB $(date -Is)"
