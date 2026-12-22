@@ -35,6 +35,7 @@ class Gateway:
         host: str = "127.0.0.1",
         port: int = 0,
     ):
+        self.last_success = time.monotonic()
         self.transcripts = transcripts
         self.case_budget = case_budget
         self.case_calls: dict[str, int] = {}
@@ -120,8 +121,8 @@ class Gateway:
             request.add_header("User-Agent", "I3Agent/1.0")
             request.add_unredirected_header("Authorization", request.headers.pop("Authorization"))
         seconds = timeout or config.get("timeout", 300)
-        if config.get("key_env") == "QWEN38_API_KEY":
-            seconds = min(seconds, config.get("upstream_timeout", 360))
+        if config.get("upstream_timeout"):
+            seconds = min(seconds, config["upstream_timeout"])
         return urllib.request.urlopen(request, timeout=seconds)
 
     def _handler_class(self) -> type[BaseHTTPRequestHandler]:
@@ -201,6 +202,8 @@ class Gateway:
                 started = time.monotonic()
                 call_id = uuid.uuid4().hex
                 status, data = gateway._forward(config, "/chat/completions", upstream_payload)
+                if status == 200:
+                    gateway.last_success = time.monotonic()
                 if gateway.transcripts is not None:
                     gateway.transcripts.add(
                         "transport_call", call_id=call_id, role=role,
@@ -305,6 +308,8 @@ class Gateway:
                     except Exception:
                         pass
                 finally:
+                    if status == 200 and error is None:
+                        gateway.last_success = time.monotonic()
                     if gateway.journal is not None:
                         gateway.journal.add(
                             "gateway_call",
@@ -345,6 +350,7 @@ class Gateway:
                         self._send(422, {"error": "embedding unavailable: " + type(exc).__name__})
                         return
                     status = 200
+                    gateway.last_success = time.monotonic()
                     data = {
                         "object": "list",
                         "model": model,
@@ -390,7 +396,8 @@ class Gateway:
                 return 500, {"error": f"missing credential environment variable {key_env}"}
         go = key_env == "OPENCODE_GO_API_KEY"
         timeout = config.get("timeout", 300)
-        attempts = 2 if go and timeout >= 200 else 1
+        per_try = min(90, config.get("attempt_timeout", 90))
+        attempts = 2 if go and timeout >= 2 * per_try + 15 else 1
         for index in range(attempts):
             request = urllib.request.Request(
                 base_url + path,
@@ -400,14 +407,14 @@ class Gateway:
             started = time.monotonic()
             delay = 2
             try:
-                with self._open(request, config, timeout=90 if attempts == 2 else timeout) as response:
+                with self._open(request, config, timeout=per_try if attempts == 2 else timeout) as response:
                     return response.status, json.load(response)
             except urllib.error.HTTPError as error:
                 retry_after = (error.headers or {}).get("Retry-After")
                 if retry_after:
                     delay = int(retry_after) if retry_after.isdigit() else 31
                 if (index+1 >= attempts or error.code not in (429, 502, 503, 504)
-                        or delay > 30 or timeout < delay + 180):
+                        or delay > 30 or timeout < delay + 2*per_try):
                     try:
                         return error.code, json.loads(error.read().decode("utf-8", "replace"))
                     except Exception:

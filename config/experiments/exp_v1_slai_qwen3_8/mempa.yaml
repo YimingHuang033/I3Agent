@@ -5,5 +5,5 @@ repeat_count: 1
 budget:
   wall_timeout_seconds: 42300
 settings:
-  judge_deadline_s: 180
+  judge_deadline_s: 90
   judge_retries: 1

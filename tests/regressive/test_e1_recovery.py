@@ -119,3 +119,36 @@ def test_truncation_retry_increases_budget_once(monkeypatch):
     monkeypatch.setattr(m,"chat",chat)
     assert m.json("Continue", {}, max_tokens=8192)["valid"]
     assert limits == [8192,12288]
+
+
+def test_only_success_extends_worker_idle_budget():
+    from tools.run_one import stalled
+    from types import SimpleNamespace
+    gateway = SimpleNamespace(last_success=0)
+    assert not stalled(gateway, 100, 339, 240)
+    assert stalled(gateway, 100, 340, 240)
+    gateway.last_success = 339
+    assert not stalled(gateway, 100, 340, 240)
+
+
+def test_qwen_timeout_is_bounded(monkeypatch):
+    from methods.gateway import Gateway
+    import urllib.request
+    from pathlib import Path
+    import yaml
+    profile = Path(__file__).parents[2]/"config/models/qwen38-27b.yaml"
+    roles = yaml.safe_load(profile.read_text())["roles"]
+    monkeypatch.setattr(urllib.request, "urlopen", lambda _,timeout:timeout)
+    with Gateway({}) as gateway:
+        assert gateway._open(None, roles["actor"]) == 150
+    assert roles["user"]["attempt_timeout"] == 60
+    assert roles["live_judge"]["upstream_timeout"] == 75
+
+
+@pytest.mark.skipif(os.name!="posix", reason="worker group isolation runs on Linux")
+def test_worker_group_cleanup():
+    import subprocess
+    from tools.run_one import stop_worker
+    proc = subprocess.Popen([sys.executable,"-c","import time;time.sleep(60)"], start_new_session=True)
+    assert stop_worker(proc) != 0
+    assert proc.poll() is not None

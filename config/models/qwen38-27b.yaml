@@ -6,8 +6,8 @@ roles:
     key_env: QWEN38_API_KEY
     max_tokens: 12288
     temperature: 0.7
-    timeout: 420
-    upstream_timeout: 360
+    timeout: 180
+    upstream_timeout: 150
     retry_max_tokens: 16384
     strict_chat_template: true
     extra_body:
@@ -17,7 +17,9 @@ roles:
     base_url: https://opencode.ai/zen/go/v1
     model: deepseek-v4.1-flash
     key_env: OPENCODE_GO_API_KEY
-    timeout: 600
+    timeout: 170
+    attempt_timeout: 60
+    upstream_timeout: 75
     max_tokens: 6144
     temperature: 0.7
     extra_body:

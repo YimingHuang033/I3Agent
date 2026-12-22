@@ -12,6 +12,7 @@ import argparse
 import copy
 import json
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -177,6 +178,22 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps({"status": "reused_terminal_attempt", "exit_code": previous, "run_dir": str(run_dir)}))
                 return previous
         return run_attempt(args, config, run_dir, attempt_dir)
+
+
+def stop_worker(process):
+    if process.poll() is None:
+        try:
+            if os.name == "posix":
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+        except ProcessLookupError:
+            pass
+    return process.wait(timeout=5)
+
+
+def stalled(gateway, started, now, idle):
+    return now - max(started, gateway.last_success) >= idle
 
 
 def run_attempt(args, config, run_dir, attempt_dir):
@@ -396,6 +413,7 @@ def run_attempt(args, config, run_dir, attempt_dir):
             text=True,
             encoding="utf-8",
             bufsize=1,
+            start_new_session=os.name == "posix",
         )
         if controller is not None:
             def _serve_rpc():
@@ -407,26 +425,32 @@ def run_attempt(args, config, run_dir, attempt_dir):
 
             threading.Thread(target=_serve_rpc, name="i3agent-rpc", daemon=True).start()
         timeout = args.timeout or int(config.get("budget", {}).get("wall_timeout_seconds") or 108000)
-        try:
-            stop = time.monotonic() + timeout
-            stitch = controller.method if args.method == "stitch_official" else None
-            while True:
-                left = max(0, stop - time.monotonic())
-                try:
-                    code = process.wait(timeout=min(2, left) if stitch else left)
-                    break
-                except subprocess.TimeoutExpired:
-                    if stitch and stitch.failed.is_set():
-                        log.write("Fatal STITCH stage; refusing repeated native retries\n")
-                        process.kill()
-                        code = process.wait()
-                        break
-                    if time.monotonic() >= stop:
-                        raise
-        except subprocess.TimeoutExpired:
-            process.kill()
-            code = process.wait()
-            log.write(f"\nworker exceeded wall timeout {timeout}s and was killed\n")
+        stop = time.monotonic() + timeout
+        timeout_reason = None
+        stitch = controller.method if args.method == "stitch_official" else None
+        while True:
+            now = time.monotonic()
+            if process.poll() is not None:
+                code = process.returncode
+                break
+            if stitch and stitch.failed.is_set():
+                timeout_reason = "fatal STITCH stage failure"
+            elif now >= stop:
+                timeout_reason = "allocation wall limit"
+            elif (args.experiment == "exp_v1_slai_qwen3_8" and gateway is not None
+                    and stalled(gateway, started, now, 240)):
+                timeout_reason = "no successful model or embedding response for 240s"
+            if timeout_reason:
+                log.write(f"\nStopping worker: {timeout_reason}\n")
+                code = stop_worker(process)
+                if code == 0:
+                    code = 124
+                break
+            try:
+                code = process.wait(timeout=min(2,stop-now))
+                break
+            except subprocess.TimeoutExpired:
+                continue
     if args.method == "stitch_official":
         controller.method.cancel_stage()
     if gateway is not None:
@@ -435,12 +459,17 @@ def run_attempt(args, config, run_dir, attempt_dir):
     checker_code = None
     if code == 0 and args.experiment in {"smoke", "smoke2", "local-smoke2", "main", "exp_v1_slai_qwen3_8"} and args.benchmark in {"lifesim", "vita", "pi", "mempa"}:
         with (logs / "checks.log").open("w", encoding="utf-8") as check_log:
-            verification = subprocess.run(
-                [str(worker_python), str(ROOT / "tools" / f"check_{args.benchmark}_smoke.py"),
-                 "--attempt", str(attempt_dir)],
-                cwd=str(ROOT), env=env, stdout=check_log, stderr=subprocess.STDOUT,
-            )
-            checker_code = code = verification.returncode
+            try:
+                verification = subprocess.run(
+                    [str(worker_python), str(ROOT / "tools" / f"check_{args.benchmark}_smoke.py"),
+                     "--attempt", str(attempt_dir)], timeout=120,
+                    cwd=str(ROOT), env=env, stdout=check_log, stderr=subprocess.STDOUT,
+                )
+                checker_code = code = verification.returncode
+            except subprocess.TimeoutExpired:
+                timeout_reason = "checker exceeded 120s"
+                check_log.write(timeout_reason + "\n")
+                checker_code = code = 124
     if controller is not None:
         try:
             state = controller.checkpoint()
@@ -448,8 +477,8 @@ def run_attempt(args, config, run_dir, attempt_dir):
             if isinstance(state.get("snapshot"), dict):
                 dump(attempt_dir / "method_snapshot.json", state["snapshot"])
         except Exception as state_error:
-            log.write(f"\ncontroller state persistence error: {type(state_error).__name__}: {state_error}\n")
-            log.flush()
+            with log_path.open("a", encoding="utf-8") as state_log:
+                state_log.write(f"\ncontroller state persistence error: {type(state_error).__name__}: {state_error}\n")
     elapsed = time.monotonic() - started
     result_path = attempt_dir / "worker_result.json"
     result = json.loads(result_path.read_text(encoding="utf-8")) if result_path.exists() else {}
@@ -466,6 +495,8 @@ def run_attempt(args, config, run_dir, attempt_dir):
     # Retain the adapter traceback and distinguish a checker failure from a worker crash.
     worker.update(status=final, exit_code=code, worker_exit_code=worker_code,
                   elapsed_sec=elapsed, result=result)
+    if timeout_reason:
+        worker["stop_reason"] = timeout_reason
     if checker_code is not None:
         stages["verification"] = {"status": "passed" if checker_code == 0 else "failed",
                                   "exit_code": checker_code}
